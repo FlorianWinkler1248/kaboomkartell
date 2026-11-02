@@ -397,7 +397,7 @@ function TodayScope({
         <div className="kbk-sched-detail" style={{ borderColor: `${sel.seg.color}66` }}>
           <button
             className="kbk-sched-detail-close"
-            aria-label="close"
+            aria-label={t('closeDetails')}
             onClick={() => setSelected(null)}
           >
             ×

@@ -77,6 +77,9 @@
     "joinThePack": "REJOINS LE PACK",
     "profileShort": "PROFIL",
     "joinShort": "REJOINDRE",
+    "mainNavigation": "Navigation principale",
+    "toggleMenu": "Ouvrir ou fermer le menu",
+    "tickerLabel": "Bandeau en direct KaboomKartell",
     "ticker": {
       "nowSpinning": "EN LECTURE :",
       "aura": "+{count} AURA EN 24H",
@@ -814,6 +817,7 @@
     }
   },
   "schedule": {
+    "closeDetails": "Fermer les détails",
     "pageLabel": "LE PROGRAMME",
     "pageTitle": "CE QUI PASSE",
     "comingUp": "À suivre · UTC",

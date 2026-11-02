@@ -77,6 +77,9 @@
     "joinThePack": "JOIN THE PACK",
     "profileShort": "PROFILE",
     "joinShort": "JOIN",
+    "mainNavigation": "Main navigation",
+    "toggleMenu": "Toggle menu",
+    "tickerLabel": "KaboomKartell live ticker",
     "ticker": {
       "nowSpinning": "NOW SPINNING:",
       "aura": "+{count} AURA IN LAST 24H",
@@ -814,6 +817,7 @@
     }
   },
   "schedule": {
+    "closeDetails": "Close details",
     "pageLabel": "THE SCHEDULE",
     "pageTitle": "WHAT'S ON",
     "comingUp": "Coming Up · UTC",

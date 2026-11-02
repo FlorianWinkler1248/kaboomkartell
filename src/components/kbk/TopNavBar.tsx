@@ -276,7 +276,7 @@ export default function TopNavBar() {
         <nav
           className="hidden lg:flex"
           style={{ gap: 2, marginLeft: 20 }}
-          aria-label="Main navigation"
+          aria-label={t('mainNavigation')}
         >
           {NAV_ITEMS.map((item) => {
             const active =
@@ -455,7 +455,7 @@ export default function TopNavBar() {
           <button
             type="button"
             className="lg:hidden"
-            aria-label="Toggle menu"
+            aria-label={t('toggleMenu')}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
             style={{
@@ -611,7 +611,7 @@ export default function TopNavBar() {
       <div
         role="status"
         aria-live="polite"
-        aria-label="KaboomKartell live ticker"
+        aria-label={t('tickerLabel')}
         className="hidden lg:flex"
         style={{
           padding: '4px 24px',

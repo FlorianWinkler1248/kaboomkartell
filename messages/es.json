@@ -77,6 +77,9 @@
     "joinThePack": "ÚNETE AL PACK",
     "profileShort": "PERFIL",
     "joinShort": "ÚNETE",
+    "mainNavigation": "Navegación principal",
+    "toggleMenu": "Abrir o cerrar el menú",
+    "tickerLabel": "Cinta en vivo de KaboomKartell",
     "ticker": {
       "nowSpinning": "SONANDO AHORA:",
       "aura": "+{count} AURA EN 24H",
@@ -814,6 +817,7 @@
     }
   },
   "schedule": {
+    "closeDetails": "Cerrar detalles",
     "pageLabel": "LA PROGRAMACIÓN",
     "pageTitle": "QUÉ SUENA",
     "comingUp": "A continuación · UTC",
