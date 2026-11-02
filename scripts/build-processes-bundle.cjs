@@ -156,8 +156,8 @@ function build() {
     const idRaw = rel.replace(/\.md$/, "");
     // Slash → Bindestrich fuer URL-sichere ID; Modul-Info bleibt erhalten via classifyModule
     const id = idRaw.replace(/\//g, "__");
-    const module = classifyModule(idRaw);
-    if (!MODULES_INCLUDE.has(module)) {
+    const modul = classifyModule(idRaw);
+    if (!MODULES_INCLUDE.has(modul)) {
       skipped++;
       continue;
     }
@@ -175,7 +175,7 @@ function build() {
     processes.push({
       id,
       idRaw,
-      module,
+      module: modul,
       relPath: rel,
       frontmatter: mergedFrontmatter,
       bodyDe: body.trim(),
