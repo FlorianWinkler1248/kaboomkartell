@@ -53,6 +53,9 @@ export const viewport = {
   initialScale: 1,
   viewportFit: 'cover' as const,
   themeColor: '#0A0B0C',
+  // Das Design ist durchgehend dunkel: native Felder, Auswahllisten und Scrollleisten
+  // sollen auch bei hellem System nicht weiß aufblitzen.
+  colorScheme: 'dark' as const,
 };
 
 export const metadata: Metadata = {
