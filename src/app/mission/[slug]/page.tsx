@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locale = await getLocale();
   const text = resolveMissionText({ ...mission, body: '' }, locale);
   return {
-    title: `${text.title} — KaboomKartell`,
+    title: text.title,
     description: text.summary,
   };
 }

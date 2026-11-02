@@ -16,7 +16,7 @@ import AgentAccessClient from './AgentAccessClient';
  */
 
 export const metadata: Metadata = {
-  title: 'Agent Access — KaboomKartell',
+  title: 'Agent Access',
   description: 'Personal access tokens that let your AI agent act on KaboomKartell for you.',
 };
 

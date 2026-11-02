@@ -11,7 +11,7 @@ import AgentAuthorizeClient from './AgentAuthorizeClient';
  */
 
 export const metadata: Metadata = {
-  title: 'Authorize an agent — KaboomKartell',
+  title: 'Authorize an agent',
   description: 'Let your AI agent act on KaboomKartell for you.',
 };
 

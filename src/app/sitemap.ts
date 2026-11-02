@@ -15,6 +15,8 @@ import prisma from '@/lib/db';
  *   /settings, /settings/security — Auth-pflichtig, privat
  *   /community         — entfernt v0.10, existiert nicht mehr
  *   /player            — 308-Redirect auf /library
+ *   /radio             — 308-Redirect auf /schedule
+ *   /pack              — Redirect auf /artists
  *   /forgot-password, /reset-password/{token}, /verify-email/{token}
  *                      — Recovery-Flows, kein Crawl-Wert
  */
@@ -27,7 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: baseUrl,                          lastModified: now, changeFrequency: 'weekly',  priority: 1.0 },
     { url: `${baseUrl}/schedule`,            lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
     { url: `${baseUrl}/library`,             lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
-    { url: `${baseUrl}/radio`,               lastModified: now, changeFrequency: 'daily',   priority: 0.8 },
     { url: `${baseUrl}/playlists`,           lastModified: now, changeFrequency: 'weekly',  priority: 0.7 },
     { url: `${baseUrl}/artists`,             lastModified: now, changeFrequency: 'weekly',  priority: 0.7 },
     { url: `${baseUrl}/mission`,             lastModified: now, changeFrequency: 'weekly',  priority: 0.7 },

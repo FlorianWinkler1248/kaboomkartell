@@ -254,18 +254,18 @@
   },
   "meta": {
     "privacy": {
-      "title": "Privacidad — KaboomKartell",
+      "title": "Privacidad",
       "description": "Qué datos guarda KaboomKartell, por qué, y qué no hace deliberadamente. Sin rastreo, sin analítica."
     },
     "help": {
-      "title": "Centro de ayuda — KaboomKartell",
+      "title": "Centro de ayuda",
       "description": "Guías para la radio de KaboomKartell, la votación, las cuentas y la seguridad — escritas para humanos."
     },
     "login": {},
     "forgot": {},
     "reset": {},
     "library": {
-      "title": "Library — KaboomKartell",
+      "title": "Library",
       "description": "Explora la colección musical de KaboomKartell. Phonk, Hardtek, Raggatek, Brazilian Phonk."
     },
     "track": {
@@ -287,16 +287,16 @@
       "ogDescription": "Un hub para artistas y creadores, fundado por 4Flow. Raggatek, Hardtek, Phonk. Make Noise Together."
     },
     "imprint": {
-      "title": "Aviso legal — KaboomKartell",
+      "title": "Aviso legal",
       "description": "Aviso legal y datos de contacto de KaboomKartell."
     },
     "mission": {
-      "title": "Misiones — KaboomKartell",
+      "title": "Misiones",
       "description": "Misiones comunitarias de la manada KaboomKartell — metas de donación, reclutamiento de artistas, alianzas y todos los canales sociales oficiales.",
       "notFound": "Misión no encontrada — KaboomKartell"
     },
     "learn": {
-      "title": "Learn — KaboomKartell",
+      "title": "Learn",
       "description": "Labs prácticos para aprender cómo se crea el sonido en KaboomKartell."
     },
     "mcp": {
@@ -308,13 +308,13 @@
     "radio": {},
     "player": {},
     "schedule": {
-      "title": "Programación — KaboomKartell",
+      "title": "Programación",
       "description": "Plan semanal + próximos drops en KaboomKartell. Phonk, Hardtek, Raggatek.",
       "ogTitle": "Programación KBK",
       "ogDescription": "Plan semanal + próximos drops en KaboomKartell."
     },
     "artists": {
-      "title": "The Pack — KaboomKartell",
+      "title": "The Pack",
       "description": "El pack detrás de KaboomKartell — 4Flow como fundador y host, Boomy como residente AI, más la crew que trae tracks a la rotación.",
       "ogTitle": "The Pack — KaboomKartell",
       "ogDescription": "El pack detrás de KaboomKartell — 4Flow como fundador y host, Boomy como residente AI, más la crew que trae tracks a la rotación."
@@ -565,7 +565,7 @@
     "openTrack": "Abrir {title}"
   },
   "myPlaylist": {
-    "metaTitle": "Mi playlist — KaboomKartell",
+    "metaTitle": "Mi playlist",
     "metaDescription": "Tus tracks con like en KaboomKartell — pulsa AURA+ para guardarlos aquí.",
     "kicker": "TU ALIJO",
     "title": "MY PLAYLIST",

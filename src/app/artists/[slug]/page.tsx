@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!profile) return { title: t('notFound') };
 
   return {
-    title: `${profile.name} — KaboomKartell`,
+    title: profile.name,
     description: profile.bio ?? undefined,
     openGraph: {
       title: `${profile.name} — KaboomKartell`,

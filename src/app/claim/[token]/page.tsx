@@ -18,7 +18,7 @@ import ClaimActions from './ClaimActions';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Claim your artist spot — KaboomKartell',
+  title: 'Claim your artist spot',
   robots: { index: false, follow: false },
 };
 
