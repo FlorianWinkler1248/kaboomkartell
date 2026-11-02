@@ -60,7 +60,7 @@ export default async function ImprintPage() {
         marginRight: 'auto',
       }}
     >
-      <SectionTitle sub="I" label={t('kicker')} title={t('title')} accent="green" />
+      <SectionTitle sub="I" level={1} label={t('kicker')} title={t('title')} accent="green" />
 
       <p
         style={{

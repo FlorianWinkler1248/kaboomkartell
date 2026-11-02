@@ -289,7 +289,7 @@ export default async function PlaylistsPage() {
 
   return (
     <section style={{ padding: '40px 24px' }}>
-      <SectionTitle sub="P" label={t('sectionLabel')} title={t('sectionTitle')} accent="yellow" />
+      <SectionTitle sub="P" level={1} label={t('sectionLabel')} title={t('sectionTitle')} accent="yellow" />
 
       <p
         style={{

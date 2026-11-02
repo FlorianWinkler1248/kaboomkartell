@@ -241,7 +241,7 @@ export default async function MissionBoardPage() {
         marginRight: 'auto',
       }}
     >
-      <SectionTitle sub="M" label={t('kicker')} title={t('title')} accent="green" />
+      <SectionTitle sub="M" level={1} label={t('kicker')} title={t('title')} accent="green" />
 
       <p
         style={{

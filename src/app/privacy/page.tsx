@@ -54,7 +54,7 @@ export default async function PrivacyPage() {
         marginRight: 'auto',
       }}
     >
-      <SectionTitle sub="P" label={t('kicker')} title={t('title')} accent="green" />
+      <SectionTitle sub="P" level={1} label={t('kicker')} title={t('title')} accent="green" />
 
       <p
         style={{

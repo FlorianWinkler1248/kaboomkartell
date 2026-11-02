@@ -10,6 +10,7 @@
  *  - label:  Section-Kategorie (z.B. "CONTROL DECK")
  *  - title:  Haupt-Ueberschrift (z.B. "THE COCKPIT")
  *  - accent: Farbakzent für die kleine Info-Zeile (default "green")
+ *  - level:  Überschrift-Ebene, 1 für die Hauptüberschrift einer Seite (default 2)
  */
 
 type Accent = 'green' | 'red' | 'yellow';
@@ -19,6 +20,7 @@ interface Props {
   label: string;
   title: string;
   accent?: Accent;
+  level?: 1 | 2;
 }
 
 // Farbwerte für die drei Akzent-Varianten.
@@ -33,8 +35,10 @@ export function SectionTitle({
   label,
   title,
   accent = 'green',
+  level = 2,
 }: Props) {
   const c = ACCENT_HEX[accent];
+  const Heading = level === 1 ? 'h1' : 'h2';
 
   return (
     <div
@@ -66,7 +70,7 @@ export function SectionTitle({
           background: `linear-gradient(90deg, ${c}40, transparent)`,
         }}
       />
-      <h2
+      <Heading
         className="kbk-section-title-h2"
         style={{
           fontFamily: 'var(--font-display)',
@@ -79,7 +83,7 @@ export function SectionTitle({
         }}
       >
         {title}
-      </h2>
+      </Heading>
     </div>
   );
 }

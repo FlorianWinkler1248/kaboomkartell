@@ -212,7 +212,7 @@ export default async function LibraryPage({
   return (
     <section style={{ padding: '40px 24px' }}>
       <LibraryQueue tracks={queue}>
-      <SectionTitle sub="L" label={t('sectionLabel')} title={t('sectionTitle')} accent="green" />
+      <SectionTitle sub="L" level={1} label={t('sectionLabel')} title={t('sectionTitle')} accent="green" />
 
       {/* Tagline + Count */}
       <div

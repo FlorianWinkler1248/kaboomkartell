@@ -32,7 +32,7 @@ export default async function HelpPage() {
         marginRight: 'auto',
       }}
     >
-      <SectionTitle sub="H" label={t('kicker')} title={t('title')} accent="green" />
+      <SectionTitle sub="H" level={1} label={t('kicker')} title={t('title')} accent="green" />
       <p
         style={{
           fontFamily: 'var(--font-mono)',
