@@ -20,12 +20,19 @@ import prisma from '@/lib/db';
 import { getAbsolutePath, fileExists } from '@/lib/storage';
 import { auth } from '@/lib/auth';
 import { canAccessTrackAudio } from '@/lib/track-access';
+import { djCorsHeaders, parseRange } from '@/lib/dj-cors';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
+// Preflight der DJ-Software (dj.kaboomkartell.com), etwa wegen des Range-Headers
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: djCorsHeaders(request.headers.get('origin')) });
+}
+
 export async function GET(request: NextRequest, { params }: RouteParams) {
+  const cors = djCorsHeaders(request.headers.get('origin'));
   try {
     const { id } = await params;
 
@@ -82,31 +89,18 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const rangeHeader = request.headers.get('range');
 
     if (rangeHeader) {
-      // Range-Header parsen: "bytes=START-END"
-      const match = rangeHeader.match(/bytes=(\d+)-(\d*)/);
-
-      if (!match) {
-        // Ungültiger Range-Header
+      // Range-Header nach RFC 7233; Suffix-Ranges und ein Ende hinter der Datei sind erlaubt
+      const bereich = parseRange(rangeHeader, fileSize);
+      if (!bereich) {
         return new NextResponse('Range Not Satisfiable', {
           status: 416,
           headers: {
+            ...cors,
             'Content-Range': `bytes */${fileSize}`,
           },
         });
       }
-
-      const start = parseInt(match[1], 10);
-      const end = match[2] ? parseInt(match[2], 10) : fileSize - 1;
-
-      // Validierung
-      if (start >= fileSize || end >= fileSize || start > end) {
-        return new NextResponse('Range Not Satisfiable', {
-          status: 416,
-          headers: {
-            'Content-Range': `bytes */${fileSize}`,
-          },
-        });
-      }
+      const { start, end } = bereich;
 
       const chunkSize = end - start + 1;
 
@@ -118,6 +112,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return new NextResponse(readableStream, {
         status: 206,
         headers: {
+          ...cors,
           'Content-Range': `bytes ${start}-${end}/${fileSize}`,
           'Accept-Ranges': 'bytes',
           'Content-Length': String(chunkSize),
@@ -136,6 +131,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     return new NextResponse(readableStream, {
       status: 200,
       headers: {
+        ...cors,
         'Accept-Ranges': 'bytes',
         'Content-Length': String(fileSize),
         'Content-Type': 'audio/mpeg',

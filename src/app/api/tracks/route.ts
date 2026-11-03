@@ -15,6 +15,7 @@ import { attachTrackToPool, hybridFeaturingDefaults } from '@/lib/boomy';
 import { isGenre, genrePoolSlug } from '@/lib/constants';
 import { getAbsolutePath } from '@/lib/storage';
 import { tryGetMp3Duration } from '@/lib/mp3-duration';
+import { djCorsHeaders } from '@/lib/dj-cors';
 
 /**
  * GET /api/tracks - Publizierte Tracks auflisten
@@ -24,6 +25,11 @@ import { tryGetMp3Duration } from '@/lib/mp3-duration';
  * - pageSize (default: 20, max: 100)
  * - status (default: PUBLISHED, Admin kann alle sehen)
  */
+// Preflight der DJ-Software (dj.kaboomkartell.com)
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: djCorsHeaders(request.headers.get('origin')) });
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -122,7 +128,7 @@ export async function GET(request: NextRequest) {
       page,
       pageSize,
       totalPages: Math.ceil(total / pageSize),
-    });
+    }, { headers: djCorsHeaders(request.headers.get('origin')) });
   } catch (error) {
     console.error('Track list error:', error);
     return NextResponse.json(
