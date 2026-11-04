@@ -1612,7 +1612,8 @@ a:hover > .kbk-live-knopf {
    ===================================================================== */
 .kbk-lab-raster {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  /* auto-fit: wenige Karten füllen die Breite, die Überschrift rechts schließt bündig mit der letzten Karte ab */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 16px;
   margin-top: 24px;
 }
