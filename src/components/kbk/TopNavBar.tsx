@@ -44,7 +44,7 @@ const NAV_ITEMS: { key: 'home' | 'pack' | 'playlists' | 'library' | 'schedule' |
   { key: 'library', href: '/library' },
   { key: 'schedule', href: '/schedule' },
   { key: 'mission', href: '/mission' },
-  { key: 'learn', href: '/learn/synthesizer' },
+  { key: 'learn', href: '/learn' },
 ];
 
 export default function TopNavBar() {

@@ -670,8 +670,21 @@
     }
   },
   "learn": {
+    "kicker": "Lab",
     "title": "Learn",
-    "subtitle": "Hands-on labs to learn how the sound is made."
+    "subtitle": "Hands-on labs to learn how the sound is made.",
+    "modules": {
+      "synth": {
+        "name": "Synth Lab",
+        "line": "Hear and understand waveforms",
+        "more": "An interactive synthesizer: shape sine, saw, square and triangle yourself, turn the filter and hear how a vibration becomes a sound."
+      },
+      "dj": {
+        "name": "DJ Deck",
+        "line": "Two decks, sync and a visualiser",
+        "more": "Load your own tracks, mix them on the beat and show it live in the stream window. Runs in the browser; your files stay on your computer."
+      }
+    }
   },
   "mcpPage": {
     "kicker": "For AI Agents",

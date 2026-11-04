@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { SectionTitle } from '@/components/kbk/SectionTitle';
+import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { LAB_MODULE, type LabAkzent } from '@/data/lab-module';
 
 /**
- * /learn — Redirect zum Synth Lab unter /learn/synthesizer.
+ * /learn — Übersicht der Lab-Module, eine Karte je Modul (src/data/lab-module.ts).
  *
- * TopNavBar nutzt "LEARN" als Label, aktuell gibt es nur den Synth-Lab
- * als Sub-Page. Wenn weitere Lab-Module kommen, wird das hier zur
- * Index-Page mit Lab-Karten umgebaut.
- *
- * Metadata ist bereits uebersetzbar (meta.learn) — sie greift, bevor der
- * Redirect feuert, und ist vorbereitet fuer den spaeteren Index-Umbau.
+ * Jede Karte zeigt ein großes Bild, den Namen und höchstens eine kurze Zeile;
+ * der längere Text erscheint nur beim Hover (und beim Tastatur-Fokus). Externe
+ * Module wie das DJ-Pult öffnen im selben Tab.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta.learn');
@@ -20,6 +20,48 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function LearnRedirect() {
-  redirect('/learn/synthesizer');
+const AKZENT_HEX: Record<LabAkzent, string> = {
+  green: '#3FCF4A',
+  yellow: '#F5D02E',
+  red: '#E63B2E',
+};
+
+export default async function LearnPage() {
+  const t = await getTranslations('learn');
+
+  return (
+    <section style={{ padding: '40px 24px', maxWidth: 1080, marginLeft: 'auto', marginRight: 'auto' }}>
+      <SectionTitle sub="L" level={1} label={t('kicker')} title={t('title')} accent="green" />
+
+      <div className="kbk-lab-raster">
+        {LAB_MODULE.map((m) => {
+          const farbe = AKZENT_HEX[m.akzent];
+          const inhalt = (
+            <>
+              <span className="kbk-lab-bild">
+                {/* eslint-disable-next-line @next/next/no-img-element -- statische 16:9-Vorschau aus public/ */}
+                <img src={m.bild} alt="" loading="lazy" />
+                <span className="kbk-lab-mehr">{t(`modules.${m.slug}.more`)}</span>
+              </span>
+              <span className="kbk-lab-name" style={{ color: farbe }}>
+                {t(`modules.${m.slug}.name`)}
+              </span>
+              <span className="kbk-lab-zeile">{t(`modules.${m.slug}.line`)}</span>
+            </>
+          );
+          const klasse = 'kbk-obsidian framed kbk-lab-karte';
+          const stil = obsidianFrameVars(farbe);
+          return m.extern ? (
+            <a key={m.slug} href={m.href} className={klasse} style={stil}>
+              {inhalt}
+            </a>
+          ) : (
+            <Link key={m.slug} href={m.href} className={klasse} style={stil}>
+              {inhalt}
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
 }

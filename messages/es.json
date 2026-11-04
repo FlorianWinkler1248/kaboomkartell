@@ -670,8 +670,21 @@
     }
   },
   "learn": {
+    "kicker": "Lab",
     "title": "Learn",
-    "subtitle": "Labs prácticos para aprender cómo se crea el sonido."
+    "subtitle": "Labs prácticos para aprender cómo se crea el sonido.",
+    "modules": {
+      "synth": {
+        "name": "Synth Lab",
+        "line": "Escucha y entiende las formas de onda",
+        "more": "Un sintetizador interactivo: da forma tú mismo a seno, sierra, cuadrada y triángulo, gira el filtro y escucha cómo una vibración se convierte en sonido."
+      },
+      "dj": {
+        "name": "Mesa de DJ",
+        "line": "Dos platos, sync y un visualizador",
+        "more": "Carga tus propias canciones, mézclalas a tiempo y muéstralo en directo en la ventana de stream. Funciona en el navegador; tus archivos se quedan en tu ordenador."
+      }
+    }
   },
   "mcpPage": {
     "kicker": "Para agentes de IA",

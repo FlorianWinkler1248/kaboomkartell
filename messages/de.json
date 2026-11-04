@@ -670,8 +670,21 @@
     }
   },
   "learn": {
+    "kicker": "Lab",
     "title": "Learn",
-    "subtitle": "Praktische Labs, um zu lernen, wie der Sound entsteht."
+    "subtitle": "Praktische Labs, um zu lernen, wie der Sound entsteht.",
+    "modules": {
+      "synth": {
+        "name": "Synth Lab",
+        "line": "Wellenformen hören und verstehen",
+        "more": "Ein interaktiver Synthesizer: Sinus, Säge, Rechteck und Dreieck selbst formen, Filter drehen und hören, wie aus einer Schwingung ein Sound wird."
+      },
+      "dj": {
+        "name": "DJ-Pult",
+        "line": "Zwei Decks, Sync und ein Visualiser",
+        "more": "Eigene Lieder laden, im Takt mischen und mit dem Stream-Fenster live zeigen. Läuft im Browser, deine Dateien bleiben auf deinem Rechner."
+      }
+    }
   },
   "mcpPage": {
     "kicker": "Für KI-Agenten",

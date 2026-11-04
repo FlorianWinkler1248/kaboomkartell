@@ -670,8 +670,21 @@
     }
   },
   "learn": {
+    "kicker": "Lab",
     "title": "Apprendre",
-    "subtitle": "Des labs pratiques pour apprendre comment le son est fabriqué."
+    "subtitle": "Des labs pratiques pour apprendre comment le son est fabriqué.",
+    "modules": {
+      "synth": {
+        "name": "Synth Lab",
+        "line": "Écouter et comprendre les formes d’onde",
+        "more": "Un synthétiseur interactif : façonne toi-même sinus, dent de scie, carré et triangle, tourne le filtre et écoute comment une vibration devient un son."
+      },
+      "dj": {
+        "name": "Platine DJ",
+        "line": "Deux platines, sync et un visualiseur",
+        "more": "Charge tes propres morceaux, mixe-les en rythme et montre-le en direct dans la fenêtre de stream. Tourne dans le navigateur ; tes fichiers restent sur ton ordinateur."
+      }
+    }
   },
   "mcpPage": {
     "kicker": "Pour les agents IA",
