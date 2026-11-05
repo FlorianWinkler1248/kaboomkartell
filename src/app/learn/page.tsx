@@ -34,13 +34,14 @@ export default async function LearnPage() {
       <SectionTitle sub="L" level={1} label={t('kicker')} title={t('title')} accent="green" />
 
       <div className="kbk-lab-raster">
-        {LAB_MODULE.map((m) => {
+        {LAB_MODULE.map((m, i) => {
           const farbe = AKZENT_HEX[m.akzent];
           const inhalt = (
             <>
               <span className="kbk-lab-bild">
+                {/* Die ersten Karten sind das größte Element beim Laden (LCP): nicht verzögert, früh holen */}
                 {/* eslint-disable-next-line @next/next/no-img-element -- statische 16:9-Vorschau aus public/ */}
-                <img src={m.bild} alt="" loading="lazy" />
+                <img src={m.bild} alt="" loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} width={960} height={540} />
                 <span className="kbk-lab-mehr">{t(`modules.${m.slug}.more`)}</span>
               </span>
               <span className="kbk-lab-name" style={{ color: farbe }}>
