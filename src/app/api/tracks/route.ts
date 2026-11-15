@@ -11,7 +11,8 @@ import { auth } from '@/lib/auth';
 import { createTrackSchema, createSoundcloudTrackSchema } from '@/lib/validations';
 import { slugify } from '@/lib/utils';
 import { fetchSoundcloudMetadata } from '@/lib/soundcloud';
-import { attachTrackToPool, hybridFeaturingDefaults } from '@/lib/boomy';
+import { attachTrackToPool, boomyOnlyDefaults, hybridFeaturingDefaults } from '@/lib/boomy';
+import { ensureTrackCover } from '@/lib/track-cover';
 import { isGenre, genrePoolSlug } from '@/lib/constants';
 import { getAbsolutePath } from '@/lib/storage';
 import { tryGetMp3Duration } from '@/lib/mp3-duration';
@@ -321,6 +322,9 @@ export async function POST(request: NextRequest) {
           },
           session.user.id
         )),
+        // Boomy-only gehört Boomy allein, egal welcher Upload-Weg artistId
+        // mitschickt (die Tracks-Seite schickt keinen).
+        ...(await boomyOnlyDefaults(aiDisclosure)),
       },
       include: {
         artist: {
@@ -328,6 +332,11 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    // Cover-Sprite sofort erzeugen (Flow, 15.11.2026). Scheitert der
+    // Generator, steht der Track trotzdem; der Batch-Knopf holt es nach.
+    const cover = await ensureTrackCover(track.id);
+    const coverUrl = 'coverUrl' in cover ? cover.coverUrl : track.coverUrl;
 
     // In den Genre-Pool einhängen, falls das Genre eines der 4 KBK-Genres ist.
     const poolSlug = isGenre(genre) ? genrePoolSlug(genre) : null;
@@ -343,6 +352,7 @@ export async function POST(request: NextRequest) {
           : 'Track created.',
         data: {
           ...track,
+          coverUrl,
           streamUrl: `/api/tracks/${track.id}/stream`,
           pool: poolSlug,
         },

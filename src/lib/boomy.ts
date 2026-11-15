@@ -27,8 +27,9 @@ export const RELEASE_QUEUE_DISCLOSURES: string[] = [
 
 /**
  * Cover-Regel beim Release: Ein Hybrid, der schon ein Cover trägt, behält es
- * (sein Dual-Accent-Sprite entsteht beim Upload). Sonst gewinnt das Cover, das
- * der Release-Lauf mitgibt.
+ * (sein Dual-Accent-Sprite entsteht bei der Anlage, siehe track-cover.ts).
+ * Sonst gewinnt das Cover, das der Release-Lauf mitgibt; ein Boomy-only-Track
+ * trägt bis dahin sein Anlage-Cover.
  */
 export function resolveReleaseCover(
   track: { aiDisclosure: string | null; coverUrl: string | null },
@@ -160,6 +161,24 @@ export async function hybridFeaturingDefaults(
   }
   if (!current?.aiSource) out.aiSource = 'boomy';
   return out;
+}
+
+/**
+ * Boomy-only-Regel: Ein Track mit aiDisclosure='ai_generated' gehört Boomy
+ * allein. Liefert Boomy als Hauptkünstler und löscht ein Featuring; für jede
+ * andere Kennzeichnung ein leeres Objekt. Ohne diese Regel blieb beim Umstellen
+ * im Bearbeiten-Fenster der Hochladende als Künstler stehen (Black Sky,
+ * 15.11.2026: „4Flow“ statt Boomy).
+ */
+export async function boomyOnlyDefaults(
+  aiDisclosure: string | null | undefined
+): Promise<{ artistId?: string; featuringArtistId?: null }> {
+  if (aiDisclosure !== AI_DISCLOSURE.AI_GENERATED) return {};
+  const boomy = await prisma.user.findUnique({
+    where: { username: BOOMY_CONFIG.username },
+    select: { id: true },
+  });
+  return boomy ? { artistId: boomy.id, featuringArtistId: null } : {};
 }
 
 /**

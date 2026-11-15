@@ -23,7 +23,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { cn, trackNameFromFile } from '@/lib/utils';
-import { GENRES } from '@/lib/constants';
+import { AI_DISCLOSURE, GENRES } from '@/lib/constants';
 import {
   AdminButton,
   AdminCard,
@@ -68,6 +68,9 @@ function AdminTracksPageInner() {
   // Genre-Pflicht beim direkten MP3-Upload. Ohne Genre kein Upload — sonst
   // landet der Track in keinem der 4 Genre-Pools.
   const [uploadGenre, setUploadGenre] = useState<string>('');
+  // KI-Pflicht ebenso: sie entscheidet Künstler (Boomy-only gehört Boomy) und
+  // Cover-Farbe, und das Cover entsteht schon bei der Anlage (15.11.2026).
+  const [uploadAi, setUploadAi] = useState<string>('');
 
   // SoundCloud-State
   const [showSoundcloudForm, setShowSoundcloudForm] = useState(false);
@@ -102,7 +105,7 @@ function AdminTracksPageInner() {
         }
 
         setUploadStatus('creating');
-        setUploadMessage('Creating track entry...');
+        setUploadMessage('Creating track and cover...');
 
         // 2. Track in DB anlegen — Genre wird vom Upload-Form-Selector gesetzt.
         const title = trackNameFromFile(file.name);
@@ -112,6 +115,8 @@ function AdminTracksPageInner() {
           body: JSON.stringify({
             title,
             genre: uploadGenre,
+            aiDisclosure: uploadAi,
+            aiSource: uploadAi === AI_DISCLOSURE.HUMAN ? null : 'suno',
             fileName: uploadJson.data.fileName,
             filePath: uploadJson.data.filePath,
             fileSize: uploadJson.data.fileSize,
@@ -137,7 +142,7 @@ function AdminTracksPageInner() {
         setUploadMessage(err instanceof Error ? err.message : 'Unknown error');
       }
     },
-    [triggerReload, uploadGenre]
+    [triggerReload, uploadGenre, uploadAi]
   );
 
   const handleFileSelect = useCallback(
@@ -145,9 +150,9 @@ function AdminTracksPageInner() {
       const file = e.target.files?.[0];
       if (!file) return;
       // Genre-Pflicht: ohne Genre kein Upload (Flow's Vorgabe).
-      if (!uploadGenre) {
+      if (!uploadGenre || !uploadAi) {
         setUploadStatus('error');
-        setUploadMessage('Choose a genre first.');
+        setUploadMessage(!uploadGenre ? 'Choose a genre first.' : 'Choose AI share first.');
         e.target.value = '';
         setTimeout(() => {
           setUploadStatus('idle');
@@ -158,7 +163,7 @@ function AdminTracksPageInner() {
       handleUpload(file);
       e.target.value = '';
     },
-    [handleUpload, uploadGenre]
+    [handleUpload, uploadGenre, uploadAi]
   );
 
   // === SoundCloud-Track hinzufügen ===
@@ -242,12 +247,29 @@ function AdminTracksPageInner() {
                   </option>
                 ))}
               </select>
+              <select
+                value={uploadAi}
+                onChange={(e) => setUploadAi(e.target.value)}
+                aria-label="AI share for next upload"
+                className={cn(adminSelectClass, 'px-2 py-1.5 text-xs')}
+              >
+                <option value="">AI…</option>
+                <option value={AI_DISCLOSURE.AI_GENERATED}>Boomy-only</option>
+                <option value={AI_DISCLOSURE.AI_ASSISTED}>Hybrid</option>
+                <option value={AI_DISCLOSURE.HUMAN}>Human</option>
+              </select>
               <AdminButton
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={!uploadGenre}
+                disabled={!uploadGenre || !uploadAi}
                 isLoading={uploadBusy}
-                title={!uploadGenre ? 'Choose a genre first' : 'Upload MP3'}
+                title={
+                  !uploadGenre
+                    ? 'Choose a genre first'
+                    : !uploadAi
+                      ? 'Choose AI share first'
+                      : 'Upload MP3'
+                }
               >
                 {!uploadBusy && <Upload size={14} />}
                 Upload Track

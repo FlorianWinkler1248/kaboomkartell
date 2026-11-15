@@ -108,7 +108,8 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
         where: { coverUrl: track.coverUrl },
       });
       if (stillInUse === 0) {
-        const relativeCoverPath = `covers/${track.coverUrl.slice(LOCAL_COVER_PREFIX.length)}`;
+        // Versions-Anhang (?v=…, siehe track-cover.ts) gehört nicht zum Dateinamen.
+        const relativeCoverPath = `covers/${track.coverUrl.slice(LOCAL_COVER_PREFIX.length).split('?')[0]}`;
         try {
           await deleteFile(relativeCoverPath);
           filesDeleted.push(relativeCoverPath);

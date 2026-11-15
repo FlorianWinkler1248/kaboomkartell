@@ -8,7 +8,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { hybridFeaturingDefaults } from '@/lib/boomy';
+import { boomyOnlyDefaults, hybridFeaturingDefaults } from '@/lib/boomy';
+import { coverFieldsChanged, ensureTrackCover } from '@/lib/track-cover';
 import { auth } from '@/lib/auth';
 import { updateTrackSchema } from '@/lib/validations';
 import { slugify } from '@/lib/utils';
@@ -122,6 +123,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         session.user.id
       )
     );
+    // Boomy-only-Regel: Wird der Track auf ai_generated gestellt, wird Boomy
+    // Hauptkünstler und ein Featuring fällt weg (Black Sky, 15.11.2026).
+    Object.assign(updateData, await boomyOnlyDefaults(result.data.aiDisclosure));
     if (result.data.title && result.data.title !== existing.title) {
       let newSlug = slugify(result.data.title);
       const existingSlug = await prisma.track.findFirst({
@@ -143,6 +147,14 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       },
     });
 
+    // Steht auf dem Sprite etwas anderes als vorher (Titel, Künstler, Genre,
+    // KI-Farbe), oder fehlt es, wird es neu erzeugt. Fremd-Artwork bleibt.
+    let coverUrl = track.coverUrl;
+    if (!track.coverUrl || coverFieldsChanged(existing, track)) {
+      const cover = await ensureTrackCover(id, { force: true });
+      if ('coverUrl' in cover) coverUrl = cover.coverUrl;
+    }
+
     // Verknüpften Release-Slot synchronisieren wenn der Track öffentlich wird
     if (result.data.isPublic === true) {
       const linkedSlot = await prisma.releaseSlot.findFirst({
@@ -161,6 +173,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       message: 'Track updated.',
       data: {
         ...track,
+        coverUrl,
         streamUrl: `/api/tracks/${track.id}/stream`,
       },
     });
