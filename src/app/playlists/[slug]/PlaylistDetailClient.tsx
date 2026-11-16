@@ -248,6 +248,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             }}
           >
             <SafeImg
+              px={192}
               src={playlist.coverUrl}
               alt={playlist.name}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -482,6 +483,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                     }}
                   >
                     <SafeImg
+                      px={40}
                       src={track.coverUrl || track.soundcloudArtwork}
                       alt=""
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}

@@ -29,6 +29,7 @@ import { showVanity } from '@/lib/vanity';
 import { TIER_ORDER, type TrustTier } from '@/lib/badges';
 import { recordMyVote } from '@/lib/agency-picks';
 import type { CrowdControlState } from '@/lib/radio-types';
+import { bildQuelle } from '@/components/ui/SafeImg';
 
 export default function CrowdControlSection() {
   const t = useTranslations('home.crowd');
@@ -368,8 +369,10 @@ export default function CrowdControlSection() {
                   {c.coverUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={c.coverUrl}
+                      {...bildQuelle(c.coverUrl, 44)}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : null}

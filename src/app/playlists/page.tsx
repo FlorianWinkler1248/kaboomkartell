@@ -123,6 +123,7 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
           >
             {playlist.previewCovers.slice(0, 4).map((cover, i) => (
               <SafeImg
+                px={128}
                 key={i}
                 src={cover}
                 alt=""
@@ -145,6 +146,7 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
           </div>
         ) : playlist.coverUrl ? (
           <SafeImg
+            px={256}
             src={playlist.coverUrl}
             alt={playlist.name}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}

@@ -554,6 +554,7 @@ export default async function ProfilePage({ params }: PageProps) {
                   }}
                 >
                   <SafeImg
+                    px={44}
                     src={track.coverUrl || track.soundcloudArtwork}
                     alt={track.title}
                     style={{

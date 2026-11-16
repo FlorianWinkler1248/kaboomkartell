@@ -59,8 +59,9 @@ export async function GET(
     status: 200,
     headers: {
       'Content-Type': mime,
-      // 1 Tag Browser-Cache, immutable weil Filename Hash enthält
-      'Cache-Control': 'public, max-age=86400, immutable',
+      // 30 Tage Browser-Cache. Kein immutable: Track-Cover werden unter
+      // gleichem Namen neu erzeugt, den Wechsel trägt das ?v=<Stand> der Adresse.
+      'Cache-Control': 'public, max-age=2592000',
     },
   });
 }

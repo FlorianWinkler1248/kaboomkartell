@@ -270,6 +270,8 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                   </span>
                 )}
                 <SafeImg
+                  px={320}
+                  eager
                   src={artwork}
                   alt={track.title}
                   style={{
@@ -626,6 +628,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                       </span>
                     )}
                     <SafeImg
+                      px={256}
                       src={related.coverUrl}
                       alt={related.title}
                       style={{

@@ -164,6 +164,7 @@ export default async function RecentReleasesSection() {
                   }}
                 >
                   <SafeImg
+                    px={56}
                     src={cover}
                     alt={t.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}

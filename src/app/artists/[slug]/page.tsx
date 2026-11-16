@@ -312,6 +312,7 @@ export default async function PublicArtistPage({ params }: PageProps) {
                   }}
                 >
                   <SafeImg
+                    px={40}
                     src={track.coverUrl}
                     alt=""
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}

@@ -392,7 +392,7 @@ export default function MiniPlayer() {
           >
             <Image
               src="/images/logo-4flow.png"
-              alt="KBK"
+              alt=""
               width={36}
               height={36}
               style={{

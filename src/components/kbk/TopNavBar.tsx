@@ -222,7 +222,7 @@ export default function TopNavBar() {
           <div style={{ width: 32, height: 32, position: 'relative', flexShrink: 0 }}>
             <Image
               src="/images/logo-4flow.png"
-              alt="KBK"
+              alt=""
               width={32}
               height={32}
               style={{

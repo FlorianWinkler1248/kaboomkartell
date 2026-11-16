@@ -393,6 +393,7 @@ export default async function LibraryPage({
                       }}
                     >
                       <SafeImg
+                        px={40}
                         src={track.coverUrl || (track.trackType === 'SOUNDCLOUD' ? track.soundcloudArtwork : null)}
                         alt={track.title}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
