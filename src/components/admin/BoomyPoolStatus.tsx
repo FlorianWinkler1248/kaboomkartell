@@ -36,9 +36,11 @@ interface StatsResponse {
 
 interface Props {
   variant?: 'full' | 'compact';
+  /** Jede Änderung lädt die Zahlen neu, etwa nach Upload oder Publish. */
+  reloadToken?: number;
 }
 
-export default function BoomyPoolStatus({ variant = 'full' }: Props) {
+export default function BoomyPoolStatus({ variant = 'full', reloadToken = 0 }: Props) {
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -50,7 +52,7 @@ export default function BoomyPoolStatus({ variant = 'full' }: Props) {
       })
       .catch((err) => console.error('Boomy stats error:', err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [reloadToken]);
 
   if (loading) {
     return (

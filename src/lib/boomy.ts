@@ -10,7 +10,7 @@
  */
 
 import prisma from '@/lib/db';
-import { AI_DISCLOSURE, BOOMY_CONFIG } from '@/lib/constants';
+import { AI_DISCLOSURE, BOOMY_CONFIG, genrePoolSlug, isGenre } from '@/lib/constants';
 
 // === Release-Queue ===
 //
@@ -354,3 +354,33 @@ export async function attachTrackToPool(trackId: string, poolSlug: string): Prom
     update: {},
   });
 }
+
+/**
+ * Zieht einen Track nach einem Genre-Wechsel in den passenden Genre-Pool um:
+ * raus aus dem Pool des alten Genres, rein in den des neuen. Ohne das blieb
+ * ein im Nachhinein korrigierter Track im falschen Pool hängen.
+ */
+export async function moveTrackToGenrePool(
+  trackId: string,
+  oldGenre: string | null,
+  newGenre: string | null
+): Promise<void> {
+  if (oldGenre === newGenre) return;
+
+  if (isGenre(oldGenre)) {
+    const oldPool = await prisma.pool.findUnique({
+      where: { slug: genrePoolSlug(oldGenre) },
+      select: { id: true },
+    });
+    if (oldPool) {
+      await prisma.poolTrack.deleteMany({
+        where: { poolId: oldPool.id, trackId },
+      });
+    }
+  }
+
+  if (isGenre(newGenre)) {
+    await attachTrackToPool(trackId, genrePoolSlug(newGenre));
+  }
+}
+

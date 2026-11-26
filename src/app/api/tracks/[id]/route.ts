@@ -8,7 +8,11 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { boomyOnlyDefaults, hybridFeaturingDefaults } from '@/lib/boomy';
+import {
+  boomyOnlyDefaults,
+  hybridFeaturingDefaults,
+  moveTrackToGenrePool,
+} from '@/lib/boomy';
 import { coverFieldsChanged, ensureTrackCover } from '@/lib/track-cover';
 import { auth } from '@/lib/auth';
 import { updateTrackSchema } from '@/lib/validations';
@@ -146,6 +150,12 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         },
       },
     });
+
+    // Genre korrigiert: Track in den passenden Genre-Pool umziehen.
+    // Showcase-Tracks externer Künstler stehen in keinem Genre-Pool.
+    if (!existing.artistProfileId && track.genre !== existing.genre) {
+      await moveTrackToGenrePool(id, existing.genre, track.genre);
+    }
 
     // Steht auf dem Sprite etwas anderes als vorher (Titel, Künstler, Genre,
     // KI-Farbe), oder fehlt es, wird es neu erzeugt. Fremd-Artwork bleibt.

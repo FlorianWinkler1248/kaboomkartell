@@ -8,13 +8,13 @@
  * (Pagination, Filter, Suche, Action-Menues) ist in AdminTracksList ausgelagert.
  *
  * Features:
- *   - MP3-Upload per Datei-Dialog
+ *   - MP3-Upload über TrackUploadDialog: Datei wählen, prüfen, dann speichern
  *   - SoundCloud-Track hinzufügen
  *   - Track-Liste mit Pagination, Genre-/Status-Filter und Suche
  *   - Drei-Punkte-Menue pro Track (Edit / Publish-Toggle / Archive)
  */
 
-import { Suspense, useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle,
@@ -22,8 +22,8 @@ import {
   Loader2,
   Upload,
 } from 'lucide-react';
-import { cn, trackNameFromFile } from '@/lib/utils';
-import { AI_DISCLOSURE, GENRES } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+import { GENRES } from '@/lib/constants';
 import {
   AdminButton,
   AdminCard,
@@ -35,6 +35,7 @@ import AdminTracksList, {
   type AdminTrack,
 } from '@/components/admin/tracks/AdminTracksList';
 import EditTrackModal from '@/components/admin/tracks/EditTrackModal';
+import TrackUploadDialog from '@/components/admin/tracks/TrackUploadDialog';
 
 type UploadStatus = 'idle' | 'uploading' | 'creating' | 'success' | 'error';
 
@@ -61,16 +62,9 @@ function AdminTracksPageInner() {
   const [reloadToken, setReloadToken] = useState(0);
   const triggerReload = useCallback(() => setReloadToken((x) => x + 1), []);
 
-  // Upload-State
-  const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle');
-  const [uploadMessage, setUploadMessage] = useState('');
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  // Genre-Pflicht beim direkten MP3-Upload. Ohne Genre kein Upload — sonst
-  // landet der Track in keinem der 4 Genre-Pools.
-  const [uploadGenre, setUploadGenre] = useState<string>('');
-  // KI-Pflicht ebenso: sie entscheidet Künstler (Boomy-only gehört Boomy) und
-  // Cover-Farbe, und das Cover entsteht schon bei der Anlage (15.11.2026).
-  const [uploadAi, setUploadAi] = useState<string>('');
+  // Upload-Dialog: Genre und KI-Anteil sind dort Pflicht, gespeichert wird
+  // erst nach dem Prüfschritt (vorher speicherte schon die Dateiauswahl).
+  const [showUploadDialog, setShowUploadDialog] = useState(false);
 
   // SoundCloud-State
   const [showSoundcloudForm, setShowSoundcloudForm] = useState(false);
@@ -82,89 +76,6 @@ function AdminTracksPageInner() {
 
   // Edit-Modal-State
   const [editingTrack, setEditingTrack] = useState<AdminTrack | null>(null);
-
-  // === Upload ===
-  const handleUpload = useCallback(
-    async (file: File) => {
-      setUploadStatus('uploading');
-      setUploadMessage(`Uploading "${file.name}"...`);
-
-      try {
-        // 1. Datei hochladen
-        const formData = new FormData();
-        formData.append('file', file);
-
-        const uploadRes = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-        const uploadJson = await uploadRes.json();
-
-        if (!uploadJson.success) {
-          throw new Error(uploadJson.error || 'Upload failed');
-        }
-
-        setUploadStatus('creating');
-        setUploadMessage('Creating track and cover...');
-
-        // 2. Track in DB anlegen — Genre wird vom Upload-Form-Selector gesetzt.
-        const title = trackNameFromFile(file.name);
-        const trackRes = await fetch('/api/tracks', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title,
-            genre: uploadGenre,
-            aiDisclosure: uploadAi,
-            aiSource: uploadAi === AI_DISCLOSURE.HUMAN ? null : 'suno',
-            fileName: uploadJson.data.fileName,
-            filePath: uploadJson.data.filePath,
-            fileSize: uploadJson.data.fileSize,
-            duration: 0,
-          }),
-        });
-        const trackJson = await trackRes.json();
-
-        if (!trackJson.success) {
-          throw new Error(trackJson.error || 'Track creation failed');
-        }
-
-        setUploadStatus('success');
-        setUploadMessage(`"${title}" uploaded successfully!`);
-        triggerReload();
-
-        setTimeout(() => {
-          setUploadStatus('idle');
-          setUploadMessage('');
-        }, 3000);
-      } catch (err) {
-        setUploadStatus('error');
-        setUploadMessage(err instanceof Error ? err.message : 'Unknown error');
-      }
-    },
-    [triggerReload, uploadGenre, uploadAi]
-  );
-
-  const handleFileSelect = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      // Genre-Pflicht: ohne Genre kein Upload (Flow's Vorgabe).
-      if (!uploadGenre || !uploadAi) {
-        setUploadStatus('error');
-        setUploadMessage(!uploadGenre ? 'Choose a genre first.' : 'Choose AI share first.');
-        e.target.value = '';
-        setTimeout(() => {
-          setUploadStatus('idle');
-          setUploadMessage('');
-        }, 3000);
-        return;
-      }
-      handleUpload(file);
-      e.target.value = '';
-    },
-    [handleUpload, uploadGenre, uploadAi]
-  );
 
   // === SoundCloud-Track hinzufügen ===
   const handleSoundcloudAdd = useCallback(async () => {
@@ -217,64 +128,18 @@ function AdminTracksPageInner() {
     triggerReload();
   }, [triggerReload]);
 
-  const uploadBusy = uploadStatus === 'uploading' || uploadStatus === 'creating';
-
   return (
     <div>
-      {/* Kopfzeile — Genre-Pflicht-Select + Upload-Button bewusst als EINE
-          visuelle Upload-Gruppe gebündelt, damit das Select nicht wie ein
-          Listen-Filter wirkt (der eigene Filter lebt unten in der Liste). */}
       <AdminPageHeader
         kickerTag="/T/"
         kicker="TRACK CONTROL"
         title="TRACKS"
         actions={
           <>
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-kbk-dark-800/40 px-2 py-1.5">
-              <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-muted select-none">
-                Upload
-              </span>
-              <select
-                value={uploadGenre}
-                onChange={(e) => setUploadGenre(e.target.value)}
-                aria-label="Genre for next upload"
-                className={cn(adminSelectClass, 'px-2 py-1.5 text-xs')}
-              >
-                <option value="">Genre…</option>
-                {GENRES.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={uploadAi}
-                onChange={(e) => setUploadAi(e.target.value)}
-                aria-label="AI share for next upload"
-                className={cn(adminSelectClass, 'px-2 py-1.5 text-xs')}
-              >
-                <option value="">AI…</option>
-                <option value={AI_DISCLOSURE.AI_GENERATED}>Boomy-only</option>
-                <option value={AI_DISCLOSURE.AI_ASSISTED}>Hybrid</option>
-                <option value={AI_DISCLOSURE.HUMAN}>Human</option>
-              </select>
-              <AdminButton
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={!uploadGenre || !uploadAi}
-                isLoading={uploadBusy}
-                title={
-                  !uploadGenre
-                    ? 'Choose a genre first'
-                    : !uploadAi
-                      ? 'Choose AI share first'
-                      : 'Upload MP3'
-                }
-              >
-                {!uploadBusy && <Upload size={14} />}
-                Upload Track
-              </AdminButton>
-            </div>
+            <AdminButton size="sm" onClick={() => setShowUploadDialog(true)}>
+              <Upload size={14} />
+              Upload Track
+            </AdminButton>
             <AdminButton
               variant="accent"
               size="sm"
@@ -286,13 +151,14 @@ function AdminTracksPageInner() {
           </>
         }
       />
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".mp3,audio/mpeg"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
+
+      {/* Upload-Dialog */}
+      {showUploadDialog && (
+        <TrackUploadDialog
+          onClose={() => setShowUploadDialog(false)}
+          onSaved={triggerReload}
+        />
+      )}
 
       {/* SoundCloud-Formular */}
       {showSoundcloudForm && (
@@ -367,28 +233,6 @@ function AdminTracksPageInner() {
             <Loader2 size={18} className="animate-spin" />
           )}
           {scMessage}
-        </div>
-      )}
-
-      {/* Upload-Status-Banner */}
-      {uploadStatus !== 'idle' && (
-        <div
-          className={cn(
-            'mb-6 p-4 rounded-lg flex items-center gap-3 text-sm',
-            uploadStatus === 'success' &&
-              'bg-rasta-green/10 border border-rasta-green/20 text-rasta-green',
-            uploadStatus === 'error' &&
-              'bg-rasta-red/10 border border-rasta-red/20 text-rasta-red',
-            (uploadStatus === 'uploading' || uploadStatus === 'creating') &&
-              'bg-rasta-yellow/10 border border-rasta-yellow/20 text-rasta-yellow'
-          )}
-        >
-          {uploadStatus === 'success' && <CheckCircle size={18} />}
-          {uploadStatus === 'error' && <AlertCircle size={18} />}
-          {(uploadStatus === 'uploading' || uploadStatus === 'creating') && (
-            <Loader2 size={18} className="animate-spin" />
-          )}
-          {uploadMessage}
         </div>
       )}
 
