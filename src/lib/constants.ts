@@ -301,12 +301,18 @@ export const DISCORD_INVITE_URL = 'https://discord.gg/wp8BsFqm7W';
 // ignoriert (rotate-playlists verarbeitet nur *-rotation-Typen) und erscheint
 // prominent auf Homepage + /playlists. Radio-Airplay bleibt davon unberührt
 // (mapPoolTracks filtert auf LOCAL).
+// 'human-only': die eine automatische Playlist mit genau den öffentlichen
+// menschlichen Tracks. Sie wird nicht vom Admin angelegt, sondern von
+// syncHumanOnlyPlaylist (human-tracks-db.ts) und ist öffentlich nur sichtbar,
+// solange es öffentliche menschliche Tracks gibt. rotationDays bleibt null,
+// die *-rotation-Schleife fasst sie also nicht an.
 export const PLAYLIST_TYPES = {
   MANUAL: 'manual',
   SHOWCASE: 'showcase',
   WEEKLY_ROTATION: 'weekly-rotation',
   MONTHLY_ROTATION: 'monthly-rotation',
   GENRE_ROTATION: 'genre-rotation',
+  HUMAN_ONLY: 'human-only',
 } as const;
 
 export type PlaylistType = (typeof PLAYLIST_TYPES)[keyof typeof PLAYLIST_TYPES];
@@ -317,6 +323,7 @@ export const PLAYLIST_TYPE_LABELS: Record<string, string> = {
   'weekly-rotation': 'Weekly Rotation',
   'monthly-rotation': 'Monthly Rotation',
   'genre-rotation': 'Genre Rotation',
+  'human-only': 'Human Only',
 };
 
 // SoundCloud-Signalfarbe — nur für Showcase-/Embed-Flächen (externe Inhalte),

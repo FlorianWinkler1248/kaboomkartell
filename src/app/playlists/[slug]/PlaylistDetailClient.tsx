@@ -86,6 +86,8 @@ function toPlayerTrack(track: PlaylistTrackItem): PlayerTrack {
     isLocal: false,
     isSoundcloud: track.trackType === 'SOUNDCLOUD',
     soundcloudEmbedUrl: track.soundcloudEmbedUrl || undefined,
+    // KI- bzw. Mensch-Tag im Mini-Player auch bei Playlist-Wiedergabe.
+    aiDisclosure: (track.aiDisclosure as PlayerTrack['aiDisclosure']) ?? null,
   };
 }
 
@@ -93,6 +95,7 @@ function toPlayerTrack(track: PlaylistTrackItem): PlayerTrack {
 function typeBadgeColors(type: string): { bg: string; fg: string } {
   if (type === 'showcase') return { bg: 'rgba(255,85,0,0.18)', fg: SOUNDCLOUD_ORANGE };
   if (type === 'manual') return { bg: 'rgba(96,165,250,0.18)', fg: '#60A5FA' };
+  if (type === 'human-only') return { bg: 'rgba(63,207,74,0.18)', fg: '#3FCF4A' };
   if (type.includes('weekly')) return { bg: 'rgba(63,207,74,0.18)', fg: '#3FCF4A' };
   if (type.includes('monthly')) return { bg: 'rgba(168,85,247,0.18)', fg: '#A855F7' };
   return { bg: 'rgba(245,208,46,0.18)', fg: '#F5D02E' };

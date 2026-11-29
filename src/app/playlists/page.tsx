@@ -10,6 +10,9 @@ import {
   IcoRefresh,
 } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { HUMAN_ONLY_PLAYLIST, publicPlaylistWhere } from '@/lib/human-tracks';
+import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
+import { TRACK_TAGS } from '@/lib/track-display';
 import { SafeImg } from '@/components/ui/SafeImg';
 import DanceSprite from '@/components/kbk/DanceSprite';
 import MusicTabs from '@/components/kbk/MusicTabs';
@@ -36,8 +39,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function getPlaylists() {
   try {
+    // Mensch-Playlist gedrosselt abgleichen; sichtbar nur ab einem
+    // öffentlichen menschlichen Track (publicPlaylistWhere).
+    await syncHumanOnlyPlaylist();
     const playlists = await prisma.playlist.findMany({
-      where: { isActive: true },
+      where: publicPlaylistWhere(await countPublicHumanTracks()),
       include: {
         _count: { select: { tracks: true } },
         tracks: {
@@ -82,6 +88,7 @@ type PlaylistsT = Awaited<ReturnType<typeof getTranslations>>;
 function typeColor(type: string): string {
   const t = type.toLowerCase();
   if (t === 'showcase') return SOUNDCLOUD_ORANGE;
+  if (t === HUMAN_ONLY_PLAYLIST.type) return TRACK_TAGS.human.color;
   if (t.includes('weekly')) return '#3FCF4A';
   if (t.includes('monthly')) return '#F5D02E';
   if (t === 'manual') return '#3FCF4A';
@@ -218,7 +225,10 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
             textTransform: 'uppercase',
           }}
         >
-          {(PLAYLIST_TYPE_LABELS[playlist.type] || playlist.type).toUpperCase()}
+          {/* Mensch-Playlist trägt das Mensch-Tag statt des Typ-Namens */}
+          {playlist.type === HUMAN_ONLY_PLAYLIST.type
+            ? TRACK_TAGS.human.label
+            : (PLAYLIST_TYPE_LABELS[playlist.type] || playlist.type).toUpperCase()}
         </div>
       </div>
 

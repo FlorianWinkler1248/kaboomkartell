@@ -15,7 +15,9 @@ import {
 import LibraryFilters from './LibraryFilters'
 import { SafeImg } from '@/components/ui/SafeImg'
 import { LibraryQueue, LibraryRowPlay, LibraryPlayAll } from './LibraryPlay'
-import { formatArtistDisplay } from '@/lib/track-display'
+import { formatArtistDisplay, trackTag } from '@/lib/track-display'
+import { PUBLIC_HUMAN_TRACK_WHERE, humanFilterActive, showHumanContent } from '@/lib/human-tracks'
+import { countPublicHumanTracks } from '@/lib/human-tracks-db'
 import type { PlayerTrack } from '@/types'
 
 // next-intl-Translator-Typ für die Pagination-Sub-Component (library-Namespace).
@@ -29,7 +31,10 @@ type LibraryT = Awaited<ReturnType<typeof getTranslations<'library'>>>;
  * eine kleine Client-Component (instant URL-update via router.push).
  *
  * URL-Schema:
- *   /library?page=2&sort=alphabetical&genre=phonk&pool=hardphonk-sessions&artist=4flow
+ *   /library?page=2&sort=alphabetical&genre=phonk&pool=hardphonk-sessions&artist=4flow&human=1
+ *
+ * `human=1` (Mensch-Filter) wirkt und erscheint nur, wenn es mindestens einen
+ * öffentlichen menschlichen Track gibt (human-tracks.ts); sonst ignoriert.
  *
  * Pagination: 25 Tracks pro Page.
  */
@@ -98,6 +103,8 @@ export default async function LibraryPage({
   const genre = normalizeGenre(pickStr('genre'));
   const poolSlug = pickStr('pool');
   const artistUsername = pickStr('artist');
+  const publicHumanCount = await countPublicHumanTracks();
+  const humanOnly = humanFilterActive(pickStr('human'), publicHumanCount);
 
   // Where-Clause aus Filter-Params bauen
   const where: Prisma.TrackWhereInput = {
@@ -113,6 +120,7 @@ export default async function LibraryPage({
     ...(poolSlug && {
       poolTracks: { some: { pool: { slug: poolSlug } } },
     }),
+    ...(humanOnly && PUBLIC_HUMAN_TRACK_WHERE),
   };
 
   // Filter-Optionen + Tracks parallel laden
@@ -166,7 +174,7 @@ export default async function LibraryPage({
   ]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const hasActiveFilters = !!(genre || poolSlug || artistUsername || sort !== 'newest');
+  const hasActiveFilters = !!(genre || poolSlug || artistUsername || humanOnly || sort !== 'newest');
 
   // Direkte Wiedergabe (ADR-041-Nachschlag): Queue = die sichtbaren LOCAL-
   // Tracks dieser Seite, EINMAL serialisiert (LibraryQueue-Context). SC-Tracks
@@ -216,6 +224,7 @@ export default async function LibraryPage({
     if (genre) sp.set('genre', genre);
     if (poolSlug) sp.set('pool', poolSlug);
     if (artistUsername) sp.set('artist', artistUsername);
+    if (humanOnly) sp.set('human', '1');
     if (targetPage > 1) sp.set('page', String(targetPage));
     const qs = sp.toString();
     return qs ? `/library?${qs}` : '/library';
@@ -300,6 +309,8 @@ export default async function LibraryPage({
         genres={genreOptions}
         pools={poolOptions}
         artists={artistOptions}
+        showHuman={showHumanContent(publicHumanCount)}
+        human={humanOnly}
         hasActiveFilters={hasActiveFilters}
       />
 
@@ -374,7 +385,7 @@ export default async function LibraryPage({
               const artistName = formatArtistDisplay(track)
               const hasSoundcloud = track.trackType === 'SOUNDCLOUD' && track.soundcloudUrl
               const c = genreColor(track.genre)
-              const isAi = track.aiDisclosure && track.aiDisclosure !== 'human'
+              const tag = trackTag(track.aiDisclosure)
               const qIndex = queueIndexById.get(track.id)
 
               return (
@@ -446,11 +457,11 @@ export default async function LibraryPage({
                       >
                         <span style={{ color: '#3FCF4A' }}>{artistName}</span>
                         {track.bpm ? ` // ${track.bpm} BPM` : ''}
-                        {isAi && (
+                        {tag && (
                           <span
                             style={{
                               marginLeft: 8,
-                              background: '#8B5CF6',
+                              background: tag.color,
                               color: '#0A0B0C',
                               padding: '1px 5px',
                               fontWeight: 900,
@@ -458,7 +469,7 @@ export default async function LibraryPage({
                               letterSpacing: '0.15em',
                             }}
                           >
-                            AI
+                            {tag.label}
                           </span>
                         )}
                       </div>

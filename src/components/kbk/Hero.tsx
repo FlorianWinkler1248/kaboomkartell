@@ -340,16 +340,17 @@ function SoundRow() {
             >
               {track?.title ?? ''}
             </span>
-            {track && aiTag.label && (
+            {/* KI-Tag oder Mensch-Tag (track-display.ts: trackTag) */}
+            {track && aiTag.tag && (
               <span
-                aria-label={tPlayer('mini.aiTag', { label: aiTag.label })}
+                aria-label={aiTag.label ? tPlayer('mini.aiTag', { label: aiTag.label }) : undefined}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   padding: '2px 7px',
                   borderRadius: 999,
-                  background: 'rgba(139,92,246,0.92)',
-                  color: '#fff',
+                  background: `rgba(${aiTag.tag.rgb},0.92)`,
+                  color: aiTag.tag.ink,
                   fontFamily: 'var(--font-mono)',
                   fontSize: 9,
                   fontWeight: 700,
@@ -358,7 +359,7 @@ function SoundRow() {
                   flexShrink: 0,
                 }}
               >
-                {aiTag.label}
+                {aiTag.tag.label}
               </span>
             )}
           </div>

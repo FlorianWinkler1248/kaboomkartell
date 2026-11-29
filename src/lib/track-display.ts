@@ -13,6 +13,9 @@
  *   // 4Flow feat. Boomy          (mit Featuring)
  */
 
+import { AI_DISCLOSURE } from '@/lib/constants';
+import { isHumanTrack } from '@/lib/human-tracks';
+
 interface ArtistLike {
   displayName?: string | null;
   username?: string | null;
@@ -60,4 +63,37 @@ export function jsonLdArtist(track: TrackLike): unknown {
     return [main, { '@type': 'MusicGroup', name: nameOf(track.featuringArtist) }];
   }
   return main;
+}
+
+/**
+ * Track-Tag (KI- oder Mensch-Tag) — eine Ableitung für alle Render-Stellen
+ * (Bibliothek, Mini-Player, Hero, Playlist-Karte). Die Labels bleiben
+ * unübersetzt, wie „AI" seit v2.16; Farben aus der bestehenden Palette:
+ * KI = Boomy-Lila, Mensch = Venom-Grün. Tracks ohne Angabe bekommen kein Tag.
+ */
+export type TrackTagKind = 'ai' | 'human';
+
+export interface TrackTag {
+  kind: TrackTagKind;
+  label: 'AI' | 'HUMAN';
+  /** Akzentfarbe als Hex. */
+  color: string;
+  /** Dieselbe Farbe als „r,g,b" für rgba(). */
+  rgb: string;
+  /** Schriftfarbe auf vollflächiger Pille. */
+  ink: string;
+}
+
+export const TRACK_TAGS: Record<TrackTagKind, TrackTag> = {
+  ai: { kind: 'ai', label: 'AI', color: '#8B5CF6', rgb: '139,92,246', ink: '#fff' },
+  human: { kind: 'human', label: 'HUMAN', color: '#3FCF4A', rgb: '63,207,74', ink: '#0A0B0C' },
+};
+
+/** ai_generated/ai_assisted → KI-Tag, human → Mensch-Tag, sonst kein Tag. */
+export function trackTag(aiDisclosure: string | null | undefined): TrackTag | null {
+  if (aiDisclosure === AI_DISCLOSURE.AI_GENERATED || aiDisclosure === AI_DISCLOSURE.AI_ASSISTED) {
+    return TRACK_TAGS.ai;
+  }
+  if (isHumanTrack({ aiDisclosure })) return TRACK_TAGS.human;
+  return null;
 }

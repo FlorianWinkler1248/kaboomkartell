@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import { PLAYLIST_TYPE_LABELS } from '@/lib/constants';
+import { HUMAN_ONLY_PLAYLIST, isHumanTrack, isPlaylistTypeVisible } from '@/lib/human-tracks';
+import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 import PlaylistDetailClient from './PlaylistDetailClient';
 
 /**
@@ -46,6 +48,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // je Aufruf. `cache()` gilt je Anfrage, ist also Entdopplung innerhalb einer
 // Anfrage und keine Zwischenspeicherung darueber hinaus.
 const getPlaylistData = cache(async (slug: string) => {
+  // Mensch-Playlist vor dem Lesen gedrosselt abgleichen (wirft nie).
+  if (slug === HUMAN_ONLY_PLAYLIST.slug) await syncHumanOnlyPlaylist();
+
   const playlist = await prisma.playlist.findUnique({
     where: { slug },
     include: {
@@ -64,10 +69,15 @@ const getPlaylistData = cache(async (slug: string) => {
   });
 
   if (!playlist || !playlist.isActive) return null;
+  // Mensch-Playlist ohne öffentliche menschliche Tracks: wie nicht vorhanden.
+  const isHumanOnly = playlist.type === HUMAN_ONLY_PLAYLIST.type;
+  if (isHumanOnly && !isPlaylistTypeVisible(playlist.type, await countPublicHumanTracks())) {
+    return null;
+  }
 
-  // Nur öffentliche Tracks
+  // Nur öffentliche Tracks (in der Mensch-Playlist zusätzlich nur menschliche)
   const tracks = playlist.tracks
-    .filter((pt) => pt.track.isPublic)
+    .filter((pt) => pt.track.isPublic && (!isHumanOnly || isHumanTrack(pt.track)))
     .map((pt) => ({
       id: pt.track.id,
       title: pt.track.title,

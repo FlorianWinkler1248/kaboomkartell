@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
 import prisma from '@/lib/db';
+import { publicPlaylistWhere } from '@/lib/human-tracks';
+import { countPublicHumanTracks } from '@/lib/human-tracks-db';
 
 /**
  * Dynamische Sitemap (KBK)
@@ -84,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let playlistPages: MetadataRoute.Sitemap = [];
   try {
     const playlists = await prisma.playlist.findMany({
-      where: { isActive: true },
+      where: publicPlaylistWhere(await countPublicHumanTracks()),
       select: { slug: true, updatedAt: true },
     });
     playlistPages = playlists.map((p) => ({

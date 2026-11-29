@@ -10,6 +10,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { PLAYLIST_TYPES, normalizeGenre } from '@/lib/constants';
+import { isPlaylistTypeVisible } from '@/lib/human-tracks';
+import { countPublicHumanTracks } from '@/lib/human-tracks-db';
 
 // Gemeinsamer Include-Block für Playlist-Tracks (DRY)
 const playlistWithTracks = {
@@ -61,7 +63,10 @@ export async function GET(
     // Nur aktive Playlists für nicht-Admins
     const session = await auth();
     const isAdmin = session?.user?.role === 'ADMIN';
-    if (!playlist.isActive && !isAdmin) {
+    if (
+      !isAdmin &&
+      (!playlist.isActive || !isPlaylistTypeVisible(playlist.type, await countPublicHumanTracks()))
+    ) {
       return NextResponse.json(
         { success: false, error: 'Playlist not found.' },
         { status: 404 }

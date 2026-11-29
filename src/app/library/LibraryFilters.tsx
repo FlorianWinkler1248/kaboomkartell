@@ -11,11 +11,16 @@
  *
  * v2.24 (03.05.2026): Erste Iteration. Pure URL-State, keine clientseitige
  * Track-Liste — alles SSR.
+ *
+ * Mensch-Chip (`human=1`): nur gerendert, wenn die Seite `showHuman` setzt,
+ * also ab einem öffentlichen menschlichen Track. Label ist das Mensch-Tag.
  */
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { IcoUser } from '@/components/kbk/icons';
+import { TRACK_TAGS } from '@/lib/track-display';
 
 interface FilterOption {
   value: string;
@@ -31,6 +36,10 @@ interface Props {
   genres: FilterOption[];
   pools: FilterOption[];
   artists: FilterOption[];
+  /** Mensch-Chip zeigen (es gibt öffentliche menschliche Tracks). */
+  showHuman: boolean;
+  /** Mensch-Filter aktiv. */
+  human: boolean;
   hasActiveFilters: boolean;
 }
 
@@ -46,6 +55,8 @@ export default function LibraryFilters({
   genres,
   pools,
   artists,
+  showHuman,
+  human,
   hasActiveFilters,
 }: Props) {
   const t = useTranslations('library');
@@ -120,6 +131,9 @@ export default function LibraryFilters({
         onChange={(v) => updateParam('artist', v)}
         allLabel={t('filterAllArtists')}
       />
+      {showHuman && (
+        <HumanChip active={human} onToggle={() => updateParam('human', human ? '' : '1')} />
+      )}
       {hasActiveFilters && (
         <button
           type="button"
@@ -205,5 +219,39 @@ function FilterSelect({
         ))}
       </select>
     </label>
+  );
+}
+
+/** Umschalter für den Mensch-Filter: Symbol plus Mensch-Tag, 44px Finger-Ziel. */
+function HumanChip({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+  const tag = TRACK_TAGS.human;
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onToggle}
+      style={{
+        alignSelf: 'flex-end',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        minHeight: 44,
+        padding: '0 12px',
+        background: active ? tag.color : 'rgba(10,11,12,0.92)',
+        border: `1px solid ${active ? tag.color : `rgba(${tag.rgb},0.45)`}`,
+        color: active ? tag.ink : tag.color,
+        fontFamily: 'var(--font-mono)',
+        fontSize: 11,
+        fontWeight: 900,
+        letterSpacing: '0.15em',
+        borderRadius: 6,
+        cursor: 'pointer',
+      }}
+    >
+      <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+        <IcoUser size={16} />
+      </span>
+      {tag.label}
+    </button>
   );
 }
