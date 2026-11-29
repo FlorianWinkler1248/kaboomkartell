@@ -89,15 +89,14 @@
     }
   },
   "hero": {
-    "broadcastingLive": "EN VIVO",
-    "standby": "EN ESPERA",
-    "tagline": "Radio underground. Toca el lobo para sintonizar.",
-    "joinDiscord": "ÚNETE A DISCORD",
-    "wolvesOnline": "· {count} LOBOS EN LÍNEA",
-    "tapToTuneIn": "★ TOCA PARA SINTONIZAR ★",
-    "tuneInAria": "Sintonizar — iniciar la radio",
-    "pulseAria": "Haz vibrar al wolfpack",
-    "radioError": "No se pudo iniciar la radio — toca de nuevo."
+    "headline": "24/7 PARTY",
+    "byline": "by 4Flow",
+    "broadcastingLive": "En vivo",
+    "standby": "En espera",
+    "soundAria": "Sonido",
+    "tuneInAria": "Iniciar la radio",
+    "pulseAria": "Pulso",
+    "radioError": "No se pudo iniciar."
   },
   "boomy": {
     "eyebrow": "↳ Residente IA",
@@ -458,25 +457,28 @@
       "becomeAWolf": "HAZTE LOBO"
     },
     "wolfpack": {
-      "roleCartelChief": "JEFE DEL CÁRTEL",
+      "sectionTitle": "PACK",
+      "roleChief": "JEFE",
       "roleArtist": "ARTISTA",
       "roleMod": "MOD",
       "roleWolf": "LOBO",
-      "packEmpty": "MANADA VACÍA."
+      "packEmpty": "MANADA VACÍA.",
+      "tagAi": "IA",
+      "tagMember": "MIEMBRO",
+      "tagSteward": "ADMINISTRADOR"
     },
     "drops": {
-      "sectionLabel": "PRÓXIMOS",
-      "sectionTitle": "LO SIGUIENTE EN LAS MESAS",
-      "empty": "NO HAY DROPS PROGRAMADOS. NO TE LO PIERDAS.",
+      "sectionTitle": "DROPS",
+      "label": "Próximamente",
+      "empty": "Nada programado.",
       "etaLiveNow": "en directo",
       "etaInMinutes": "en {count}m",
       "etaInHours": "en {count}h",
       "etaTonight": "hoy {time}"
     },
     "recent": {
-      "sectionLabel": "DROPS",
-      "sectionTitle": "LO ÚLTIMO DE LA MANADA",
-      "empty": "AÚN NO HAY LANZAMIENTOS. NO TE LO PIERDAS.",
+      "label": "Nuevo",
+      "empty": "Vacío.",
       "agoMinutes": "hace {count}m",
       "agoHours": "hace {count}h",
       "agoDays": "hace {count}d"
@@ -487,6 +489,15 @@
       "soon": "PRONTO",
       "buildingIt": "EN OBRAS",
       "follow": "SEGUIR →"
+    },
+    "doors": {
+      "label": "Más páginas",
+      "deck": "CABINA",
+      "library": "BIBLIOTECA",
+      "schedule": "PROGRAMA",
+      "agent": "AGENTE",
+      "plan": "PLAN",
+      "discord": "DISCORD"
     }
   },
   "library": {
@@ -1141,7 +1152,6 @@
     }
   },
   "kbkUi": {
-    "heroHeadlineAria": "Hagamos ruido juntos.",
     "copySuccess": "¡Copiado al portapapeles!",
     "copyFailed": "Error al copiar — selecciona y copia manualmente.",
     "copyToClipboard": "Copiar al portapapeles",

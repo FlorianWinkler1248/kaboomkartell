@@ -1,6 +1,9 @@
 /**
  * RecentReleasesSection — „LAST RELEASED" Liste auf der Homepage.
  *
+ * Seit dem Umbau 29.11.2026 ein Teil von HomeDropsSection: keine eigene
+ * Überschrift mehr, nur ein Symbol (vinyl) über der Liste.
+ *
  * Server Component (async). Zeigt die letzten 5 PUBLISHED Tracks sortiert nach
  * publishedAt (desc, fallback createdAt). Jeder Eintrag zeigt Cover + Titel +
  * Artist + Genre-Tag + Release-Datum. Klick führt auf die Track-Detail-Page.
@@ -14,8 +17,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { SectionTitle } from '@/components/kbk/SectionTitle';
-import { Music2 } from 'lucide-react';
+import { PixelIcon } from '@/components/kbk/icons';
 import { formatArtistDisplay } from '@/lib/track-display';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
@@ -109,15 +111,21 @@ export default async function RecentReleasesSection() {
   }
 
   return (
-    <div className="kbk-page-section" style={{ padding: '20px 24px' }}>
-      <SectionTitle sub="05" label={tr('sectionLabel')} title={tr('sectionTitle')} accent="yellow" />
+    <div>
+      <h3
+        aria-label={tr('label')}
+        title={tr('label')}
+        style={{ margin: 0, lineHeight: 0 }}
+      >
+        <PixelIcon name="vinyl" size={24} alt="" />
+      </h3>
       {tracks.length === 0 ? (
         <p
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 12,
             color: 'rgba(255,255,255,0.4)',
-            marginTop: 20,
+            marginTop: 12,
             letterSpacing: '0.1em',
           }}
         >
@@ -126,7 +134,7 @@ export default async function RecentReleasesSection() {
       ) : (
         <div
           style={{
-            marginTop: 20,
+            marginTop: 12,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: 10,
@@ -180,7 +188,7 @@ export default async function RecentReleasesSection() {
                           color: accent,
                         }}
                       >
-                        <Music2 size={24} />
+                        <PixelIcon name="musicNote" size={24} alt="" />
                       </div>
                     }
                   />

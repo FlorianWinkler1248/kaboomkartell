@@ -1,6 +1,9 @@
 /**
  * DropsSection — "ON THE DECKS NEXT"
  *
+ * Seit dem Umbau 29.11.2026 ein Teil von HomeDropsSection: keine eigene
+ * Überschrift mehr, nur ein Symbol (calendar) über der Liste.
+ *
  * Server Component (async). Zeigt die nächsten 3 TimetableEvents (einmalige
  * Events im Sendeplan) aus der DB. Falls keine Events vorhanden sind, wird
  * auf Fake-Data aus dem Referenz-Artifact zurueckgefallen.
@@ -14,8 +17,7 @@
 
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { SectionTitle } from '@/components/kbk/SectionTitle';
-import { IcoCalendar } from '@/components/kbk/icons';
+import { IcoCalendar, PixelIcon } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 
 // next-intl-Translator-Typ für die ETA-Helper (home.drops-Namespace).
@@ -178,15 +180,21 @@ export default async function DropsSection() {
   }
 
   return (
-    <div className="kbk-page-section" style={{ padding: '20px 24px' }}>
-      <SectionTitle sub="03" label={t('sectionLabel')} title={t('sectionTitle')} />
+    <div>
+      <h3
+        aria-label={t('label')}
+        title={t('label')}
+        style={{ margin: 0, lineHeight: 0 }}
+      >
+        <PixelIcon name="calendar" size={24} alt="" />
+      </h3>
       {cards.length === 0 && (
         <p
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 12,
             color: 'rgba(255,255,255,0.4)',
-            marginTop: 20,
+            marginTop: 12,
             letterSpacing: '0.1em',
           }}
         >
@@ -195,7 +203,7 @@ export default async function DropsSection() {
       )}
       <div
         style={{
-          marginTop: 20,
+          marginTop: 12,
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
           gap: 10,

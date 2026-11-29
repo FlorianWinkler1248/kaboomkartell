@@ -21,7 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MESSAGES_DIR = join(ROOT, 'messages')
 const REFERENCE = 'en'
 const LOCALES = ['en', 'de', 'fr', 'es']
-const BRAND_TERMS = ['KaboomKartell', 'Wolfpack', 'AURA+', 'Boomy', 'Phonk', 'Tekno', 'Raggatek', 'Make Noise Together']
+const BRAND_TERMS = ['KaboomKartell', 'Wolfpack', 'AURA+', 'Boomy', 'Phonk', 'Tekno', 'Raggatek', 'Make Noise Together', '24/7 PARTY']
 
 function load(locale) {
   return JSON.parse(readFileSync(join(MESSAGES_DIR, `${locale}.json`), 'utf8'))

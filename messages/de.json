@@ -89,15 +89,14 @@
     }
   },
   "hero": {
-    "broadcastingLive": "LIVE AUF SENDUNG",
-    "standby": "STANDBY",
-    "tagline": "Underground-Radio. Tipp den Wolf an, um reinzuhören.",
-    "joinDiscord": "DISCORD BEITRETEN",
-    "wolvesOnline": "· {count} WÖLFE ONLINE",
-    "tapToTuneIn": "★ ANTIPPEN ZUM REINHÖREN ★",
-    "tuneInAria": "Einschalten — Radio starten",
-    "pulseAria": "Lass das Wolfpack pulsieren",
-    "radioError": "Radio konnte nicht starten — tipp nochmal."
+    "headline": "24/7 PARTY",
+    "byline": "by 4Flow",
+    "broadcastingLive": "Live",
+    "standby": "Standby",
+    "soundAria": "Ton",
+    "tuneInAria": "Radio starten",
+    "pulseAria": "Puls",
+    "radioError": "Start fehlgeschlagen."
   },
   "boomy": {
     "eyebrow": "↳ AI-Resident",
@@ -458,25 +457,28 @@
       "becomeAWolf": "WERDE EIN WOLF"
     },
     "wolfpack": {
-      "roleCartelChief": "KARTELL-BOSS",
+      "sectionTitle": "PACK",
+      "roleChief": "CHEF",
       "roleArtist": "ARTIST",
       "roleMod": "MOD",
       "roleWolf": "WOLF",
-      "packEmpty": "PACK LEER."
+      "packEmpty": "PACK LEER.",
+      "tagAi": "KI",
+      "tagMember": "MITGLIED",
+      "tagSteward": "VERWALTER"
     },
     "drops": {
-      "sectionLabel": "DEMNÄCHST",
-      "sectionTitle": "ALS NÄCHSTES AN DEN DECKS",
-      "empty": "KEINE DROPS GEPLANT. BLEIB DRAN.",
+      "sectionTitle": "DROPS",
+      "label": "Demnächst",
+      "empty": "Nichts geplant.",
       "etaLiveNow": "jetzt live",
       "etaInMinutes": "in {count}m",
       "etaInHours": "in {count}h",
       "etaTonight": "heute {time}"
     },
     "recent": {
-      "sectionLabel": "DROPS",
-      "sectionTitle": "FRISCH AUS DEM PACK",
-      "empty": "NOCH KEINE RELEASES. BLEIB DRAN.",
+      "label": "Neu",
+      "empty": "Noch leer.",
       "agoMinutes": "vor {count}m",
       "agoHours": "vor {count}h",
       "agoDays": "vor {count}d"
@@ -487,6 +489,15 @@
       "soon": "BALD",
       "buildingIt": "WIRD GEBAUT",
       "follow": "FOLGEN →"
+    },
+    "doors": {
+      "label": "Weitere Seiten",
+      "deck": "PULT",
+      "library": "BIBLIOTHEK",
+      "schedule": "SENDEPLAN",
+      "agent": "AGENT",
+      "plan": "PLAN",
+      "discord": "DISCORD"
     }
   },
   "library": {
@@ -1141,7 +1152,6 @@
     }
   },
   "kbkUi": {
-    "heroHeadlineAria": "Macht gemeinsam Krach.",
     "copySuccess": "In die Zwischenablage kopiert!",
     "copyFailed": "Kopieren fehlgeschlagen — bitte manuell markieren und kopieren.",
     "copyToClipboard": "In die Zwischenablage kopieren",

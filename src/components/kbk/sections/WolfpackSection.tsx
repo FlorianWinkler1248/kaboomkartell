@@ -5,18 +5,26 @@
  * (keine Self-Register-MITGLIEDs). Statt Track-Counts: Genre-Tags der
  * Mitglieder, abgeleitet aus den Pools, in denen ihre Tracks liegen.
  *
+ * Rollen als kleine Tags statt Fließtext (Umbau 29.11.2026): ADMIN → CHEF,
+ * Boomy (BOT_USERNAMES) → KI, MITGLIED, VERWALTER; alle anderen behalten
+ * ihre Rollen-Bezeichnung als einzelnes Tag.
+ *
  * Sortierung: Role-Rang (ADMIN > HELFER > KUENSTLER), dann createdAt asc.
  */
 
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { normalizeGenre } from '@/lib/constants';
+import { normalizeGenre, BOT_USERNAMES } from '@/lib/constants';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { SectionTitle } from '@/components/kbk/SectionTitle';
+import { PixelIcon } from '@/components/kbk/icons';
 
 const GREEN = '#3FCF4A';
 const RED = '#E63B2E';
 const YELLOW = '#F5D02E';
 const ACCENT_ROTATION = [GREEN, YELLOW, RED] as const;
+// Lila wie das KI-Tag im Mini-Player.
+const AI_PURPLE = '#8B5CF6';
 
 const GENRE_COLOR: Record<string, string> = {
   Phonk: RED,
@@ -26,12 +34,13 @@ const GENRE_COLOR: Record<string, string> = {
 
 // labelKey zeigt auf einen Sub-Key in home.wolfpack — die eigentliche
 // Übersetzung passiert im Component (Server-Translate).
-type RoleInfo = { labelKey: 'roleCartelChief' | 'roleArtist' | 'roleMod' | 'roleWolf'; color: string };
+type TagKey = 'roleChief' | 'roleArtist' | 'roleMod' | 'roleWolf' | 'tagAi' | 'tagMember' | 'tagSteward';
+type RoleInfo = { labelKey: TagKey; color: string };
 
 function mapRole(role: string): RoleInfo {
   switch (role) {
     case 'ADMIN':
-      return { labelKey: 'roleCartelChief', color: YELLOW };
+      return { labelKey: 'roleChief', color: YELLOW };
     case 'KUENSTLER':
       return { labelKey: 'roleArtist', color: GREEN };
     case 'HELFER':
@@ -59,8 +68,7 @@ export default async function WolfpackSection() {
 
   let cards: Array<{
     name: string;
-    roleLabel: string;
-    roleColor: string;
+    tags: Array<{ key: TagKey; label: string; color: string }>;
     genres: string[];
     color: string;
   }> = [];
@@ -102,10 +110,17 @@ export default async function WolfpackSection() {
         }
       }
       const role = mapRole(u.role);
+      // Boomy: KI-Persönlichkeit, Mitglied und Verwalter des KBK.
+      const tagInfos: RoleInfo[] = BOT_USERNAMES.has(u.username)
+        ? [
+            { labelKey: 'tagAi', color: AI_PURPLE },
+            { labelKey: 'tagMember', color: GREEN },
+            { labelKey: 'tagSteward', color: YELLOW },
+          ]
+        : [role];
       return {
         name: u.displayName ?? u.username,
-        roleLabel: t(role.labelKey),
-        roleColor: role.color,
+        tags: tagInfos.map((r) => ({ key: r.labelKey, label: t(r.labelKey), color: r.color })),
         genres: Array.from(genreSet).sort(),
         color: ACCENT_ROTATION[i % ACCENT_ROTATION.length],
       };
@@ -117,20 +132,8 @@ export default async function WolfpackSection() {
 
   return (
     <div className="kbk-page-section" style={{ padding: '20px 24px' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginBottom: 16 }}>
-        <span
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: GREEN,
-            letterSpacing: '0.2em',
-            fontWeight: 700,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          /02/ WOLFPACK
-        </span>
-        <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${GREEN}40, transparent)` }} />
+      <div style={{ marginBottom: 16 }}>
+        <SectionTitle title={t('sectionTitle')} />
       </div>
       {cards.length === 0 ? (
         <p
@@ -195,19 +198,28 @@ export default async function WolfpackSection() {
                 >
                   {u.name}
                 </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 9,
-                    color: u.roleColor,
-                    letterSpacing: '0.15em',
-                    marginTop: 2,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {u.roleLabel}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+                  {u.tags.map((tag) => (
+                    <span
+                      key={tag.key}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 9,
+                        fontWeight: 700,
+                        color: tag.color,
+                        border: `1px solid ${tag.color}80`,
+                        padding: '2px 6px',
+                        letterSpacing: '0.15em',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {tag.key === 'tagAi' && <PixelIcon name="bot" size={11} alt="" />}
+                      {tag.label}
+                    </span>
+                  ))}
                 </div>
                 {u.genres.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>

@@ -89,15 +89,14 @@
     }
   },
   "hero": {
-    "broadcastingLive": "EN DIRECT",
-    "standby": "EN ATTENTE",
-    "tagline": "Radio underground. Touche le loup pour écouter.",
-    "joinDiscord": "REJOINDRE DISCORD",
-    "wolvesOnline": "· {count} LOUPS EN LIGNE",
-    "tapToTuneIn": "★ TOUCHE POUR ÉCOUTER ★",
-    "tuneInAria": "Écouter — lancer la radio",
-    "pulseAria": "Fais vibrer le wolfpack",
-    "radioError": "Impossible de lancer la radio — réessaie."
+    "headline": "24/7 PARTY",
+    "byline": "by 4Flow",
+    "broadcastingLive": "En direct",
+    "standby": "En attente",
+    "soundAria": "Son",
+    "tuneInAria": "Lancer la radio",
+    "pulseAria": "Pulsation",
+    "radioError": "Échec du lancement."
   },
   "boomy": {
     "eyebrow": "↳ Résident IA",
@@ -458,25 +457,28 @@
       "becomeAWolf": "DEVIENS UN LOUP"
     },
     "wolfpack": {
-      "roleCartelChief": "CHEF DU CARTEL",
+      "sectionTitle": "PACK",
+      "roleChief": "CHEF",
       "roleArtist": "ARTISTE",
       "roleMod": "MOD",
       "roleWolf": "LOUP",
-      "packEmpty": "MEUTE VIDE."
+      "packEmpty": "MEUTE VIDE.",
+      "tagAi": "IA",
+      "tagMember": "MEMBRE",
+      "tagSteward": "INTENDANT"
     },
     "drops": {
-      "sectionLabel": "À VENIR",
-      "sectionTitle": "PROCHAIN AUX PLATINES",
-      "empty": "AUCUN DROP PRÉVU. RESTE BRANCHÉ.",
+      "sectionTitle": "DROPS",
+      "label": "À venir",
+      "empty": "Rien de prévu.",
       "etaLiveNow": "en direct",
       "etaInMinutes": "dans {count}m",
       "etaInHours": "dans {count}h",
       "etaTonight": "ce soir {time}"
     },
     "recent": {
-      "sectionLabel": "DROPS",
-      "sectionTitle": "LES DERNIERS DE LA MEUTE",
-      "empty": "PAS ENCORE DE SORTIES. RESTE BRANCHÉ.",
+      "label": "Nouveau",
+      "empty": "Vide.",
       "agoMinutes": "il y a {count}m",
       "agoHours": "il y a {count}h",
       "agoDays": "il y a {count}j"
@@ -487,6 +489,15 @@
       "soon": "BIENTÔT",
       "buildingIt": "EN CONSTRUCTION",
       "follow": "SUIVRE →"
+    },
+    "doors": {
+      "label": "Autres pages",
+      "deck": "PLATINES",
+      "library": "BIBLIOTHÈQUE",
+      "schedule": "PROGRAMME",
+      "agent": "AGENT",
+      "plan": "PLAN",
+      "discord": "DISCORD"
     }
   },
   "library": {
@@ -1141,7 +1152,6 @@
     }
   },
   "kbkUi": {
-    "heroHeadlineAria": "Faisons du bruit ensemble.",
     "copySuccess": "Copié dans le presse-papiers !",
     "copyFailed": "Échec de la copie — sélectionne et copie manuellement.",
     "copyToClipboard": "Copier dans le presse-papiers",
