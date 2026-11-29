@@ -28,7 +28,9 @@ export default function RouteSkeleton({
   spaltenBreite = 260,
 }: Props) {
   return (
-    <section style={{ padding: '40px 24px' }} aria-hidden="true">
+    // kbk-falz-reserve: am Handy mindestens eine Bildschirmhöhe, damit die
+    // Fußzeile weder im Gerüst noch danach im ersten Bild steht.
+    <section className="kbk-falz-reserve" style={{ padding: '40px 24px' }} aria-hidden="true">
       {/* Titelzeile */}
       <div className="animate-pulse" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div

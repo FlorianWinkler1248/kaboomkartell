@@ -3,6 +3,8 @@
  * Pixel-Symbol und einem Wort. Schmal zwei Spalten, breit eine Reihe.
  *
  * Server Component, keine Daten, keine Animation (Umbau 29.11.2026).
+ * `kbk-unter-falz`: am Handy erst gerendert, wenn die Türen in die Nähe des
+ * Sichtfelds kommen (globals.css, Handy-Gewicht).
  */
 
 import { getTranslations } from 'next-intl/server';
@@ -51,7 +53,7 @@ export default async function DoorsSection() {
   return (
     <nav
       aria-label={t('label')}
-      className="kbk-page-section"
+      className="kbk-page-section kbk-unter-falz"
       style={{ padding: '20px 24px 40px' }}
     >
       <style>{DOORS_CSS}</style>

@@ -4,6 +4,7 @@ import CrowdControlSection from '@/components/kbk/sections/CrowdControlSection';
 import HomeDropsSection from '@/components/kbk/sections/HomeDropsSection';
 import DoorsSection from '@/components/kbk/sections/DoorsSection';
 import DanceCrowd from '@/components/kbk/DanceCrowd';
+import { isCrowdControlEnabled } from '@/lib/radio-state';
 
 /**
  * Homepage — KABOOMKARTELL.
@@ -29,9 +30,10 @@ export default function Home() {
       <Hero />
 
       {/* Crowd Control: voting-gesteuertes Radio (ADR-026). Reserviert beim Laden
-          seinen Platz und blendet sich aus, wenn der Channel off-air ist oder der
-          Kill-Switch aus ist. */}
-      <CrowdControlSection />
+          seinen Platz und blendet sich aus, wenn der Channel off-air ist. Ist der
+          Kill-Switch aus, steht es gar nicht erst auf der Seite: sonst stünde das
+          Gerüst im ersten Bild und fiele danach zusammen (Layout-Sprung). */}
+      {isCrowdControlEnabled() && <CrowdControlSection />}
 
       <WolfpackSection />
 
