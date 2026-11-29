@@ -23,6 +23,7 @@ import { useTrackAiTag } from '@/hooks/useTrackAiTag';
 import { bildQuelle } from '@/components/ui/SafeImg';
 import LogoMark from './LogoMark';
 import { PixelIcon } from './icons';
+import HeroVisualizer from '@/components/visualizer/HeroVisualizer';
 
 const GREEN = '#3FCF4A';
 const RED = '#E63B2E';
@@ -130,7 +131,9 @@ export default function Hero() {
           pointerEvents: 'none',
           zIndex: 0,
         }}
-      />
+      >
+        <HeroVisualizer />
+      </div>
 
       {/* Background-Watermark-Logo — auf Mobile via .kbk-hero-watermark hidden */}
       <div

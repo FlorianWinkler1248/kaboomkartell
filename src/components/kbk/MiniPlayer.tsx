@@ -449,9 +449,12 @@ export default function MiniPlayer() {
       <style dangerouslySetInnerHTML={{ __html: PULSE_KEYFRAMES }} />
       <PlayerBarShell
         accent={accent}
-        equalizerColor={channelAccent.equalizerColor}
+        visualizerColor={channelAccent.equalizerColor}
         getFrequencyData={analyser.getFrequencyData}
-        isActive={isPlayingAudible}
+        isPlaying={audio.isPlaying}
+        isAudible={isPlayingAudible}
+        trackId={radioMode ? (current?.id ?? null) : null}
+        channel={activeChannel}
         regionLabel={t('mini.regionLabel')}
         above={
           moreOpen ? (

@@ -103,6 +103,8 @@ async function loadRadioBaseData(now: Date): Promise<RadioBaseData> {
                 featuringArtist: { select: { username: true, displayName: true } },
                 // v2.10 02.05.: aiDisclosure für AI-Pill im MiniPlayer.
                 aiDisclosure: true,
+                // Tempo für den Radio-Visualizer.
+                bpm: true,
               },
             },
           },

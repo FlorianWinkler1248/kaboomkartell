@@ -122,6 +122,7 @@ export async function loadRadioData(now: Date): Promise<{
                 artist: { select: { username: true, displayName: true } },
                 featuringArtist: { select: { username: true, displayName: true } },
                 aiDisclosure: true,
+                bpm: true,
               },
             },
           },

@@ -5,23 +5,39 @@
  *
  * KBK hat zwei Wiedergabe-Welten (Radio / Player), aber nur EINEN Platz am
  * unteren Bildschirmrand. Beide Gesichter teilen sich deshalb diesen Rahmen:
- * Vulkanglas-Grund, Equalizer-Hintergrund, Akzent-Kante, Safe-Area.
+ * Vulkanglas-Grund, Visualizer-Hintergrund, Akzent-Kante, Safe-Area.
  *
  * Der Rahmen kennt keine Wiedergabe-Logik — er weiß nur, welche Farbe gerade
- * gilt und ob der Equalizer schwingen soll. So kann die Player-Leiste die
+ * gilt, ob etwas läuft und ob es hörbar ist. So kann die Player-Leiste die
  * Radio-Leiste vollständig überschreiben, ohne dass die Optik springt.
+ *
+ * 29.11.2026: Der Hintergrund-Equalizer (Canvas 2D, 60 Bilder je Sekunde,
+ * CSS-drop-shadow über die ganze Fläche) ist durch den RadioVisualizer
+ * ersetzt (WebGL, ein Shader, höchstens 30 Bilder je Sekunde, halbe
+ * Auflösung). Er sitzt an derselben Stelle, es entsteht keine zusätzliche
+ * Ebene.
  */
 
-import PlayerBackgroundEqualizer from '@/components/player/PlayerBackgroundEqualizer';
+import RadioVisualizer from '@/components/visualizer/RadioVisualizer';
+import { useTrackBpm } from '@/components/visualizer/useTrackBpm';
+
+/** Deckkraft des Visualizers in der Leiste: Text und Knöpfe bleiben klar. */
+const BAR_VISUALIZER_OPACITY = 0.5;
 
 interface PlayerBarShellProps {
   /** Akzentfarbe (Channel-Farbe im Radio, Player-Akzent im Player-Modus). */
   accent: string;
-  /** Farbe der Equalizer-Balken. */
-  equalizerColor: string;
+  /** Zweitfarbe des Visualizers (einzelne Spuren). */
+  visualizerColor: string;
   getFrequencyData: () => Uint8Array;
-  /** Schwingt der Equalizer? (nur wenn hörbar etwas läuft) */
-  isActive: boolean;
+  /** Läuft etwas? Sonst steht der Visualizer als Standbild. */
+  isPlaying: boolean;
+  /** Ist es hörbar? Nur dann liest der Visualizer den Analyser. */
+  isAudible: boolean;
+  /** Kennung des laufenden Radio-Titels (für die BPM), null außerhalb des Radios. */
+  trackId: string | null;
+  /** Channel-Kennung für den BPM-Standard (null im Player-Modus). */
+  channel: string | null;
   /** Vorgelagerter Inhalt über der Bedienzeile (z.B. Warteschlangen-Klappe). */
   above?: React.ReactNode;
   regionLabel: string;
@@ -30,16 +46,21 @@ interface PlayerBarShellProps {
 
 export default function PlayerBarShell({
   accent,
-  equalizerColor,
+  visualizerColor,
   getFrequencyData,
-  isActive,
+  isPlaying,
+  isAudible,
+  trackId,
+  channel,
   above,
   regionLabel,
   children,
 }: PlayerBarShellProps) {
+  const bpm = useTrackBpm(trackId, channel);
   return (
     <div
       role="region"
+      data-kbk-playerbar="true"
       aria-label={regionLabel}
       style={{
         position: 'fixed',
@@ -61,8 +82,8 @@ export default function PlayerBarShell({
         overflow: 'hidden',
       }}
     >
-      {/* Equalizer deckt exakt die zentrierte Content-Box ab — sonst quellen die
-          Balken auf breiten Bildschirmen seitlich aus dem Inhalt heraus. */}
+      {/* Visualizer deckt exakt die zentrierte Content-Box ab — sonst quillt er
+          auf breiten Bildschirmen seitlich aus dem Inhalt heraus. */}
       <div
         aria-hidden="true"
         style={{
@@ -76,11 +97,15 @@ export default function PlayerBarShell({
           pointerEvents: 'none',
         }}
       >
-        <PlayerBackgroundEqualizer
+        <RadioVisualizer
+          variant="bar"
+          accentColor={accent}
+          secondaryColor={visualizerColor}
+          opacity={BAR_VISUALIZER_OPACITY}
+          isPlaying={isPlaying}
+          isAudible={isAudible}
+          bpm={bpm}
           getFrequencyData={getFrequencyData}
-          isActive={isActive}
-          accentColor={equalizerColor}
-          barCount={56}
         />
       </div>
 

@@ -22,6 +22,9 @@ export interface RadioTrack {
   coverUrl?: string | null
   /** v2.10 02.05.: AI-Klassifikation für Player-Pill. */
   aiDisclosure?: 'human' | 'ai_assisted' | 'ai_generated' | null
+  /** Tempo des Titels (Schläge je Minute), null wenn unbekannt. Treibt den
+   *  Radio-Visualizer; die Sendelogik selbst liest es nicht. */
+  bpm?: number | null
 }
 
 export interface RadioSlot {
@@ -80,6 +83,7 @@ export interface PoolTrackRow {
     // Prisma liefert das Enum als string; die Verengung auf die RadioTrack-Union
     // passiert in mapPoolTracks (die DB-Werte sind auf genau diese Werte beschränkt).
     aiDisclosure?: string | null
+    bpm?: number | null
   }
 }
 
@@ -103,6 +107,8 @@ export function mapPoolTracks(poolTracks: PoolTrackRow[]): RadioTrack[] {
         coverUrl: pt.track.coverUrl ?? null,
         // v2.10 02.05.: aiDisclosure für AI-Pill im MiniPlayer. DB-Enum → RadioTrack-Union.
         aiDisclosure: (pt.track.aiDisclosure as RadioTrack['aiDisclosure']) ?? null,
+        // Tempo für den Radio-Visualizer (Takt aus BPM und Zeit).
+        bpm: pt.track.bpm ?? null,
       }
     })
 }

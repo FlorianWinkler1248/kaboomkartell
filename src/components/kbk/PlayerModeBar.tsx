@@ -265,9 +265,12 @@ export default function PlayerModeBar() {
   return (
     <PlayerBarShell
       accent={PLAYER_ACCENT}
-      equalizerColor={PLAYER_ACCENT}
+      visualizerColor={PLAYER_ACCENT}
       getFrequencyData={analyser.getFrequencyData}
-      isActive={audio.isPlaying && audio.volume > 0}
+      isPlaying={audio.isPlaying}
+      isAudible={audio.isPlaying && audio.volume > 0}
+      trackId={null}
+      channel={null}
       regionLabel={t('mode.regionLabel')}
       above={
         moreOpen || queueOpen ? (
