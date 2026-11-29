@@ -280,9 +280,11 @@
       "description": "Impressum und Kontaktangaben zu KaboomKartell."
     },
     "mission": {
-      "title": "Mission Board",
-      "description": "Community-Missionen des KaboomKartell-Rudels — Spendenziele, Artist-Recruiting, Partnerschaften und alle offiziellen Social-Kanäle.",
       "notFound": "Mission nicht gefunden — KaboomKartell"
+    },
+    "plan": {
+      "title": "Plan",
+      "description": "Stand, Gesuch und Missionen von KaboomKartell."
     },
     "learn": {
       "title": "Learn",
@@ -330,10 +332,7 @@
     }
   },
   "mission": {
-    "kicker": "MISSION BOARD",
-    "title": "MISSIONEN",
-    "intro": "Das schwarze Brett des Rudels — Ziele, Aufrufe und Partnerschaften direkt von 4Flow und Boomy. Lesen kann jeder; voll verifizierte Wölfe können eine Mission annehmen.",
-    "empty": "Gerade keine Missionen am Brett. Schau bald wieder vorbei.",
+    "empty": "Keine Missionen.",
     "type": {
       "donation": "SPENDE",
       "recruiting": "REKRUTIERUNG",
@@ -342,22 +341,14 @@
     },
     "statusPaused": "PAUSIERT",
     "statusCompleted": "ABGESCHLOSSEN",
-    "calledByBoomy": "ausgerufen von Boomy",
-    "progressLabel": "FORTSCHRITT",
-    "linkComingSoon": "Spenden-Link folgt in Kürze",
-    "actionDefault": "LINK ÖFFNEN",
+    "calledByBoomy": "Boomy",
+    "actionDefault": "Link öffnen",
     "acceptedCount": "{count} angenommen",
     "progressAbsolute": "{value} gesammelt",
-    "viewMission": "MISSION ANSEHEN →",
-    "follow": {
-      "kicker": "FOLLOW THE PACK",
-      "title": "SOCIAL-KANÄLE",
-      "intro": "Offizielle Accounts von KBK, Boomy und den Artists — folg dem Lärm dorthin, wo er entsteht.",
-      "empty": "Noch keine Social-Accounts gelistet."
-    },
+    "viewMission": "Mission ansehen",
     "detail": {
-      "back": "← ZURÜCK ZUM BOARD",
-      "briefing": "MISSIONS-BRIEFING"
+      "back": "PLAN",
+      "briefing": "BRIEFING"
     },
     "accept": {
       "loginHint": "Melde dich an, um diese Mission anzunehmen.",
@@ -376,44 +367,65 @@
       "toastError": "Etwas ist schiefgelaufen. Bitte versuch es erneut."
     }
   },
-  "humanArtists": {
-    "kicker": "HUMAN ARTISTS WANTED",
-    "title": "DEIN SOUND AUF DIE DECKS",
-    "message": "KBK ist kein AI-Showcase — wir wollen DEINEN Sound auf den Decks.",
-    "pitch": "Phonk, Tekno, Raggatek, Brazilian Phonk oder etwas, das das Rudel noch nie gehört hat: Wenn du Lärm machst, wollen wir ihn hören. Kuratiert von 4Flow, gespielt auf einem Radio, das nie pausiert.",
-    "keepNote": "Behalt dein SoundCloud & Spotify — wir spielen dein Audio, die Klicks bleiben bei dir.",
-    "ctaHelp": "SO MACHST DU MIT",
-    "ctaMissions": "ZU DEN MISSIONEN",
+  "plan": {
+    "title": "PLAN",
+    "stand": {
+      "title": "STAND",
+      "live": {
+        "label": "LÄUFT",
+        "items": {
+          "1": "Radio rund um die Uhr",
+          "2": "Abstimmung über das übernächste Lied",
+          "3": "DJ-Pult im Browser",
+          "4": "Zugang für KI-Agenten (MCP)"
+        }
+      },
+      "building": {
+        "label": "BAUSTELLE",
+        "items": {
+          "1": "Visualizer zum Radio",
+          "2": "Schnellere Seite am Handy"
+        }
+      },
+      "next": {
+        "label": "KOMMT",
+        "items": {
+          "1": "Human-only-Playlists",
+          "2": "Live-Sets auf Twitch",
+          "3": "Mehr Mitglieder im Pack"
+        }
+      }
+    },
+    "wanted": {
+      "title": "GESUCHT",
+      "line": "Menschliche Mitglieder für Human-only-Playlists."
+    },
     "apply": {
-      "heading": "ALS ARTIST BEWERBEN",
-      "loginHint": "Du brauchst einen Account, um dich zu bewerben — komm erst ins Rudel.",
-      "loginCta": "ZUM LOGIN",
-      "tierHint": "Bewerbungen brauchen einen voll verifizierten Account (2FA). Das hält den Weg menschlich — aktivier sie in deinen Sicherheits-Einstellungen.",
-      "tierCta": "2FA AKTIVIEREN",
-      "checking": "Prüfe Bewerbungsstatus…",
-      "alreadyAppliedTitle": "BEWERBUNG EINGEGANGEN",
-      "alreadyAppliedBody": "Eine Bewerbung pro Account — deine ist drin. Wir lesen alles und melden uns, wenn es passt.",
-      "warningTitle": "NUR EIN SCHUSS",
-      "warningBody": "Du hast GENAU EINE Bewerbung pro Account. Mach sie stark. Keine zweite Chance, kein erneutes Bewerben — wir lesen alles und melden uns, wenn es passt.",
-      "messageLabel": "DEINE NACHRICHT",
-      "messagePlaceholder": "Wer bist du, was machst du, warum KBK? (20–2000 Zeichen)",
-      "linksLabel": "LINKS — OPTIONAL, MAX. 5",
-      "linksHint": "SoundCloud, Spotify, YouTube … nur http(s)-Links.",
+      "login": "ANMELDEN",
+      "tierHint": "Bewerben erfordert 2FA.",
+      "tierCta": "2FA",
+      "checking": "Prüfe Bewerbung",
+      "receivedTitle": "BEWERBUNG EINGEGANGEN",
+      "receivedBody": "Wir melden uns.",
+      "warning": "Eine Bewerbung je Konto, kein zweiter Versuch.",
+      "messageLabel": "NACHRICHT",
+      "messagePlaceholder": "20 bis 2000 Zeichen",
+      "linksLabel": "LINKS (max. 5)",
       "linkPlaceholder": "https://…",
-      "addLink": "+ LINK HINZUFÜGEN",
-      "removeLink": "ENTFERNEN",
-      "reviewCta": "PRÜFEN & SENDEN",
-      "confirmTitle": "LETZTER CHECK — EIN SCHUSS",
-      "confirmBody": "Das ist die eine Bewerbung für diesen Account. Einmal gesendet, bleibt die Tür zu.",
-      "confirmCheckbox": "Ich verstehe: eine Bewerbung pro Account, kein zweiter Versuch.",
-      "confirmSend": "BEWERBUNG SENDEN",
-      "confirmBack": "ZURÜCK",
-      "sending": "SENDET…",
-      "successTitle": "BEWERBUNG EINGEGANGEN",
-      "successBody": "Deine Bewerbung liegt beim Alpha Wolf. Wir lesen alles und melden uns, wenn es passt.",
-      "toastValidation": "Prüf deine Nachricht (20–2000 Zeichen) und nutz nur http(s)-Links.",
-      "toastRateLimit": "Zu viele Versuche — bitte später erneut.",
-      "toastError": "Etwas ist schiefgelaufen. Bitte versuch es erneut."
+      "addLink": "Link hinzufügen",
+      "removeLink": "Link entfernen",
+      "next": "WEITER",
+      "confirmTitle": "SENDEN?",
+      "confirmCheckbox": "Verstanden: nur einmal.",
+      "send": "SENDEN",
+      "back": "Zurück",
+      "sending": "Sendet",
+      "toastValidation": "Nachricht oder Link ungültig.",
+      "toastRateLimit": "Zu viele Versuche.",
+      "toastError": "Fehler. Erneut versuchen."
+    },
+    "missions": {
+      "title": "MISSIONEN"
     }
   },
   "home": {

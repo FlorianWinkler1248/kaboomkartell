@@ -47,7 +47,7 @@ const NAV_ITEMS: { key: NavKey; href: string; match: (p: string) => boolean }[] 
       under(p, '/library') || under(p, '/playlists') || under(p, '/schedule') || p.startsWith('/tracks/'),
   },
   { key: 'pack', href: '/artists', match: (p) => under(p, '/artists') || p.startsWith('/profile/') },
-  { key: 'plan', href: '/mission', match: (p) => under(p, '/mission') },
+  { key: 'plan', href: '/plan', match: (p) => under(p, '/plan') || p.startsWith('/mission/') },
 ];
 
 // Gemeinsame Optik der Symbol-Knöpfe rechts — 44x44 Touch-Ziel (WCAG 2.5.5).

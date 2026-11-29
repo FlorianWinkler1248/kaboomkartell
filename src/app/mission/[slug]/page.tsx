@@ -8,12 +8,14 @@ import { auth } from '@/lib/auth';
 import { renderMarkdown } from '@/lib/process-markdown';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { isSafeExternalUrl, resolveMissionText } from '@/lib/mission-config';
+import { PixelIcon } from '@/components/kbk/icons';
 import MissionAcceptButton, {
   type MissionAcceptanceStatus,
 } from '@/components/kbk/MissionAcceptButton';
 
 /**
  * Mission-Detail (/mission/[slug]) — Markdown-Briefing + Accept-Insel (ADR-039).
+ * Das Brett selbst steht auf /plan; der Zurück-Link führt dorthin.
  *
  * Server Component. Der Markdown-Body läuft AUSSCHLIESSLICH durch den geteilten
  * escapeHtml-Renderer `renderMarkdown` (Muster HelpCenterView) — nie ein zweiter
@@ -165,17 +167,21 @@ export default async function MissionDetailPage({ params }: PageProps) {
       }}
     >
       <Link
-        href="/mission"
+        href="/plan"
         style={{
           fontFamily: 'var(--font-mono)',
           fontSize: 11,
           color: 'rgba(255,255,255,0.55)',
           letterSpacing: '0.15em',
           textDecoration: 'none',
-          display: 'inline-block',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 8,
+          minHeight: 44,
           marginBottom: 18,
         }}
       >
+        <PixelIcon name="arrowLeft" size={16} alt="" />
         {t('detail.back')}
       </Link>
 
@@ -195,32 +201,10 @@ export default async function MissionDetailPage({ params }: PageProps) {
           {t(`type.${TYPE_KEY[mission.type] ?? 'goal'}`)}
         </span>
         {mission.status === 'PAUSED' && (
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 10,
-              color: YELLOW,
-              border: `1px solid ${YELLOW}60`,
-              padding: '3px 10px',
-              letterSpacing: '0.15em',
-            }}
-          >
-            {t('statusPaused')}
-          </span>
+          <PixelIcon name="pause" size={16} alt={t('statusPaused')} />
         )}
         {mission.status === 'COMPLETED' && (
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 10,
-              color: GREEN,
-              border: `1px solid ${GREEN}60`,
-              padding: '3px 10px',
-              letterSpacing: '0.15em',
-            }}
-          >
-            {t('statusCompleted')}
-          </span>
+          <PixelIcon name="success" size={16} alt={t('statusCompleted')} />
         )}
         {mission.createdBy === 'boomy' && (
           <span
@@ -273,20 +257,17 @@ export default async function MissionDetailPage({ params }: PageProps) {
         >
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
+              textAlign: 'right',
               fontFamily: 'var(--font-mono)',
               fontSize: 11,
               letterSpacing: '0.12em',
-              color: 'rgba(255,255,255,0.6)',
+              color: '#fff',
+              fontWeight: 700,
               marginBottom: 8,
             }}
           >
-            <span>{t('progressLabel')}</span>
-            <span style={{ color: '#fff', fontWeight: 700 }}>
-              {fmt(mission.progressCurrent ?? 0)} / {fmt(mission.progressTarget as number)}
-              {mission.progressUnit ? ` ${mission.progressUnit}` : ''}
-            </span>
+            {fmt(mission.progressCurrent ?? 0)} / {fmt(mission.progressTarget as number)}
+            {mission.progressUnit ? ` ${mission.progressUnit}` : ''}
           </div>
           <div style={{ height: 8, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
             <div
@@ -309,29 +290,25 @@ export default async function MissionDetailPage({ params }: PageProps) {
         >
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
+              textAlign: 'right',
               fontFamily: 'var(--font-mono)',
               fontSize: 11,
               letterSpacing: '0.12em',
-              color: 'rgba(255,255,255,0.6)',
+              color: '#fff',
+              fontWeight: 700,
             }}
           >
-            <span>{t('progressLabel')}</span>
-            <span style={{ color: '#fff', fontWeight: 700 }}>
-              {t('progressAbsolute', {
-                value: `${fmt(mission.progressCurrent as number)}${mission.progressUnit ? ` ${mission.progressUnit}` : ''}`,
-              })}
-            </span>
+            {t('progressAbsolute', {
+              value: `${fmt(mission.progressCurrent as number)}${mission.progressUnit ? ` ${mission.progressUnit}` : ''}`,
+            })}
           </div>
         </div>
       )}
 
-      {/* Action-CTA — fuer ALLE Besucher klickbar; Donation ohne Link zeigt
-          den definierten Platzhalter-Zustand statt eines toten Buttons.
-          Render-Guard isSafeExternalUrl: zod sichert nur den Write-Pfad —
+      {/* Action-CTA für alle Besucher; ohne gültigen Link gibt es keinen Knopf.
+          Render-Guard isSafeExternalUrl: zod sichert nur den Write-Pfad,
           Seed-Skripte/Bestandsdaten umgehen ihn (kein javascript:-href). */}
-      {isSafeExternalUrl(mission.actionUrl) ? (
+      {isSafeExternalUrl(mission.actionUrl) && (
         <a
           href={mission.actionUrl}
           target="_blank"
@@ -339,6 +316,8 @@ export default async function MissionDetailPage({ params }: PageProps) {
           style={{
             display: 'inline-flex',
             alignItems: 'center',
+            gap: 8,
+            textTransform: 'uppercase',
             fontFamily: 'var(--font-display)',
             fontSize: 12,
             fontWeight: 900,
@@ -353,25 +332,9 @@ export default async function MissionDetailPage({ params }: PageProps) {
             marginBottom: 22,
           }}
         >
+          <PixelIcon name="link" size={16} alt="" />
           {text.actionLabel || t('actionDefault')}
         </a>
-      ) : (
-        mission.type === 'DONATION' && (
-          <div
-            style={{
-              display: 'inline-block',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.45)',
-              border: '1px dashed rgba(255,255,255,0.25)',
-              padding: '8px 14px',
-              letterSpacing: '0.1em',
-              marginBottom: 22,
-            }}
-          >
-            {t('linkComingSoon')}
-          </div>
-        )
       )}
 
       {/* Missions-Briefing — Markdown, escaped gerendert (geteilter Renderer) */}

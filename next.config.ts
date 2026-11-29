@@ -76,6 +76,13 @@ const nextConfig: NextConfig = {
         destination: '/about',
         permanent: true,
       },
+      {
+        // Das Missions-Brett lebt jetzt auf /plan. Nur die Übersicht zieht um,
+        // die Detailseiten /mission/<slug> bleiben, wo sie sind.
+        source: '/mission',
+        destination: '/plan',
+        permanent: true,
+      },
     ];
   },
 };

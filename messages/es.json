@@ -280,9 +280,11 @@
       "description": "Aviso legal y datos de contacto de KaboomKartell."
     },
     "mission": {
-      "title": "Misiones",
-      "description": "Misiones comunitarias de la manada KaboomKartell — metas de donación, reclutamiento de artistas, alianzas y todos los canales sociales oficiales.",
       "notFound": "Misión no encontrada — KaboomKartell"
+    },
+    "plan": {
+      "title": "Plan",
+      "description": "Estado, convocatoria y misiones de KaboomKartell."
     },
     "learn": {
       "title": "Learn",
@@ -330,10 +332,7 @@
     }
   },
   "mission": {
-    "kicker": "MISSION BOARD",
-    "title": "MISIONES",
-    "intro": "El tablón de la manada — metas, llamados y alianzas directo de 4Flow y Boomy. Todos pueden leer; los lobos totalmente verificados pueden aceptar una misión.",
-    "empty": "No hay misiones en el tablón ahora mismo. Vuelve pronto.",
+    "empty": "Ninguna misión.",
     "type": {
       "donation": "DONACIÓN",
       "recruiting": "RECLUTAMIENTO",
@@ -342,22 +341,14 @@
     },
     "statusPaused": "EN PAUSA",
     "statusCompleted": "COMPLETADA",
-    "calledByBoomy": "convocada por Boomy",
-    "progressLabel": "PROGRESO",
-    "linkComingSoon": "Enlace de donación próximamente",
-    "actionDefault": "ABRIR ENLACE",
+    "calledByBoomy": "Boomy",
+    "actionDefault": "Abrir enlace",
     "acceptedCount": "{count, plural, one {# aceptación} other {# aceptaciones}}",
     "progressAbsolute": "{value} recaudado",
-    "viewMission": "VER MISIÓN →",
-    "follow": {
-      "kicker": "FOLLOW THE PACK",
-      "title": "CANALES SOCIALES",
-      "intro": "Cuentas oficiales de KBK, Boomy y los artistas — sigue el ruido donde se hace.",
-      "empty": "Aún no hay cuentas sociales listadas."
-    },
+    "viewMission": "Ver misión",
     "detail": {
-      "back": "← VOLVER AL TABLÓN",
-      "briefing": "BRIEFING DE MISIÓN"
+      "back": "PLAN",
+      "briefing": "BRIEFING"
     },
     "accept": {
       "loginHint": "Inicia sesión para aceptar esta misión.",
@@ -376,44 +367,65 @@
       "toastError": "Algo salió mal. Inténtalo de nuevo."
     }
   },
-  "humanArtists": {
-    "kicker": "HUMAN ARTISTS WANTED",
-    "title": "TU SONIDO EN LAS BANDEJAS",
-    "message": "KBK no es un escaparate de IA — queremos TU sonido en las bandejas.",
-    "pitch": "Phonk, Tekno, Raggatek, Brazilian Phonk o algo que la manada nunca haya oído: si haces ruido, queremos oírlo. Curado por 4Flow, sonando en una radio que nunca se detiene.",
-    "keepNote": "Conserva tu SoundCloud y Spotify — nosotros reproducimos tu audio, tú te quedas con tus clics.",
-    "ctaHelp": "CÓMO UNIRTE",
-    "ctaMissions": "VER MISIONES",
+  "plan": {
+    "title": "PLAN",
+    "stand": {
+      "title": "ESTADO",
+      "live": {
+        "label": "ACTIVO",
+        "items": {
+          "1": "Radio las 24 horas",
+          "2": "Votación de la canción tras la siguiente",
+          "3": "Mesa de DJ en el navegador",
+          "4": "Acceso para agentes de IA (MCP)"
+        }
+      },
+      "building": {
+        "label": "OBRAS",
+        "items": {
+          "1": "Visualizador para la radio",
+          "2": "Web más rápida en el móvil"
+        }
+      },
+      "next": {
+        "label": "PREVISTO",
+        "items": {
+          "1": "Playlists human-only",
+          "2": "Sets en vivo en Twitch",
+          "3": "Más miembros en el Pack"
+        }
+      }
+    },
+    "wanted": {
+      "title": "SE BUSCA",
+      "line": "Miembros humanos para playlists human-only."
+    },
     "apply": {
-      "heading": "POSTULA COMO ARTISTA",
-      "loginHint": "Necesitas una cuenta para postular — únete primero a la manada.",
-      "loginCta": "INICIAR SESIÓN",
-      "tierHint": "Las postulaciones requieren una cuenta totalmente verificada (2FA). Así el camino sigue siendo humano — actívala en tus ajustes de seguridad.",
-      "tierCta": "ACTIVAR 2FA",
-      "checking": "Comprobando el estado de tu postulación…",
-      "alreadyAppliedTitle": "POSTULACIÓN RECIBIDA",
-      "alreadyAppliedBody": "Una postulación por cuenta — la tuya ya está dentro. Lo leemos todo y respondemos si encaja.",
-      "warningTitle": "UN SOLO INTENTO",
-      "warningBody": "Tienes UNA SOLA postulación por cuenta. Haz que cuente. Sin segunda oportunidad, sin volver a postular — lo leemos todo y respondemos si encaja.",
-      "messageLabel": "TU MENSAJE",
-      "messagePlaceholder": "¿Quién eres, qué haces, por qué KBK? (20–2000 caracteres)",
-      "linksLabel": "ENLACES — OPCIONAL, MÁX. 5",
-      "linksHint": "SoundCloud, Spotify, YouTube … solo enlaces http(s).",
+      "login": "ENTRAR",
+      "tierHint": "Postular requiere 2FA.",
+      "tierCta": "2FA",
+      "checking": "Comprobando",
+      "receivedTitle": "POSTULACIÓN RECIBIDA",
+      "receivedBody": "Te responderemos.",
+      "warning": "Una postulación por cuenta, sin segundo intento.",
+      "messageLabel": "MENSAJE",
+      "messagePlaceholder": "20 a 2000 caracteres",
+      "linksLabel": "ENLACES (máx. 5)",
       "linkPlaceholder": "https://…",
-      "addLink": "+ AÑADIR ENLACE",
-      "removeLink": "QUITAR",
-      "reviewCta": "REVISAR Y ENVIAR",
-      "confirmTitle": "ÚLTIMO CHECK — UN SOLO INTENTO",
-      "confirmBody": "Esta es la única postulación para esta cuenta. Una vez enviada, la puerta se cierra.",
-      "confirmCheckbox": "Entiendo: una postulación por cuenta, sin segundo intento.",
-      "confirmSend": "ENVIAR POSTULACIÓN",
-      "confirmBack": "VOLVER",
-      "sending": "ENVIANDO…",
-      "successTitle": "POSTULACIÓN RECIBIDA",
-      "successBody": "Tu postulación está con el Alpha Wolf. Lo leemos todo y respondemos si encaja.",
-      "toastValidation": "Revisa tu mensaje (20–2000 caracteres) y usa solo enlaces http(s).",
-      "toastRateLimit": "Demasiados intentos — inténtalo más tarde.",
-      "toastError": "Algo salió mal. Inténtalo de nuevo."
+      "addLink": "Añadir enlace",
+      "removeLink": "Quitar enlace",
+      "next": "SEGUIR",
+      "confirmTitle": "¿ENVIAR?",
+      "confirmCheckbox": "Entendido: solo una vez.",
+      "send": "ENVIAR",
+      "back": "Volver",
+      "sending": "Enviando",
+      "toastValidation": "Mensaje o enlace no válido.",
+      "toastRateLimit": "Demasiados intentos.",
+      "toastError": "Error. Inténtalo de nuevo."
+    },
+    "missions": {
+      "title": "MISIONES"
     }
   },
   "home": {

@@ -11,7 +11,7 @@
  * - Hier setzen wir eine feste Höhe = Viewport minus Navbar → kein äußerer Overflow
  *
  * Auth-Gate: Server-seitig via auth() — Zugriff nur für KUENSTLER + ADMIN.
- * Alle anderen landen auf /mission (dort lebt der Artist-Funnel-Pitch).
+ * Alle anderen landen auf /plan (dort steht die Bewerbung).
  * Kein DB-Zugriff nötig — die Rolle steckt in der Session.
  */
 
@@ -27,7 +27,7 @@ export default async function StudioLayout({
   const session = await auth();
   const role = session?.user?.role;
   if (role !== 'KUENSTLER' && role !== 'ADMIN') {
-    redirect('/mission');
+    redirect('/plan');
   }
 
   return (

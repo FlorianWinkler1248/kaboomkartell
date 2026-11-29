@@ -21,7 +21,7 @@ const DOORS: Door[] = [
   { key: 'library', href: '/library', icon: 'vinyl' },
   { key: 'schedule', href: '/schedule', icon: 'calendar' },
   { key: 'agent', href: '/mcp', icon: 'robotRetro' },
-  { key: 'plan', href: '/mission', icon: 'map' },
+  { key: 'plan', href: '/plan', icon: 'map' },
   { key: 'discord', href: DISCORD_INVITE_URL, icon: 'discordLogo', external: true },
 ];
 

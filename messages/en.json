@@ -280,9 +280,11 @@
       "description": "Imprint and contact details for KaboomKartell."
     },
     "mission": {
-      "title": "Mission Board",
-      "description": "Community missions from the KaboomKartell pack — donation goals, artist recruiting, partnerships and every official social channel.",
       "notFound": "Mission not found — KaboomKartell"
+    },
+    "plan": {
+      "title": "Plan",
+      "description": "Status, open call and missions of KaboomKartell."
     },
     "learn": {
       "title": "Learn",
@@ -330,10 +332,7 @@
     }
   },
   "mission": {
-    "kicker": "MISSION BOARD",
-    "title": "MISSIONS",
-    "intro": "The pack's blackboard — goals, calls and partnerships straight from 4Flow and Boomy. Everyone can read; fully verified wolves can take a mission.",
-    "empty": "No missions on the board right now. Check back soon.",
+    "empty": "No missions.",
     "type": {
       "donation": "DONATION",
       "recruiting": "RECRUITING",
@@ -342,22 +341,14 @@
     },
     "statusPaused": "PAUSED",
     "statusCompleted": "COMPLETED",
-    "calledByBoomy": "called by Boomy",
-    "progressLabel": "PROGRESS",
-    "linkComingSoon": "Donation link coming soon",
-    "actionDefault": "OPEN LINK",
+    "calledByBoomy": "Boomy",
+    "actionDefault": "Open link",
     "acceptedCount": "{count} accepted",
     "progressAbsolute": "{value} raised",
-    "viewMission": "VIEW MISSION →",
-    "follow": {
-      "kicker": "FOLLOW THE PACK",
-      "title": "SOCIAL CHANNELS",
-      "intro": "Official accounts of KBK, Boomy and the artists — follow where the noise happens.",
-      "empty": "No social accounts listed yet."
-    },
+    "viewMission": "View mission",
     "detail": {
-      "back": "← BACK TO BOARD",
-      "briefing": "MISSION BRIEFING"
+      "back": "PLAN",
+      "briefing": "BRIEFING"
     },
     "accept": {
       "loginHint": "Log in to accept this mission.",
@@ -376,44 +367,65 @@
       "toastError": "Something went wrong. Please try again."
     }
   },
-  "humanArtists": {
-    "kicker": "HUMAN ARTISTS WANTED",
-    "title": "YOUR SOUND ON THE DECKS",
-    "message": "KBK is not an AI showcase — we want YOUR sound on the decks.",
-    "pitch": "Phonk, Tekno, Raggatek, Brazilian Phonk or something the pack has never heard: if you make noise, we want to hear it. Curated by 4Flow, played on a radio that never pauses.",
-    "keepNote": "Keep your SoundCloud & Spotify — we play your audio, you keep your clicks.",
-    "ctaHelp": "READ HOW TO JOIN",
-    "ctaMissions": "VIEW MISSIONS",
+  "plan": {
+    "title": "PLAN",
+    "stand": {
+      "title": "STATUS",
+      "live": {
+        "label": "LIVE",
+        "items": {
+          "1": "Radio around the clock",
+          "2": "Vote on the song after next",
+          "3": "DJ deck in the browser",
+          "4": "Access for AI agents (MCP)"
+        }
+      },
+      "building": {
+        "label": "BUILDING",
+        "items": {
+          "1": "Visualizer for the radio",
+          "2": "Faster site on mobile"
+        }
+      },
+      "next": {
+        "label": "PLANNED",
+        "items": {
+          "1": "Human-only playlists",
+          "2": "Live sets on Twitch",
+          "3": "More members in the pack"
+        }
+      }
+    },
+    "wanted": {
+      "title": "WANTED",
+      "line": "Human members for human-only playlists."
+    },
     "apply": {
-      "heading": "APPLY AS AN ARTIST",
-      "loginHint": "You need an account to apply — join the pack first.",
-      "loginCta": "LOG IN",
-      "tierHint": "Applications need a fully verified account (2FA). That keeps the funnel human — enable it in your security settings.",
-      "tierCta": "ENABLE 2FA",
-      "checking": "Checking application status…",
-      "alreadyAppliedTitle": "APPLICATION RECEIVED",
-      "alreadyAppliedBody": "One application per account — and yours is in. We read everything and reply if it fits.",
-      "warningTitle": "ONE SHOT ONLY",
-      "warningBody": "You get ONE application per account. Make it count. No second chance, no re-apply — we read everything and reply if it fits.",
-      "messageLabel": "YOUR MESSAGE",
-      "messagePlaceholder": "Who are you, what do you make, why KBK? (20–2000 characters)",
-      "linksLabel": "LINKS — OPTIONAL, MAX 5",
-      "linksHint": "SoundCloud, Spotify, YouTube … http(s) links only.",
+      "login": "LOGIN",
+      "tierHint": "Applying requires 2FA.",
+      "tierCta": "2FA",
+      "checking": "Checking application",
+      "receivedTitle": "APPLICATION RECEIVED",
+      "receivedBody": "We'll be in touch.",
+      "warning": "One application per account, no second try.",
+      "messageLabel": "MESSAGE",
+      "messagePlaceholder": "20 to 2000 characters",
+      "linksLabel": "LINKS (max 5)",
       "linkPlaceholder": "https://…",
-      "addLink": "+ ADD LINK",
-      "removeLink": "REMOVE",
-      "reviewCta": "REVIEW & SEND",
-      "confirmTitle": "LAST CHECK — ONE SHOT",
-      "confirmBody": "This is the one application for this account. Once it's sent, the door closes behind it.",
-      "confirmCheckbox": "I understand: one application per account, no second try.",
-      "confirmSend": "SEND APPLICATION",
-      "confirmBack": "GO BACK",
-      "sending": "SENDING…",
-      "successTitle": "APPLICATION RECEIVED",
-      "successBody": "Your application is with the Alpha Wolf. We read everything and reply if it fits.",
-      "toastValidation": "Check your message (20–2000 characters) and use http(s) links only.",
-      "toastRateLimit": "Too many attempts — please try again later.",
-      "toastError": "Something went wrong. Please try again."
+      "addLink": "Add link",
+      "removeLink": "Remove link",
+      "next": "NEXT",
+      "confirmTitle": "SEND?",
+      "confirmCheckbox": "Understood: one time only.",
+      "send": "SEND",
+      "back": "Back",
+      "sending": "Sending",
+      "toastValidation": "Message or link invalid.",
+      "toastRateLimit": "Too many attempts.",
+      "toastError": "Error. Try again."
+    },
+    "missions": {
+      "title": "MISSIONS"
     }
   },
   "home": {
