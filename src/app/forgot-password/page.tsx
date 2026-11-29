@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { IcoLoading } from '@/components/kbk/icons';
+import { IcoLoading, PixelIcon } from '@/components/kbk/icons';
 
 export default function ForgotPasswordPage() {
   const t = useTranslations('auth.forgot');
@@ -46,23 +46,20 @@ export default function ForgotPasswordPage() {
     <section style={pageStyle}>
       <div style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <p style={kickerStyle}>{t('kicker')}</p>
           <h1 style={headingStyle}>
-            {t('headingLead')} <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>{t('headingAccent')}</span>
+            <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>{t('heading')}</span>
           </h1>
         </div>
 
         <div className="kbk-obsidian framed" style={cardStyle}>
           {submitted ? (
             <>
-              <p style={{ ...bodyStyle, color: '#3FCF4A' }}>
-                ✓ {t('successSent')}
+              <p style={{ ...bodyStyle, color: '#3FCF4A', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                <PixelIcon name="success" size={16} alt="" />
+                {t('successSent')}
               </p>
-              <p style={{ ...bodyStyle, marginTop: 16 }}>
-                {t('linkExpiry')}
-              </p>
-              <p style={{ marginTop: 22, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>
-                <Link href="/login" style={{ color: '#3FCF4A', textDecoration: 'none' }}>{t('backToSignIn')}</Link>
+              <p style={{ marginTop: 22, textAlign: 'center' }}>
+                <BackToSignIn label={t('backToSignIn')} />
               </p>
             </>
           ) : (
@@ -76,7 +73,6 @@ export default function ForgotPasswordPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t('emailPlaceholder')}
                   required
                   disabled={isLoading}
                   autoComplete="email"
@@ -89,8 +85,8 @@ export default function ForgotPasswordPage() {
                 {isLoading && <IcoLoading size={16} />}
                 {isLoading ? t('sending') : t('sendResetLink')}
               </button>
-              <p style={{ marginTop: 4, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>
-                <Link href="/login" style={{ color: '#3FCF4A', textDecoration: 'none' }}>{t('backToSignIn')}</Link>
+              <p style={{ marginTop: 4, textAlign: 'center' }}>
+                <BackToSignIn label={t('backToSignIn')} />
               </p>
             </form>
           )}
@@ -100,16 +96,26 @@ export default function ForgotPasswordPage() {
   );
 }
 
+/** Zurück zur Anmeldung: Pfeil-Symbol, das Wort steht in aria-label und title. */
+function BackToSignIn({ label }: { label: string }) {
+  return (
+    <Link
+      href="/login"
+      aria-label={label}
+      title={label}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44 }}
+    >
+      <PixelIcon name="arrowLeft" size={16} alt="" />
+    </Link>
+  );
+}
+
 const pageStyle: React.CSSProperties = {
   minHeight: '70vh',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   padding: '40px 24px',
-};
-const kickerStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-mono)', fontSize: 11, color: '#3FCF4A',
-  letterSpacing: '0.2em', margin: '0 0 10px',
 };
 const headingStyle: React.CSSProperties = {
   fontFamily: 'var(--font-display)', fontSize: 'clamp(28px, 4vw, 40px)',

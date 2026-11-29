@@ -1,6 +1,5 @@
 {
   "footer": {
-    "tagline": "Radio communautaire de musique électronique. Toujours à l'antenne, jamais en pause — une fête maison où tu peux entrer à tout moment.",
     "copyright": "© {year} 4Flow. Tous droits réservés.",
     "groupPlatform": "Plateforme",
     "groupHelp": "Aide & Mentions légales",
@@ -13,7 +12,8 @@
     "linkHelp": "Centre d'aide",
     "linkImprint": "Mentions légales",
     "linkPrivacy": "Confidentialité",
-    "linkEmail": "E-mail"
+    "linkEmail": "E-mail",
+    "linkPlan": "Plan"
   },
   "privacy": {
     "kicker": "DONNÉES & CONFIDENTIALITÉ",
@@ -113,119 +113,98 @@
   },
   "auth": {
     "login": {
-      "kicker": "/A/ AUTH",
-      "headingLead": "BON",
-      "headingAccent": "RETOUR",
-      "identifierLabel": "EMAIL OU NOM PUBLIC",
-      "identifierPlaceholder": "ton@email.com ou tonNomPublic",
+      "identifierLabel": "E-MAIL OU NOM",
       "passwordLabel": "MOT DE PASSE",
-      "passwordPlaceholder": "ton mot de passe",
       "credentialsVerified": "Identifiants vérifiés.",
-      "twoFactorHintEmail": "Un code à 6 chiffres a été envoyé à ton email. Ou utilise un code de secours (XXXXX-XXXXX).",
-      "twoFactorHintTotp": "Saisis le code à 6 chiffres de ton application d'authentification, ou un code de secours (XXXXX-XXXXX).",
-      "resendCode": "RENVOYER LE CODE",
+      "twoFactorHintEmail": "Code envoyé par e-mail, ou code de secours.",
+      "twoFactorHintTotp": "Code de ton appli d'authentification, ou code de secours.",
+      "resendCode": "NOUVEAU CODE",
       "twoFactorLabel": "CODE 2FA",
       "signIn": "SE CONNECTER",
       "signingIn": "CONNEXION...",
       "verify2fa": "VÉRIFIER 2FA",
       "verifying": "VÉRIFICATION...",
       "forgotPassword": "MOT DE PASSE OUBLIÉ ?",
-      "backToEmail": "← Retour à l'email",
-      "noAccount": "pas encore de compte ?",
+      "backToEmail": "Retour",
       "register": "S'INSCRIRE",
       "errorBadCredentials": "L'email ou le mot de passe est incorrect.",
-      "errorInvalid2fa": "Code 2FA invalide. Réessaie ou utilise un code de secours.",
+      "errorInvalid2fa": "Code invalide.",
       "errorSignInFailed": "Échec de la connexion.",
-      "errorNetwork": "Serveur injoignable. Vérifie ta connexion et réessaie.",
-      "errorEnterCode": "Saisis le code à 6 chiffres de ton authentificateur (ou un code de secours)."
+      "errorNetwork": "Serveur injoignable.",
+      "errorEnterCode": "Code manquant.",
+      "heading": "CONNEXION"
     },
     "forgot": {
-      "kicker": "/R/ RESET",
-      "headingLead": "MOT DE PASSE",
-      "headingAccent": "OUBLIÉ",
-      "emailLabel": "ADRESSE EMAIL",
-      "emailPlaceholder": "ton@email.com",
+      "emailLabel": "E-MAIL",
       "sendResetLink": "ENVOYER LE LIEN",
       "sending": "ENVOI...",
-      "successSent": "Si un compte existe pour cet email, un lien de réinitialisation a été envoyé. Vérifie ta boîte de réception (et le dossier spam).",
-      "linkExpiry": "Le lien expire dans 1 heure.",
-      "backToSignIn": "RETOUR À LA CONNEXION",
+      "successSent": "Si le compte existe, un lien est en route. Valable 1 heure.",
+      "backToSignIn": "Connexion",
       "errorRequestFailed": "Échec de la requête.",
-      "errorGeneric": "Une erreur s'est produite. Réessaie."
+      "errorGeneric": "Erreur. Réessaie.",
+      "heading": "MOT DE PASSE OUBLIÉ"
     },
     "reset": {
-      "kicker": "/R/ RESET",
-      "headingLead": "NOUVEAU",
-      "headingAccent": "MOT DE PASSE",
-      "newPasswordLabel": "NOUVEAU MOT DE PASSE",
+      "newPasswordLabel": "MOT DE PASSE",
       "newPasswordPlaceholder": "min. 12 caractères · maj + min + chiffre + spécial",
-      "confirmPasswordLabel": "CONFIRMER LE MOT DE PASSE",
-      "confirmPasswordPlaceholder": "répète-le",
-      "updatePassword": "CHANGER LE MOT DE PASSE",
-      "updating": "MISE À JOUR...",
-      "successUpdated": "Mot de passe mis à jour. Redirection vers la connexion...",
-      "backToSignIn": "RETOUR À LA CONNEXION",
-      "policyMinLength": "Au moins {count} caractères requis.",
-      "policyLowercase": "Ajoute une lettre minuscule.",
-      "policyUppercase": "Ajoute une lettre majuscule.",
-      "policyDigit": "Ajoute un chiffre.",
-      "policySpecial": "Ajoute un caractère spécial (p. ex. !@#$%).",
+      "confirmPasswordLabel": "RÉPÉTER",
+      "updatePassword": "ENREGISTRER",
+      "updating": "ENREGISTREMENT...",
+      "successUpdated": "Enregistré. Redirection vers la connexion.",
+      "backToSignIn": "Connexion",
+      "policyMinLength": "Au moins {count} caractères.",
+      "policyLowercase": "Il manque une minuscule.",
+      "policyUppercase": "Il manque une majuscule.",
+      "policyDigit": "Il manque un chiffre.",
+      "policySpecial": "Il manque un caractère spécial (p. ex. !@#$%).",
       "errorMismatch": "Les mots de passe ne correspondent pas.",
       "errorResetFailed": "Échec de la réinitialisation.",
-      "errorGeneric": "Une erreur s'est produite. Réessaie."
+      "errorGeneric": "Erreur. Réessaie.",
+      "heading": "NOUVEAU MOT DE PASSE"
     },
     "register": {
       "errPasswordMismatch": "Les mots de passe ne correspondent pas.",
       "errRegistrationFailed": "Échec de l'inscription.",
-      "errServerUnreachable": "Impossible de joindre le serveur. Vérifie ta connexion et réessaie.",
-      "kicker": "/R/ REJOINDRE",
-      "headingLead": "REJOINS LE",
+      "errServerUnreachable": "Serveur injoignable.",
       "publicNameLabel": "NOM PUBLIC",
-      "publicNamePlaceholder": "ton nom public (3-30 caractères)",
-      "publicNameHint": "C'est ce que voient les autres utilisateurs — lettres, chiffres, _ et - autorisés.",
+      "publicNamePlaceholder": "3 à 30 caractères",
+      "publicNameHint": "Visible publiquement. Lettres, chiffres, _ et -.",
       "realNameLabel": "NOM RÉEL",
-      "realNamePlaceholder": "ton nom complet",
-      "realNameHint": "Non affiché publiquement. Requis pour la vérification du compte.",
-      "emailLabel": "ADRESSE E-MAIL",
-      "emailPlaceholder": "ton@email.com",
+      "realNameHint": "Non public.",
+      "emailLabel": "E-MAIL",
       "passwordLabel": "MOT DE PASSE",
       "passwordPlaceholder": "min. 12 caractères · maj + min + chiffre + spécial",
-      "confirmPasswordLabel": "CONFIRMER LE MOT DE PASSE",
-      "confirmPasswordPlaceholder": "répète ton mot de passe",
+      "confirmPasswordLabel": "RÉPÉTER",
       "submit": "S'INSCRIRE",
       "submitBusy": "INSCRIPTION...",
-      "newsletterOptIn": "Envoie-moi les actus de KaboomKartell par e-mail. Pas de spam, juste les news du wolfpack. Tu peux te désabonner à tout moment.",
-      "alreadyHaveAccount": "tu as déjà un compte ? <signin>SE CONNECTER</signin>",
-      "successTitle": "✓ COMPTE CRÉÉ",
-      "successVerifyLinkSent": "Nous avons envoyé un lien de vérification à <mail>{email}</mail>. Clique dessus pour confirmer ton e-mail — le lien expire dans 24 heures.",
-      "successT0Note": "Tant que tu n'as pas vérifié, ton compte reste au statut T0 (lecture seule).",
+      "newsletterOptIn": "Actus par e-mail. Désabonnement à tout moment.",
+      "alreadyHaveAccount": "<signin>SE CONNECTER</signin>",
+      "successTitle": "COMPTE CRÉÉ",
+      "successVerifyLinkSent": "Lien de vérification envoyé à <mail>{email}</mail>, valable 24 heures.",
+      "successT0Note": "Lecture seule d'ici là.",
       "twoFaDismissAria": "Fermer l'info 2FA",
-      "twoFaTitle": "🔐 SÉCURISE TON COMPTE",
-      "twoFaBody": "Active l'authentification à deux facteurs pour grimper dans les rangs du wolfpack. Seuls les utilisateurs T2 (avec 2FA) peuvent commenter, reposter et gagner des promotions de rôle.",
-      "twoFaMethods": "Choisis entre appli d'authentification (TOTP) ou code par e-mail.",
+      "twoFaTitle": "2FA",
+      "twoFaBody": "La 2FA débloque commentaires, reposts et rôles.",
+      "twoFaMethods": "Appli d'authentification ou code par e-mail.",
       "twoFaConfigure": "CONFIGURER LA 2FA",
-      "twoFaLater": "PEUT-ÊTRE PLUS TARD",
-      "successSignInPrompt": "Une fois vérifié, <signin>SE CONNECTER</signin>."
+      "twoFaLater": "PLUS TARD",
+      "successSignInPrompt": "Ensuite, <signin>SE CONNECTER</signin>.",
+      "heading": "INSCRIPTION"
     },
     "verify": {
-      "kicker": "/V/ E-MAIL",
-      "headingLead": "VÉRIFIER",
-      "headingAccent": "E-MAIL",
-      "loading": "Vérification de ton e-mail...",
-      "successBody": "✓ E-mail vérifié. Bienvenue dans le wolfpack — tu es maintenant T1 (lecture + vote).",
-      "successTwoFaHint": "Active l'authentification à deux facteurs pour passer en T2 et débloquer tous les droits de la communauté.",
+      "loading": "Vérification...",
+      "successBody": "Vérifié. Lecture et vote débloqués.",
+      "successTwoFaHint": "La 2FA débloque tous les droits.",
       "setUp2fa": "CONFIGURER LA 2FA",
       "signIn": "SE CONNECTER",
-      "alreadyBody": "Cet e-mail est déjà vérifié.",
-      "expiredBody": "Le lien de vérification a expiré (durée de vie 24h).",
-      "expiredPrompt": "Saisis ton e-mail pour recevoir un nouveau lien :",
-      "emailPlaceholder": "ton@email.com",
-      "resend": "RENVOYER LA VÉRIFICATION",
+      "alreadyBody": "Déjà vérifié.",
+      "expiredBody": "Lien expiré.",
+      "expiredPrompt": "Nouveau lien à :",
+      "resend": "NOUVEAU LIEN",
       "resendBusy": "ENVOI...",
-      "resendDone": "✓ Si un compte non vérifié existe pour cet e-mail, un nouveau lien a été envoyé. Vérifie ta boîte de réception.",
-      "invalidBody": "Lien de vérification invalide.",
-      "invalidHint": "Le lien est mal formé ou déjà utilisé. Si ton compte n'est pas encore vérifié, demande un nouveau lien ci-dessous.",
-      "resendDoneShort": "✓ Si un compte non vérifié existe pour cet e-mail, un nouveau lien a été envoyé."
+      "resendDone": "Si le compte existe, un lien est en route.",
+      "invalidBody": "Lien invalide.",
+      "heading": "VÉRIFIER L'E-MAIL"
     }
   },
   "meta": {
@@ -237,9 +216,15 @@
       "title": "Centre d'aide",
       "description": "Des guides pour la radio KaboomKartell, le vote, les comptes et la sécurité — écrits pour les humains."
     },
-    "login": {},
-    "forgot": {},
-    "reset": {},
+    "login": {
+      "title": "Connexion"
+    },
+    "forgot": {
+      "title": "Mot de passe oublié"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe"
+    },
     "library": {
       "title": "Bibliothèque",
       "description": "Parcours la collection musicale de KaboomKartell. Phonk, Tekno, Raggatek, Brazilian Phonk."
@@ -250,11 +235,11 @@
     },
     "playlists": {
       "title": "Playlists",
-      "description": "Playlists sélectionnées de KaboomKartell — des sélections hebdo aux deep dives par genre.",
+      "description": "Playlists de KaboomKartell.",
       "ogTitle": "KaboomKartell Playlists",
-      "ogDescription": "Playlists sélectionnées — sélections hebdo, deep dives par genre et plus.",
+      "ogDescription": "Playlists de KaboomKartell.",
       "detailNotFound": "Playlist introuvable",
-      "detailFallbackDescription": "{name} — playlist sélectionnée sur KaboomKartell."
+      "detailFallbackDescription": "{name}, playlist sur KaboomKartell."
     },
     "about": {
       "title": "À propos",
@@ -277,10 +262,10 @@
       "description": "Des labs pratiques pour apprendre comment le son est fabriqué sur KaboomKartell."
     },
     "mcp": {
-      "title": "Pour les agents IA — MCP",
-      "description": "KaboomKartell parle MCP. Connecte Claude, ChatGPT, Mistral ou n'importe quel agent compatible MCP au serveur radio public KBK — lecture seule, sans auth, widget de lecteur live inclus.",
-      "ogTitle": "KBK pour les agents IA — Model Context Protocol",
-      "ogDescription": "Serveur MCP public pour la radio communautaire KaboomKartell. Lecture seule, sans auth requise."
+      "title": "MCP",
+      "description": "Serveur MCP public de KaboomKartell. Lecture sans inscription, vote avec un token.",
+      "ogTitle": "KaboomKartell MCP",
+      "ogDescription": "Serveur MCP public de KaboomKartell."
     },
     "radio": {},
     "player": {},
@@ -315,6 +300,12 @@
       "ogTitle": "KBK Synth Lab — Apprends le sound design",
       "ogDescription": "Tutoriel de synthétiseur interactif. Apprends les formes d'onde, les filtres et comment construire des sons de basse.",
       "keywords": "synthétiseur, apprendre la synthèse, formes d'onde, sound design, basse, tutoriel, web audio"
+    },
+    "register": {
+      "title": "Inscription"
+    },
+    "verify": {
+      "title": "Vérifier l'e-mail"
     }
   },
   "mission": {
@@ -344,13 +335,13 @@
       "acceptCta": "ACCEPTER LA MISSION",
       "withdrawCta": "SE RETIRER",
       "acceptedBadge": "ACCEPTÉE",
-      "fulfilledBadge": "Mission accomplie 🐺",
-      "acceptedNote": "Tu es sur cette mission — la meute compte sur toi.",
-      "toastAccepted": "Mission acceptée. Fonce !",
-      "toastWithdrawn": "Tu t'es retiré de cette mission.",
-      "toastGone": "Cette mission n'est plus disponible.",
-      "toastConflict": "Cette mission ne peut pas être acceptée pour le moment.",
-      "toastError": "Une erreur est survenue. Réessaie."
+      "fulfilledBadge": "ACCOMPLIE",
+      "acceptedNote": "Tu en es.",
+      "toastAccepted": "Acceptée.",
+      "toastWithdrawn": "Retirée.",
+      "toastGone": "Plus disponible.",
+      "toastConflict": "Impossible pour le moment.",
+      "toastError": "Erreur. Réessaie."
     }
   },
   "plan": {
@@ -430,7 +421,7 @@
       "toastWindowChanged": "Fenêtre fermée.",
       "toastVoteFailed": "Vote non compté.",
       "toastThrottled": "Un instant.",
-      "yourPickOnAir": "🐺 Ton choix passe à l'antenne — {track}"
+      "yourPickOnAir": "Ton choix passe : {track}"
     },
     "marquee": {
       "underground": "UNDERGROUND",
@@ -484,31 +475,25 @@
     }
   },
   "library": {
-    "sectionLabel": "LA BIBLIOTHÈQUE",
-    "sectionTitle": "COLLECTION",
-    "tagline": "toute l'archive kbk — écoute ici, suis les liens vers soundcloud.",
+    "sectionTitle": "BIBLIOTHÈQUE",
     "trackCount": "{count, plural, one {# TRACK} other {# TRACKS}}",
     "colTrack": "Track",
     "colGenre": "Genre",
     "colTime": "Durée",
-    "colLinks": "Liens",
     "emptyNoMatches": "AUCUN RÉSULTAT",
     "emptyArchive": "ARCHIVE VIDE",
-    "emptyNoMatchesHint": "ESSAIE D'AUTRES FILTRES OU EFFACE-LES CI-DESSUS.",
-    "emptyArchiveHint": "AUCUN TRACK PUBLIÉ POUR L'INSTANT. REVIENS BIENTÔT.",
-    "playOnKbk": "Écouter sur KBK",
-    "playDirect": "Lire maintenant",
+    "playOnKbk": "Écouter",
+    "playDirect": "Écouter",
     "pauseDirect": "Pause",
-    "playAllLabel": "TOUT LIRE",
-    "playlistsLink": "PLAYLISTS",
+    "playAllLabel": "Tout écouter",
     "openOnSoundcloud": "Ouvrir sur SoundCloud",
-    "paginationAria": "Pagination de la bibliothèque",
-    "paginationPrev": "Préc.",
-    "paginationNext": "Suiv.",
-    "sort_newest": "Plus récents",
-    "sort_oldest": "Plus anciens",
+    "paginationAria": "Pages",
+    "paginationPrev": "Précédent",
+    "paginationNext": "Suivant",
+    "sort_newest": "Récents",
+    "sort_oldest": "Anciens",
     "sort_alphabetical": "A → Z",
-    "sort_plays": "Les plus écoutés",
+    "sort_plays": "Plus écoutés",
     "filterSort": "Tri",
     "filterGenre": "Genre",
     "filterSet": "Set",
@@ -517,37 +502,31 @@
     "filterAllSets": "Tous les sets",
     "filterAllArtists": "Tous les artistes",
     "clearFilters": "Effacer les filtres",
-    "digDeeper": "Continuer à fouiller sur SoundCloud",
     "digDeeperAria": "Chercher {genre} sur SoundCloud"
   },
   "track": {
-    "linkCopied": "Lien copié !",
-    "backToLibrary": "RETOUR À LA BIBLIOTHÈQUE",
-    "eyebrowTrack": "/T/ TRACK",
+    "linkCopied": "Copié.",
+    "backToLibrary": "Bibliothèque",
     "byArtist": "par {artist}",
-    "playCount": "{count, plural, one {# PLAY} other {# PLAYS}}",
-    "pause": "PAUSE",
-    "playTrack": "LIRE LE TRACK",
-    "shareTitle": "Partager le track",
-    "share": "PARTAGER",
-    "eyebrowAbout": "/A/ À PROPOS",
-    "aboutHeading": "À propos de ce Track",
-    "eyebrowRelated": "/R/ SIMILAIRES",
-    "relatedHeading": "À Suivre",
-    "openFullPlayer": "OUVRIR LE PLAYER COMPLET"
+    "playCount": "{count, plural, one {# écoute} other {# écoutes}}",
+    "pause": "Pause",
+    "playTrack": "Écouter",
+    "shareTitle": "Copier le lien",
+    "aboutHeading": "INFO",
+    "relatedHeading": "SIMILAIRES"
   },
   "playlists": {
-    "sectionLabel": "SETS SÉLECTIONNÉS",
     "sectionTitle": "PLAYLISTS",
-    "tagline": "collections sélectionnées — sélections hebdo, deep dives par genre et plus. mises à jour régulièrement.",
-    "emptyTitle": "FILE VIDE",
-    "emptyHint": "AUCUNE PLAYLIST POUR L'INSTANT. REVIENS BIENTÔT.",
-    "featured": "À LA UNE",
+    "emptyTitle": "VIDE",
+    "featured": "À la une",
     "trackCount": "{count, plural, one {# TRACK} other {# TRACKS}}",
-    "auto": "AUTO",
-    "showcaseZone": "ARTIST SHOWCASE",
-    "showcaseHint": "drops externes sélectionnés — chaque lecture compte sur le soundcloud de l'artiste.",
-    "minePlaylistLink": "MA PLAYLIST"
+    "showcaseZone": "SHOWCASE",
+    "minePlaylistLink": "Ma playlist",
+    "types": {
+      "weekly": "HEBDO",
+      "monthly": "MENSUEL",
+      "genre": "GENRE"
+    }
   },
   "showcase": {
     "sectionLabel": "AMIS DE LA MAISON",
@@ -560,22 +539,17 @@
   },
   "myPlaylist": {
     "metaTitle": "Ma playlist",
-    "metaDescription": "Tes tracks likés sur KaboomKartell — appuie sur AURA+ pour les garder ici.",
-    "kicker": "TA RÉSERVE",
-    "title": "MY PLAYLIST",
-    "likedCount": "{count, plural, one {# TRACK LIKÉ} other {# TRACKS LIKÉS}}",
-    "emptyAnonTitle": "PAS ENCORE DE LIKES",
-    "emptyAnonBody": "appuie sur AURA+ sur un track pour le garder ici le temps de cette session. crée un compte pour conserver tes likes et configurer ta playlist.",
-    "emptyAnonCta": "REJOINS LE PACK",
-    "emptyUserTitle": "RIEN ICI POUR L'INSTANT",
-    "emptyUserBody": "appuie sur AURA+ sur un track — il atterrit juste ici.",
-    "sessionBanner": "ces likes ne vivent que dans cette session du navigateur. inscris-toi et on les garde.",
-    "fromSoundcloud": "DEPUIS SOUNDCLOUD",
-    "fromSoundcloudHint": "les likes soundcloud se jouent sur le player de l'artiste — pas dans le channel MINE.",
+    "metaDescription": "Tes tracks AURA+.",
+    "title": "MA PLAYLIST",
+    "likedCount": "{count, plural, one {# track} other {# tracks}}",
+    "emptyAnonCta": "INSCRIPTION",
+    "sessionBanner": "Pour cette session seulement.",
     "remove": "Retirer de la playlist",
-    "playAll": "TOUT LIRE ({count})",
-    "importSuccess": "{count, plural, one {# like transféré} other {# likes transférés}} dans ta playlist. bienvenue dans le pack.",
-    "importSkipped": "{count, plural, one {# like ignoré} other {# likes ignorés}} — écoute encore un peu d'abord."
+    "playAll": "Tout écouter",
+    "importSuccess": "{count, plural, one {# like importé} other {# likes importés}}.",
+    "importSkipped": "{count, plural, one {# like ignoré} other {# likes ignorés}}.",
+    "emptyTitle": "VIDE",
+    "emptyBody": "Les tracks avec AURA+ arrivent ici."
   },
   "artistsPublic": {
     "extendedFamilyKicker": "AMIS DE LA MAISON",
@@ -622,14 +596,14 @@
     "disputeBody": "La Commission européenne met à disposition une plateforme de règlement en ligne des litiges (RLL) : <odr>ec.europa.eu/consumers/odr</odr>. Nous ne sommes ni disposés ni obligés à participer à une procédure de règlement des litiges devant un organe d'arbitrage de consommation."
   },
   "error": {
-    "heading": "Une erreur est survenue",
-    "body": "Une erreur inattendue s'est produite. Réessaie ou recharge la page.",
+    "heading": "Erreur",
+    "body": "Réessaie.",
     "tryAgain": "Réessayer",
     "goHome": "Aller à l'accueil",
     "notFound": {
       "heading": "Page introuvable",
-      "body": "La page demandée n'existe pas ou a été déplacée. Tu trouveras peut-être ce que tu cherches sur la page d'accueil.",
-      "browseLibrary": "Parcourir la bibliothèque"
+      "body": "Cette adresse n'existe pas.",
+      "browseLibrary": "Bibliothèque"
     }
   },
   "learn": {
@@ -650,34 +624,56 @@
     }
   },
   "mcpPage": {
-    "kicker": "Pour les agents IA",
-    "heading": "KBK PARLE MCP",
-    "intro": "KaboomKartell fait tourner un serveur public Model Context Protocol. Quelle que soit l'IA que tu utilises — Claude, ChatGPT, Mistral ou ton propre agent — pointe-la vers l'endpoint ci-dessous et elle débarque à la fête maison : ce qui passe en ce moment, la programmation, la bibliothèque, les stats de la communauté, le canon du multivers musical KBK, et même un lecteur live interactif. La lecture est libre — sans clé, sans inscription ; pour voter le prochain track, un token que ton humain crée en quelques secondes suffit. Et elle ne parlera pas à une API sans visage : Boomy, notre DJ résident IA, décroche chaque appel lui-même — ton agent se fait un ami ici.",
-    "endpointLabel": "Endpoint — streamable HTTP",
+    "heading": "MCP",
+    "intro": "L'adresse ci-dessous est le serveur Model Context Protocol public de KaboomKartell. Sans inscription, un agent y lit ce qui passe, le programme, la bibliothèque, les playlists, les stats et le canon, ouvre le lecteur live dans le chat et, avec un token personnel, vote pour le prochain titre.",
+    "endpointLabel": "Endpoint, streamable HTTP",
     "badgeReadOnly": "Lecture seule + vote",
     "badgeNoAuth": "Sans auth",
-    "badgeToolCount": "{count} tools",
-    "toolsHeading": "CE QUE TON AGENT OBTIENT",
-    "connectHeading": "COMMENT SE CONNECTER",
+    "badgeToolCount": "{count} outils",
+    "toolsHeading": "OUTILS",
+    "connectHeading": "CONNEXION",
     "connect": {
       "claudeTitle": "Claude (claude.ai / Desktop)",
-      "claudeBody": "Settings → Connectors → \"Add custom connector\" → colle l'URL de l'endpoint. C'est fait — demande à Claude ce qui passe sur KBK.",
+      "claudeBody": "Settings → Connectors → \"Add custom connector\" → colle l'URL de l'endpoint.",
       "claudeCodeTitle": "Claude Code (CLI)",
-      "claudeCodeBody": "Une commande dans ton terminal :",
+      "claudeCodeBody": "Dans le terminal :",
       "chatgptTitle": "ChatGPT",
       "chatgptBody": "Active les connectors du Developer Mode, puis ajoute l'URL de l'endpoint comme connector MCP personnalisé.",
       "mistralTitle": "Mistral Le Chat",
       "mistralBody": "Connectors → ajoute un connector MCP personnalisé avec l'URL de l'endpoint.",
-      "genericTitle": "Tout le reste (config MCP générique)",
-      "genericBody": "La plupart des clients MCP acceptent une entrée serveur en JSON. Les menus bougent — la seule chose dont tu as vraiment besoin, c'est l'URL."
+      "genericTitle": "Autres clients",
+      "genericBody": "Entrée JSON :"
     },
-    "houseRulesLabel": "House Rules",
-    "rule1": "Boomy décroche chaque appel — cite-le comme ta source (\"Boomy m'a dit…\").",
-    "rule2": "La lecture est ouverte à tous les agents. La seule écriture est vote_track — voter le prochain track, protégé par un personal access token créé dans tes réglages KBK. Pas d'upload, pas d'accès aux comptes via MCP.",
-    "rule3": "Les tracks générés par IA sont étiquetés en toute transparence (aiDisclosure) — Boomy, notre résident IA, ne triche jamais.",
-    "rule4": "Limite de requêtes : {rate}. Sois un bon invité à la fête.",
-    "rule5": "La radio ne se met jamais en pause, seulement en sourdine — c'est une fête maison, pas une playlist.",
-    "discovery": "Discovery lisible par machine : ce site annonce le serveur via un en-tête HTTP <headerCode>Link: rel=\"mcp-server\"</headerCode>, <htmlCode>&lt;link rel=\"mcp-server\"&gt;</htmlCode> dans le head HTML, <wellKnown>/.well-known/mcp.json</wellKnown> et <llms>/llms.txt</llms>. Liveness : <health>health</health>. Retour à la <party>fête</party>."
+    "houseRulesLabel": "Règles",
+    "rule1": "Lecture libre, sans inscription.",
+    "rule2": "Vote (vote_track) uniquement avec un token personnel issu des réglages ; aucun autre accès en écriture.",
+    "rule3": "Limite : {rate}.",
+    "rule4": "Mention IA : chaque titre porte aiDisclosure.",
+    "discovery": "Discovery lisible par machine : en-tête HTTP <headerCode>Link: rel=\"mcp-server\"</headerCode>, <htmlCode>&lt;link rel=\"mcp-server\"&gt;</htmlCode> dans le head HTML, <wellKnown>/.well-known/mcp.json</wellKnown> et <llms>/llms.txt</llms>. Liveness : <health>health</health>.",
+    "groups": {
+      "radio": "Radio",
+      "library": "Bibliothèque",
+      "multiverse": "Multivers",
+      "community": "Communauté",
+      "player": "Lecteur"
+    },
+    "tools": {
+      "get_now_playing": "Ce qui passe, par canal",
+      "list_channels": "Canaux et genres",
+      "get_schedule": "Créneaux et émissions à venir",
+      "get_next_drop": "Le prochain drop avec compte à rebours",
+      "get_crowd_control": "Les 5 titres du vote en cours",
+      "vote_track": "Voter pour le prochain drop (token via /settings/agent-access)",
+      "search_tracks": "Chercher des titres par nom, artiste ou genre",
+      "get_track": "Détails d'un titre, aiDisclosure compris",
+      "list_playlists": "Toutes les playlists",
+      "get_playlist": "Titres d'une playlist",
+      "get_multiverse": "Canon du multivers musical KBK : cosmologie, règles, zones scellées",
+      "get_stats": "Auditeurs en ligne, titres joués, BPM moyen, aura",
+      "get_twitch_status": "Statut live Twitch",
+      "get_live_alert": "En direct ou sur le point de commencer ?",
+      "play_channel": "Ouvre le lecteur live dans le chat"
+    }
   },
   "player": {
     "controls": {
@@ -758,8 +754,8 @@
       "loginRequired": "Connecte-toi pour voter"
     },
     "mine": {
-      "emptyAnonToast": "Crée un compte pour garder tes likes et configurer ta playlist.",
-      "emptyUserToast": "Rien dans ta playlist pour l'instant — appuie sur AURA+ sur un track."
+      "emptyAnonToast": "Connecte-toi pour enregistrer.",
+      "emptyUserToast": "Vide. Remplis-la avec AURA+."
     },
     "resume": {
       "label": "TOUCHER POUR REPRENDRE",
@@ -795,17 +791,15 @@
   },
   "schedule": {
     "closeDetails": "Fermer les détails",
-    "pageLabel": "LE PROGRAMME",
-    "pageTitle": "CE QUI PASSE",
+    "pageTitle": "PROGRAMME",
     "comingUp": "À suivre · UTC",
     "livestreamNow": "LIVESTREAM MAINTENANT",
     "now": "En ce moment",
     "rotation": "ROTATION",
     "event": "ÉVÉNEMENT",
     "onAir": "À L'ANTENNE",
-    "weekLabel": "PROGRAMME",
     "weekTitle": "ROTATION QUOTIDIENNE",
-    "noSchedule": "AUCUN PROGRAMME CHARGÉ. RESTE À L'ÉCOUTE.",
+    "noSchedule": "Aucun programme.",
     "today": "AUJOURD'HUI",
     "slotCount": "{count, plural, one {# créneau} other {# créneaux}}",
     "legendAllTimesUtc": "TOUTES LES HEURES EN UTC",
@@ -813,7 +807,7 @@
     "legendSlots": "CRÉNEAUX : {count}",
     "legendEvents": "ÉVÉNEMENTS : {count} (7 PROCH. JOURS)",
     "sameEveryDay": "identique chaque jour",
-    "specialEvents": "Événements spéciaux",
+    "specialEvents": "Événements",
     "noEvents": "Aucun événement spécial prévu",
     "liveEvent": "Événement live",
     "scopeNow": "Maintenant",
@@ -823,16 +817,14 @@
     "upNext": "À suivre",
     "timeLeft": "encore {time}",
     "startsIn": "dans {time}",
-    "channelOffAir": "Canal en pause",
-    "backAt": "retour à {time}",
-    "tapHint": "Touchez un bloc pour les détails",
+    "backAt": "dès {time}",
     "detailChannel": "Canal",
     "detailGenre": "Genre",
     "detailWindow": "Créneau",
     "detailLength": "Durée",
-    "weekRotationNote": "La rotation quotidienne est identique les sept jours — seuls les événements changent.",
+    "weekRotationNote": "Même rotation chaque jour.",
     "rotationOnly": "rotation seule",
-    "weekRotationVaries": "Les deux canaux tournent 24h/24 — ce qui change sur la semaine, ce sont les événements."
+    "weekRotationVaries": "24/7, les événements changent."
   },
   "artists": {
     "title": "PACK",
@@ -1080,9 +1072,9 @@
     }
   },
   "kbkUi": {
-    "copySuccess": "Copié dans le presse-papiers !",
-    "copyFailed": "Échec de la copie — sélectionne et copie manuellement.",
-    "copyToClipboard": "Copier dans le presse-papiers",
+    "copySuccess": "Copié.",
+    "copyFailed": "Échec de la copie.",
+    "copyToClipboard": "Copier",
     "dropTagLive": "EN DIRECT"
   },
   "landing": {
@@ -1187,12 +1179,7 @@
   "widgetsUi": {
     "onAir": "EN DIRECT",
     "watching": "{count, plural, one {# spectateur} other {# spectateurs}}",
-    "streamingSlot": "CRÉNEAU DE STREAMING",
-    "streamingSlotOfflineHint": "Quand la chaîne passe en direct, le lecteur bascule sur le stream et le créneau s'allume ici.",
-    "offlinePoll": "HORS LIGNE · vérification toutes les 30s",
-    "openOnTwitch": "OUVRIR SUR TWITCH ↗",
-    "comingSoon": "BIENTÔT",
-    "streamingSlotComingSoonHint": "Quand 4Flow ou un invité passe en direct sur Twitch, le lecteur bascule sur le stream et le créneau s'allume ici. La mise en place est en cours — garde cet endroit en favori.",
+    "openOnTwitch": "TWITCH ↗",
     "watchLiveStreamAria": "Regarder le live de {channel} sur Twitch",
     "interactiveTutorial": "Tutoriel interactif",
     "synthTagline": "Apprends le sound design — de zéro à héros de la basse.",
@@ -1202,7 +1189,6 @@
     "aiAssisted": "Assisté par IA",
     "humanMade": "Fait par des humains",
     "likelyAi": "Probablement IA",
-    "noVotesYet": "Pas encore de votes. Écoute pour voter !",
     "voteCount": "{count, plural, one {# vote} other {# votes}}",
     "liveBadge": "EN DIRECT",
     "watchNow": "REGARDER",
@@ -1218,12 +1204,11 @@
     "playerTracksAvailable": "{count, plural, one {# titre disponible.} other {# titres disponibles.}}",
     "playerLoadingTracks": "Chargement des titres…",
     "playerLoadFailed": "Échec du chargement des titres.",
-    "back": "RETOUR",
-    "playlistSlugLabel": "PLAYLIST",
+    "back": "Retour",
     "trackCount": "{count, plural, one {# TITRE} other {# TITRES}}",
-    "playAll": "TOUT LIRE ({count})",
-    "playlistEmpty": "Cette playlist est vide. Reviens après la prochaine rotation !",
-    "soundcloudPlayHint": "Les titres SoundCloud ne peuvent être lus que sur la page de détail du titre",
+    "playAll": "Tout écouter",
+    "playlistEmpty": "Vide.",
+    "soundcloudPlayHint": "Écouter sur SoundCloud",
     "comingSoon": "BIENTÔT DISPONIBLE"
   }
 }

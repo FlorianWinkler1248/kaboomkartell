@@ -15,8 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'KaboomKartell',
     short_name: 'KBK',
-    description:
-      'Underground broadcast — Phonk · Tekno · Raggatek. Make Noise Together.',
+    description: '24/7 radio for Phonk and Tekno by 4Flow.',
 
     id: '/',
     start_url: '/',

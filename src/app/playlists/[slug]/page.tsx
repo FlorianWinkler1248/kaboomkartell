@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { PLAYLIST_TYPE_LABELS } from '@/lib/constants';
 import { HUMAN_ONLY_PLAYLIST, isHumanTrack, isPlaylistTypeVisible } from '@/lib/human-tracks';
 import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 import PlaylistDetailClient from './PlaylistDetailClient';
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: playlist.name,
     description,
     openGraph: {
-      title: `${playlist.name} — KaboomKartell`,
+      title: `${playlist.name} · KaboomKartell`,
       description,
       type: 'music.playlist',
       ...(playlist.coverUrl && { images: [{ url: playlist.coverUrl }] }),
@@ -108,7 +107,6 @@ const getPlaylistData = cache(async (slug: string) => {
     description: playlist.description,
     coverUrl: playlist.coverUrl,
     type: playlist.type,
-    typeLabel: PLAYLIST_TYPE_LABELS[playlist.type] || playlist.type,
     genre: playlist.genre,
     isFeatured: playlist.isFeatured,
     trackCount: tracks.length,

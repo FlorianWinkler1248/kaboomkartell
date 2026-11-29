@@ -30,6 +30,7 @@ import { useTranslations } from 'next-intl';
 import { TIER_ORDER } from '@/lib/badges';
 import { useToast } from '@/components/providers/ToastProvider';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { PixelIcon } from '@/components/kbk/icons';
 
 const GREEN = '#3FCF4A';
 const YELLOW = '#F5D02E';
@@ -231,9 +232,13 @@ export default function MissionAcceptButton({ slug, missionStatus, acceptanceSta
               border: `1px solid ${GREEN}`,
               padding: '6px 12px',
               letterSpacing: '0.15em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
             }}
           >
-            ✓ {t('fulfilledBadge')}
+            <PixelIcon name="success" size={16} alt="" />
+            {t('fulfilledBadge')}
           </span>
         </div>
       ) : accepted ? (

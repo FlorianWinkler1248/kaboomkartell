@@ -8,10 +8,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import type { Prisma } from '@/generated/prisma/client'
 import { SectionTitle } from '@/components/kbk/SectionTitle'
-import {
-  IcoTrack,
-  IcoWave,
-} from '@/components/kbk/icons'
+import { IcoTrack, PixelIcon } from '@/components/kbk/icons'
 import LibraryFilters from './LibraryFilters'
 import { SafeImg } from '@/components/ui/SafeImg'
 import { LibraryQueue, LibraryRowPlay, LibraryPlayAll } from './LibraryPlay'
@@ -234,9 +231,9 @@ export default async function LibraryPage({
     <section style={{ padding: '40px 24px' }}>
       <MusicTabs />
       <LibraryQueue tracks={queue}>
-      <SectionTitle sub="L" level={1} label={t('sectionLabel')} title={t('sectionTitle')} accent="green" />
+      <SectionTitle level={1} title={t('sectionTitle')} />
 
-      {/* Tagline + Count */}
+      {/* Zähler + Alle abspielen */}
       <div
         style={{
           marginTop: 18,
@@ -246,20 +243,13 @@ export default async function LibraryPage({
           flexWrap: 'wrap',
         }}
       >
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 13,
-            color: 'rgba(255,255,255,0.7)',
-            margin: 0,
-            maxWidth: 640,
-            lineHeight: 1.6,
-          }}
-        >
-          {t('tagline')}
-        </p>
         <span
+          title={t('trackCount', { count: totalCount })}
+          aria-label={t('trackCount', { count: totalCount })}
           style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
             fontFamily: 'var(--font-display)',
             fontSize: 13,
             color: '#3FCF4A',
@@ -269,29 +259,11 @@ export default async function LibraryPage({
             background: 'rgba(63,207,74,0.08)',
           }}
         >
-          [{t('trackCount', { count: totalCount })}]
+          <PixelIcon name="vinyl" size={16} alt="" />
+          {totalCount}
         </span>
         {/* Direkte Wiedergabe der sichtbaren (gefilterten) Seite */}
         <LibraryPlayAll label={t('playAllLabel')} />
-        <Link
-          href="/playlists"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            minHeight: 44,
-            padding: '8px 14px',
-            border: '1px solid rgba(245,208,46,0.5)',
-            color: '#F5D02E',
-            fontFamily: 'var(--font-display)',
-            fontSize: 11,
-            fontWeight: 900,
-            letterSpacing: '0.15em',
-            textDecoration: 'none',
-            textTransform: 'uppercase',
-          }}
-        >
-          {t('playlistsLink')} →
-        </Link>
         {/* PUP + GLITCH stoebern in der Leerstelle neben dem Zaehler —
             neutral, ohne Rahmen/Linien (Design-Regel 12.07.). */}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -331,23 +303,10 @@ export default async function LibraryPage({
               fontWeight: 900,
               color: '#3FCF4A',
               letterSpacing: '0.1em',
-              marginBottom: 10,
               textShadow: '0 0 18px rgba(63,207,74,0.5)',
             }}
           >
             {hasActiveFilters ? t('emptyNoMatches') : t('emptyArchive')}
-          </div>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.5)',
-              letterSpacing: '0.15em',
-            }}
-          >
-            {hasActiveFilters
-              ? t('emptyNoMatchesHint')
-              : t('emptyArchiveHint')}
           </div>
         </div>
       ) : (
@@ -377,7 +336,7 @@ export default async function LibraryPage({
               <span>{t('colTrack')}</span>
               <span className="kbk-hide-on-mobile">{t('colGenre')}</span>
               <span className="kbk-hide-on-mobile" style={{ textAlign: 'right' }}>{t('colTime')}</span>
-              <span style={{ textAlign: 'right' }}>{t('colLinks')}</span>
+              <span aria-hidden="true" />
             </div>
 
             {tracks.map((track) => {
@@ -525,6 +484,7 @@ export default async function LibraryPage({
                         prefetch={false}
                         href={`/tracks/${track.slug}`}
                         title={t('playOnKbk')}
+                        aria-label={t('playOnKbk')}
                         style={{
                           width: 44,
                           height: 44,
@@ -557,6 +517,7 @@ export default async function LibraryPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         title={t('openOnSoundcloud')}
+                        aria-label={t('openOnSoundcloud')}
                         style={{
                           width: 44,
                           height: 44,
@@ -568,7 +529,7 @@ export default async function LibraryPage({
                           textDecoration: 'none',
                         }}
                       >
-                        <IcoWave size={16} />
+                        <PixelIcon name="waveform" size={16} alt="" />
                       </a>
                     )}
                   </div>
@@ -624,17 +585,9 @@ function DigDeeper({ genre, t }: { genre: string | null; t: LibraryT }) {
         gap: 10,
       }}
     >
-      <span
-        className="kbk-dig-label"
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10,
-          color: 'rgba(255,255,255,0.4)',
-          letterSpacing: '0.2em',
-          textTransform: 'uppercase',
-        }}
-      >
-        {t('digDeeper')}
+      {/* SoundCloud-Symbol statt Beschriftung; die Links tragen den Namen im Tooltip. */}
+      <span className="kbk-dig-label" title="SoundCloud" style={{ display: 'inline-flex' }}>
+        <PixelIcon name="waveform" size={16} alt="SoundCloud" />
       </span>
       {terms.map((term) => (
         <a
@@ -708,7 +661,8 @@ function Pagination({
     >
       <PageBtn
         href={page > 1 ? buildHref(page - 1) : null}
-        label={`‹ ${t('paginationPrev')}`}
+        label={t('paginationPrev')}
+        icon="arrowLeft"
       />
       {range.map((item, idx) =>
         item === 'gap' ? (
@@ -734,7 +688,8 @@ function Pagination({
       )}
       <PageBtn
         href={page < totalPages ? buildHref(page + 1) : null}
-        label={`${t('paginationNext')} ›`}
+        label={t('paginationNext')}
+        icon="arrowRight"
       />
     </nav>
   );
@@ -744,11 +699,16 @@ function PageBtn({
   href,
   label,
   current = false,
+  icon,
 }: {
   href: string | null;
   label: string;
   current?: boolean;
+  /** Pixel-Symbol statt Text; das Wort steht dann in aria-label und title. */
+  icon?: string;
 }) {
+  const content = icon ? <PixelIcon name={icon} size={16} alt="" /> : label;
+  const a11y = icon ? { 'aria-label': label, title: label } : {};
   const baseStyle: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -789,9 +749,11 @@ function PageBtn({
           ...baseStyle,
           color: 'rgba(255,255,255,0.25)',
           cursor: 'not-allowed',
+          opacity: icon ? 0.35 : 1,
         }}
+        {...a11y}
       >
-        {label}
+        {content}
       </span>
     );
   }
@@ -802,8 +764,9 @@ function PageBtn({
         ...baseStyle,
         color: '#fff',
       }}
+      {...a11y}
     >
-      {label}
+      {content}
     </Link>
   );
 }

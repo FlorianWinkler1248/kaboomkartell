@@ -8,8 +8,8 @@
  * mit Fortschrittsbalken für die Detail-Ansicht.
  */
 
-import { Zap, Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { PixelIcon } from '@/components/kbk/icons';
 import { cn } from '@/lib/utils';
 import { showVanity } from '@/lib/vanity';
 
@@ -29,23 +29,20 @@ export default function VotingStats({
 }: VotingStatsProps) {
   const t = useTranslations('widgetsUi');
   // Vanity-Gate: unter dem Schwellwert keine kleinen Zahlen zeigen. sm blendet
-  // ganz aus; md zeigt die „Listen to vote"-Einladung (CTA statt leerer Zähler).
+  // ganz aus; md zeigt nur die beiden Symbole, gedämpft (Umbau 29.11.2026).
   const hasVotes = showVanity(totalVotes, 'trackVotes');
   if (!hasVotes && size === 'sm') return null;
 
   if (!hasVotes && size === 'md') {
     return (
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <span className="inline-flex items-center gap-1.5 text-rasta-green/50">
-          <Zap className="w-4 h-4" />
-          <span>aura+</span>
+      <div className="flex items-center gap-3 text-sm text-muted opacity-50">
+        <span className="inline-flex items-center" title="AURA+">
+          <PixelIcon name="auraPulse" size={16} alt="AURA+" />
         </span>
         <span className="text-white/20">|</span>
-        <span className="inline-flex items-center gap-1.5 text-rasta-red/50">
-          <Eye className="w-4 h-4" />
-          <span>sus?</span>
+        <span className="inline-flex items-center" title="SUS">
+          <PixelIcon name="eyeGlitch" size={16} alt="SUS" />
         </span>
-        <span className="text-white/30">— {t('noVotesYet')}</span>
       </div>
     );
   }
@@ -55,16 +52,16 @@ export default function VotingStats({
     return (
       <div className="flex items-center gap-2 text-xs text-white/50">
         {/* Aura-Zähler */}
-        <span className="inline-flex items-center gap-1 text-rasta-green/70">
-          <Zap className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 text-rasta-green/70" title="AURA+">
+          <PixelIcon name="auraPulse" size={12} alt="AURA+" />
           {auraCount}
         </span>
 
         <span className="text-white/20">|</span>
 
         {/* Sus-Prozentsatz */}
-        <span className="inline-flex items-center gap-1 text-rasta-red/70">
-          <Eye className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 text-rasta-red/70" title="SUS">
+          <PixelIcon name="eyeGlitch" size={12} alt="SUS" />
           {susPercentage}%
         </span>
       </div>
@@ -78,18 +75,18 @@ export default function VotingStats({
       <div className="flex items-center gap-3 text-sm">
         {/* Aura-Zähler */}
         <span className="inline-flex items-center gap-1.5 text-rasta-green">
-          <Zap className="w-4 h-4" />
+          <PixelIcon name="auraPulse" size={16} alt="" />
           <span className="font-medium">{auraCount}</span>
-          <span className="text-rasta-green/60">aura</span>
+          <span className="text-rasta-green/60">AURA+</span>
         </span>
 
         <span className="text-white/20">|</span>
 
         {/* Sus-Prozentsatz */}
         <span className="inline-flex items-center gap-1.5 text-rasta-red">
-          <Eye className="w-4 h-4" />
+          <PixelIcon name="eyeGlitch" size={16} alt="" />
           <span className="font-medium">{susPercentage}%</span>
-          <span className="text-rasta-red/60">sus</span>
+          <span className="text-rasta-red/60">SUS</span>
         </span>
 
         <span className="text-white/20">|</span>

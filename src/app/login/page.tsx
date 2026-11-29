@@ -5,7 +5,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { IcoLogin, IcoLoading } from '@/components/kbk/icons';
+import { IcoLogin, IcoLoading, PixelIcon } from '@/components/kbk/icons';
 
 /**
  * Login-Seite (Cockpit-Style).
@@ -134,17 +134,6 @@ export default function LoginPage() {
       <div style={{ width: '100%', maxWidth: 460 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <p
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: '#3FCF4A',
-              letterSpacing: '0.2em',
-              margin: '0 0 10px',
-            }}
-          >
-            {t('kicker')}
-          </p>
           <h1
             style={{
               fontFamily: 'var(--font-display)',
@@ -157,9 +146,8 @@ export default function LoginPage() {
               textTransform: 'uppercase',
             }}
           >
-            {t('headingLead')}{' '}
             <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>
-              {t('headingAccent')}
+              {t('heading')}
             </span>
           </h1>
         </div>
@@ -193,7 +181,6 @@ export default function LoginPage() {
                   type="text"
                   value={loginIdentifier}
                   onChange={(v) => setLoginIdentifier(v)}
-                  placeholder={t('identifierPlaceholder')}
                   disabled={isLoading}
                   autoComplete="username"
                   autoCapitalize="none"
@@ -204,7 +191,6 @@ export default function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(v) => setPassword(v)}
-                  placeholder={t('passwordPlaceholder')}
                   disabled={isLoading}
                   autoComplete="current-password"
                 />
@@ -219,7 +205,8 @@ export default function LoginPage() {
                   margin: 0,
                   lineHeight: 1.5,
                 }}>
-                  <span style={{ color: '#3FCF4A' }}>✓</span> {t('credentialsVerified')}
+                  <PixelIcon name="check" size={16} alt="" style={{ marginRight: 6 }} />
+                  {t('credentialsVerified')}
                   <br />
                   {twoFactorMethod === 'email'
                     ? t('twoFactorHintEmail')
@@ -245,8 +232,12 @@ export default function LoginPage() {
                       letterSpacing: '0.15em',
                       cursor: 'pointer',
                       alignSelf: 'flex-start',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
                     }}
                   >
+                    <PixelIcon name="refresh" size={16} alt="" />
                     {t('resendCode')}
                   </button>
                 )}
@@ -314,6 +305,8 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => { setStep('credentials'); setTotpCode(''); setError(''); }}
+                aria-label={t('backToEmail')}
+                title={t('backToEmail')}
                 style={{
                   background: 'transparent',
                   color: 'rgba(255,255,255,0.5)',
@@ -323,10 +316,15 @@ export default function LoginPage() {
                   fontSize: 11,
                   letterSpacing: '0.05em',
                   cursor: 'pointer',
-                  textAlign: 'center',
+                  alignSelf: 'center',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 44,
+                  height: 44,
                 }}
               >
-                {t('backToEmail')}
+                <PixelIcon name="arrowLeft" size={16} alt="" />
               </button>
             )}
           </form>
@@ -341,7 +339,6 @@ export default function LoginPage() {
               letterSpacing: '0.05em',
             }}
           >
-            {t('noAccount')}{' '}
             <Link
               href="/register"
               style={{

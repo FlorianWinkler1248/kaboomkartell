@@ -3,7 +3,9 @@
 /**
  * LibraryFilters — Filter- und Sortier-Bar für /library.
  *
- * Vier Selects: Sort + Genre + Pool/Set + Artist. Beim Ändern wird die
+ * Vier Selects: Sort + Genre + Pool/Set + Artist, ohne sichtbare Beschriftung
+ * (Umbau 29.11.2026): das Wort steht in aria-label und title, die erste Option
+ * („Alle Genres" usw.) benennt den Filter. Beim Ändern wird die
  * URL via router.push aktualisiert (Server-Component liest searchParams +
  * lädt neue Tracks). Page-Param wird auf 1 zurückgesetzt, sobald ein
  * Filter wechselt — sonst landet man auf einer leeren Seite eines
@@ -19,7 +21,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import { useTranslations } from 'next-intl';
-import { IcoUser } from '@/components/kbk/icons';
+import { IcoUser, PixelIcon } from '@/components/kbk/icons';
 import { TRACK_TAGS } from '@/lib/track-display';
 
 interface FilterOption {
@@ -103,6 +105,7 @@ export default function LibraryFilters({
         alignItems: 'center',
       }}
     >
+      <PixelIcon name="sort" size={16} alt="" />
       <FilterSelect
         label={t('filterSort')}
         value={sort}
@@ -110,6 +113,7 @@ export default function LibraryFilters({
         onChange={(v) => updateParam('sort', v === 'newest' ? '' : v)}
         showAllOption={false}
       />
+      <PixelIcon name="filter" size={16} alt="" />
       <FilterSelect
         label={t('filterGenre')}
         value={genre}
@@ -138,21 +142,23 @@ export default function LibraryFilters({
         <button
           type="button"
           onClick={clearAll}
+          aria-label={t('clearFilters')}
+          title={t('clearFilters')}
           style={{
             marginLeft: 'auto',
-            padding: '6px 12px',
+            width: 44,
+            height: 44,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 0,
             background: 'rgba(230,59,46,0.10)',
             border: '1px solid rgba(230,59,46,0.45)',
-            color: '#E63B2E',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
             cursor: 'pointer',
             borderRadius: 6,
           }}
         >
-          {t('clearFilters')}
+          <PixelIcon name="close" size={16} alt="" />
         </button>
       )}
     </div>
@@ -175,21 +181,12 @@ function FilterSelect({
   showAllOption?: boolean;
 }) {
   return (
-    <label style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-      <span
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 9,
-          letterSpacing: '0.18em',
-          color: 'rgba(255,255,255,0.45)',
-          textTransform: 'uppercase',
-        }}
-      >
-        {label}
-      </span>
+    <label style={{ display: 'inline-flex', minWidth: 0 }}>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        aria-label={label}
+        title={label}
         style={{
           background: 'rgba(10,11,12,0.92)',
           border: '1px solid rgba(255,255,255,0.18)',

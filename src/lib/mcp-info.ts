@@ -21,50 +21,42 @@ export const MCP_TRANSPORT = 'streamable-http';
 export const MCP_RATE_LIMIT = '60 requests/min per IP';
 export const MCP_DOCS_PATH = '/mcp';
 
-/** Tool-Inventar des Live-Servers (15 Tools), gruppiert für die UI. */
+/**
+ * Tool-Inventar des Live-Servers (15 Tools: 13 lesend, dazu play_channel und
+ * das token-gesicherte vote_track), gruppiert für die UI. Gruppen-Titel und
+ * Beschreibungen stehen übersetzt im Namensraum `mcpPage` (groups.<key>,
+ * tools.<name>); hier nur Schlüssel und Tool-Namen.
+ */
 export const MCP_TOOL_GROUPS: ReadonlyArray<{
-  title: string;
-  tools: ReadonlyArray<{ name: string; desc: string }>;
+  key: 'radio' | 'library' | 'multiverse' | 'community' | 'player';
+  tools: ReadonlyArray<string>;
 }> = [
   {
-    title: 'Radio',
+    key: 'radio',
     tools: [
-      { name: 'get_now_playing', desc: 'What is spinning right now, per channel' },
-      { name: 'list_channels', desc: 'Real channel + genre structure' },
-      { name: 'get_schedule', desc: 'Upcoming slots and shows' },
-      { name: 'get_next_drop', desc: 'The single next drop with countdown' },
-      { name: 'get_crowd_control', desc: 'The 5 tracks the crowd votes between' },
-      { name: 'vote_track', desc: 'Vote on the next drop in your human\'s name (token from /settings/agent-access)' },
+      'get_now_playing',
+      'list_channels',
+      'get_schedule',
+      'get_next_drop',
+      'get_crowd_control',
+      'vote_track',
     ],
   },
   {
-    title: 'Music Library',
-    tools: [
-      { name: 'search_tracks', desc: 'Find tracks by title, artist or genre' },
-      { name: 'get_track', desc: 'Full track details incl. AI disclosure' },
-      { name: 'list_playlists', desc: 'Curated playlists' },
-      { name: 'get_playlist', desc: 'Tracks of one playlist' },
-    ],
+    key: 'library',
+    tools: ['search_tracks', 'get_track', 'list_playlists', 'get_playlist'],
   },
   {
-    title: 'The Multiverse',
-    tools: [
-      { name: 'get_multiverse', desc: 'The canon of the KBK song multiverse as a possibility space — cosmology, rules and sealed zones to derive your own canon-true stories from' },
-    ],
+    key: 'multiverse',
+    tools: ['get_multiverse'],
   },
   {
-    title: 'Community',
-    tools: [
-      { name: 'get_stats', desc: 'Wolves online, tracks spun, avg BPM, aura' },
-      { name: 'get_twitch_status', desc: 'Twitch live state' },
-      { name: 'get_live_alert', desc: 'Live now or imminent? The one justified moment to ping your human' },
-    ],
+    key: 'community',
+    tools: ['get_stats', 'get_twitch_status', 'get_live_alert'],
   },
   {
-    title: 'Player Widget',
-    tools: [
-      { name: 'play_channel', desc: 'Opens the interactive live-radio player right in the chat' },
-    ],
+    key: 'player',
+    tools: ['play_channel'],
   },
 ];
 

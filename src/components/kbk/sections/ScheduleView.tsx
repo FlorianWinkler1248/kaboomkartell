@@ -26,6 +26,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { PixelIcon } from '@/components/kbk/icons';
 
 const PURPLE = '#9146FF';
 
@@ -161,7 +162,7 @@ export default function ScheduleView({
       <style>{scheduleCss}</style>
 
       {/* Segmented Control — der einzige Steuer-Reflex, bewusst schlicht */}
-      <div className="kbk-sched-tabs" role="tablist" aria-label={t('weekLabel')}>
+      <div className="kbk-sched-tabs" role="tablist" aria-label={t('pageTitle')}>
         {scopes.map((s) => (
           <button
             key={s.key}
@@ -234,30 +235,23 @@ function NowScope({
         const track = nowTracks[ch.key];
 
         if (!cur) {
-          // Sender pausiert (z.B. Tekno 2h an / 2h aus)
+          // Sender sendet gerade nicht (z.B. Tekno 2h an / 2h aus): ruhige,
+          // kleine Zeile mit Sendername und Startzeit, ohne Alarm-Wort.
           const backAtMin = next ? next.startMin : null;
-          const secToBack =
-            backAtMin != null ? Math.round((backAtMin * 60 - nowSecOfDay + 86400) % 86400) : 0;
           return (
             <div
               key={ch.key}
               className="kbk-obsidian kbk-sched-now-card is-off"
               style={obsidianFrameVars('#33363A')}
             >
-              <div className="kbk-sched-now-head">
-                <span className="kbk-sched-ch" style={{ color: 'rgba(255,255,255,0.55)' }}>
-                  {ch.label}
-                </span>
-                <span className="kbk-sched-off-dot" />
-              </div>
-              <div className="kbk-sched-now-genre" style={{ color: 'rgba(255,255,255,0.55)' }}>
-                {t('channelOffAir')}
-              </div>
+              <span className="kbk-sched-off-dot" />
+              <span className="kbk-sched-ch" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                {ch.label}
+              </span>
               {backAtMin != null && (
-                <div className="kbk-sched-now-meta">
-                  {t('backAt', { time: `${hhmm(backAtMin)} UTC` })} ·{' '}
-                  <span className="kbk-sched-count">{fmtCountdown(secToBack)}</span>
-                </div>
+                <span className="kbk-sched-now-meta">
+                  {t('backAt', { time: `${hhmm(backAtMin)} UTC` })}
+                </span>
               )}
             </div>
           );
@@ -286,7 +280,9 @@ function NowScope({
 
             {track && (
               <div className="kbk-sched-now-track">
-                <span className="kbk-sched-now-track-label">{t('nowPlaying')}</span>
+                <span className="kbk-sched-now-track-label" title={t('nowPlaying')}>
+                  <PixelIcon name="musicNote" size={16} alt={t('nowPlaying')} />
+                </span>
                 <span className="kbk-sched-now-track-title">
                   {track.title}
                   {track.artist ? <span className="kbk-sched-now-track-artist"> · {track.artist}</span> : null}
@@ -358,8 +354,6 @@ function TodayScope({
       className="kbk-obsidian framed kbk-sched-today"
       style={obsidianFrameVars('#3FCF4A')}
     >
-      <div className="kbk-sched-today-hint">{t('tapHint')}</div>
-
       <div className="kbk-sched-grid">
         {/* Achse */}
         <div />
@@ -645,7 +639,8 @@ const scheduleCss = `
 /* NOW */
 .kbk-sched-now { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .kbk-sched-now-card { border-radius: 14px; padding: 22px 24px; min-height: 160px; }
-.kbk-sched-now-card.is-off { opacity: 0.72; }
+.kbk-sched-now-card.is-off { opacity: 0.72; min-height: 0; padding: 12px 16px; display: flex; align-items: center; gap: 10px; align-self: start; }
+.kbk-sched-now-card.is-off .kbk-sched-now-meta { margin: 0 0 0 auto; }
 .kbk-sched-now-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .kbk-sched-ch { font-family: var(--font-display); font-size: 15px; font-weight: 900; letter-spacing: 0.14em; }
 .kbk-sched-live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #fff; }
@@ -668,7 +663,6 @@ const scheduleCss = `
 
 /* TODAY */
 .kbk-sched-today { border-radius: 14px; padding: 22px; }
-.kbk-sched-today-hint { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: rgba(255,255,255,0.4); text-align: right; margin-bottom: 14px; text-transform: uppercase; }
 .kbk-sched-grid { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
 .kbk-sched-axis { position: relative; height: 14px; }
 .kbk-sched-tick { position: absolute; font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; white-space: nowrap; }

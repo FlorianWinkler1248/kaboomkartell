@@ -61,11 +61,11 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://kaboomkartell.com'),
   title: {
-    default: 'KABOOMKARTELL // 4FLOW — Make Noise Together',
+    default: 'KABOOMKARTELL: 24/7 PARTY',
     template: '%s | KABOOMKARTELL',
   },
-  description: 'Underground broadcast from the 4FLOW wolfpack. Phonk, tekno & raggatek, uncut, no ads, no algorithm.',
-  keywords: ['KaboomKartell', 'KBK', '4Flow', 'Raggatek', 'Tekno', 'Phonk', 'Wolfpack'],
+  description: '24/7 radio for Phonk and Tekno by 4Flow.',
+  keywords: ['KaboomKartell', 'KBK', '4Flow', 'Phonk', 'Tekno', 'Raggatek', 'Radio'],
   applicationName: 'KaboomKartell',
   appleWebApp: {
     capable: true,
@@ -99,14 +99,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'KABOOMKARTELL',
-    title: 'KABOOMKARTELL // 4FLOW — Make Noise Together',
-    description: 'Underground broadcast. Phonk, tekno, raggatek. Uncut, no ads, no algorithm.',
+    title: 'KABOOMKARTELL: 24/7 PARTY',
+    description: '24/7 radio for Phonk and Tekno by 4Flow.',
     images: [{ url: '/images/logo-4flow.png', width: 512, height: 512, alt: 'KaboomKartell Logo' }],
   },
   twitter: {
     card: 'summary',
-    title: 'KABOOMKARTELL // 4FLOW',
-    description: 'Underground broadcast. Phonk, tekno, raggatek.',
+    title: 'KABOOMKARTELL: 24/7 PARTY',
+    description: '24/7 radio for Phonk and Tekno by 4Flow.',
     images: ['/images/logo-4flow.png'],
   },
 };
@@ -118,7 +118,7 @@ const jsonLd = {
   alternateName: 'KBK',
   url: 'https://kaboomkartell.com',
   logo: 'https://kaboomkartell.com/images/logo-4flow.png',
-  description: 'Independent music community and hub for artists, founded by 4Flow. Raggatek, Tekno, Phonk. Make noise together.',
+  description: '24/7 radio for Phonk and Tekno by 4Flow.',
   genre: ['Raggatek', 'Tekno', 'Phonk'],
   founder: {
     '@type': 'Person',
