@@ -125,6 +125,43 @@ export function pickCandidates(
   return sorted.slice(0, Math.min(n, sorted.length))
 }
 
+/** Führt Mitglieder- und Gast-Stimmen zu einem Entscheidungs-Tally zusammen.
+ *
+ *  - Mitglieder-Stimme zählt 1 (unverändert).
+ *  - Gast-Stimme zählt `guestWeight` (z. B. 0,5).
+ *  - Das Gesamtgewicht aller Gast-Stimmen ist auf `guestCap` gedeckelt; liegt
+ *    `Anzahl × guestWeight` darüber, wird jede Gast-Stimme proportional auf
+ *    `guestCap ÷ Anzahl` heruntergerechnet.
+ *
+ *  Ohne (wirksame) Gast-Stimmen kommt `memberCounts` UNVERÄNDERT zurück (dasselbe
+ *  Objekt), damit das Verhalten ohne Gäste bitgenau dem Alt-Pfad entspricht.
+ *  Kandidaten, deren Gast-Beitrag 0 ist, bekommen keinen neuen Schlüssel. */
+export function weightedVoteCounts(
+  memberCounts: Record<string, number>,
+  guestCounts: Record<string, number>,
+  opts: { guestWeight: number; guestCap: number },
+): Record<string, number> {
+  let guestTotal = 0
+  for (const id in guestCounts) {
+    const n = guestCounts[id]
+    if (Number.isFinite(n) && n > 0) guestTotal += n
+  }
+  const weight = Number.isFinite(opts.guestWeight) ? Math.max(0, opts.guestWeight) : 0
+  const cap = Number.isFinite(opts.guestCap) ? Math.max(0, opts.guestCap) : 0
+  if (guestTotal === 0 || weight === 0 || cap === 0) return memberCounts
+
+  // Gewicht je Gast-Stimme: voll, solange die Summe unter dem Deckel bleibt, sonst
+  // gleichmäßig so verkleinert, dass die Summe genau den Deckel trifft.
+  const perVote = Math.min(weight, cap / guestTotal)
+  const out: Record<string, number> = { ...memberCounts }
+  for (const id in guestCounts) {
+    const n = guestCounts[id]
+    if (!Number.isFinite(n) || n <= 0) continue
+    out[id] = (out[id] ?? 0) + n * perVote
+  }
+  return out
+}
+
 /** Bestimmt den Gewinner des Vote-Fensters.
  *  - Stimmen vorhanden → Mehrheit; Gleichstand → höhere Wahrscheinlichkeit → seeded.
  *  - Keine Stimmen → **seeded-uniform** unter den Kandidaten (kein Math.random,

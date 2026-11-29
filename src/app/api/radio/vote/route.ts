@@ -7,14 +7,32 @@
  * Stimmt im aktuellen Entscheidungs-Fenster für einen der 5 Kandidaten. T1+ (Voten ist
  * ein Trust-Tier-1-Recht), rate-limited, server-validiert (Kandidat ∈ eingefrorene Liste,
  * Fenster offen + aktuell). Upsert = Umentscheiden erlaubt. Doku: prozesse/kbk-crowd-control.md
+ *
+ * Gäste (seit 29.11.2026): ohne Session-Cookie und ohne Authorization-Header ist der
+ * Aufruf ein Gast; dann wird resolveActor gar nicht erst gerufen (kein DB-Schritt für
+ * Fluten). Der Gast-Weg (guest-vote-flow.ts) prüft in fester Reihenfolge: globale
+ * Drossel → Adress-Drossel → Herkunft/Größe → Body → Schein → Fenster/Kandidat → zählen
+ * (Arbeitsspeicher, nie DB). Schalter RADIO_GUEST_VOTES (Standard an); sind Gäste aus
+ * oder fehlt das Geheimnis, verhält sich die Route exakt wie vorher (401).
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { resolveActor, requireScope } from '@/lib/agent-auth'
 import { requireTier, PermissionError } from '@/lib/permissions'
-import { applyRateLimit, radioVoteLimit } from '@/lib/rate-limit'
-import { castVote, isCrowdControlEnabled } from '@/lib/radio-state'
+import { applyRateLimit, getClientIp, radioVoteLimit } from '@/lib/rate-limit'
+import { castVote, getGuestWindowSnapshot, isCrowdControlEnabled } from '@/lib/radio-state'
+import {
+  configuredOrigins,
+  guestGlobalThrottle,
+  guestIpThrottle,
+  guestTokenKey,
+  guestVoteConfig,
+  guestVoteStore,
+  hasSessionCookie,
+  isGuestVotingEnabled,
+} from '@/lib/guest-votes'
+import { handleGuestVote, type GuestFlowDeps } from '@/lib/guest-vote-flow'
 
 const voteSchema = z.object({
   channel: z.enum(['phonk', 'hardtek']),
@@ -22,10 +40,37 @@ const voteSchema = z.object({
   candidateTrackId: z.string().min(1).max(64),
 })
 
+/** Abhängigkeiten des Gast-Wegs; erst im Gast-Weg gebaut, alles Teure als Getter. */
+function guestDeps(): GuestFlowDeps {
+  return {
+    now: Date.now,
+    globalThrottle: guestGlobalThrottle,
+    ipThrottle: guestIpThrottle,
+    store: guestVoteStore,
+    loadSnapshot: (channel, nowMs) => getGuestWindowSnapshot(channel, nowMs),
+    tokenKey: guestTokenKey,
+    tokenMaxTtlMs: () => guestVoteConfig().tokenMaxTtlMs,
+    allowedOrigins: configuredOrigins,
+    allowLocalhost: process.env.NODE_ENV !== 'production',
+  }
+}
+
+async function guestVote(request: NextRequest): Promise<NextResponse> {
+  const r = await handleGuestVote(request, getClientIp(request), guestDeps())
+  return NextResponse.json(r.body, { status: r.status, headers: r.headers })
+}
+
 export async function POST(request: NextRequest) {
   try {
     if (!isCrowdControlEnabled()) {
       return NextResponse.json({ success: false, error: 'Crowd Control is off right now.' }, { status: 409 })
+    }
+
+    // Gast-Erkennung ohne jeden teuren Schritt: nur Kopfzeilen ansehen.
+    const guestsOn = isGuestVotingEnabled()
+    const hasAuthHeader = request.headers.has('authorization')
+    if (guestsOn && !hasAuthHeader && !hasSessionCookie(request.headers.get('cookie'))) {
+      return guestVote(request)
     }
 
     // Outer Anti-Flood (vor Auth, schützt auch den Bearer-DB-Lookup): großzügig IP-basiert.
@@ -35,6 +80,9 @@ export async function POST(request: NextRequest) {
     // Session (Mensch im Browser) ODER Bearer-PAT (Agent) — die eine Brücke (ADR-035 P2).
     const actor = await resolveActor(request)
     if (!actor) {
+      // Abgelaufenes oder kaputtes Session-Cookie (kein Token-Header): als Gast behandeln,
+      // sofern Gäste erlaubt sind — mit allen Gast-Stufen (Drosseln, Schein …).
+      if (guestsOn && !hasAuthHeader) return guestVote(request)
       return NextResponse.json(
         { success: false, error: 'You must be logged in (or use a valid agent token) to vote.' },
         { status: 401 },

@@ -31,8 +31,16 @@ import {
   type RadioTrack,
   type NowPlayingResult,
 } from './radio'
-import { computeWeights, pickCandidates, resolveWinner } from './radio-probability'
+import { computeWeights, pickCandidates, resolveWinner, weightedVoteCounts } from './radio-probability'
 import type { Candidate, CrowdControlState } from './radio-types'
+import {
+  guestVoteConfig,
+  guestVoteStore,
+  isGuestVotingEnabled,
+  isGuestVotingSwitchOn,
+  issueGuestToken,
+  type GuestWindowSnapshot,
+} from './guest-votes'
 
 /** Vote-Fenster (Radio Sync v2): öffnet VOTE_OPEN_DELAY_MS NACH Track-Start,
  *  schließt/lockt VOTE_CLOSE_LEAD_MS VOR Track-Ende. FESTE Werte statt
@@ -244,6 +252,21 @@ async function loadVoteCounts(channel: string, decisionSeq: number): Promise<Rec
   return counts
 }
 
+/** Rohe Gast-Anzahl je Kandidat (Arbeitsspeicher, nie DB). Leer, wenn Gäste aus sind. */
+function loadGuestCounts(channel: string, decisionSeq: number, nowMs?: number): Record<string, number> {
+  if (!isGuestVotingSwitchOn()) return {}
+  return guestVoteStore.tally(channel, decisionSeq, nowMs)
+}
+
+/** Entscheidungs-Tally: Mitglieder-Stimmen (1) plus gedeckelte Gast-Gewichte
+ *  (weightedVoteCounts). Ohne Gast-Stimmen exakt loadVoteCounts (dasselbe Objekt). */
+async function loadDecisionCounts(channel: string, decisionSeq: number, nowMs?: number): Promise<Record<string, number>> {
+  const member = await loadVoteCounts(channel, decisionSeq)
+  const guest = loadGuestCounts(channel, decisionSeq, nowMs)
+  const cfg = guestVoteConfig()
+  return weightedVoteCounts(member, guest, { guestWeight: cfg.weight, guestCap: cfg.weightCap })
+}
+
 /** Kandidaten (mit Wahrscheinlichkeit) für ein gegebenes Recency-Bild. */
 function buildCandidates(pool: RadioPool, recent: string[], seed: string): { trackId: string; probability: number }[] {
   const weighted = computeWeights(poolTrackIds(pool), recent)
@@ -400,7 +423,7 @@ async function advanceFrom(
       .filter((id) => inPool.has(id))
       .map((id) => ({ trackId: id, probability: probBy[id] ?? 0 }))
     if (recoveryCands.length === 0) recoveryCands = buildCandidates(pool, recent, seed)
-    const voteCountsForCommitted = await loadVoteCounts(channel, seq)
+    const voteCountsForCommitted = await loadDecisionCounts(channel, seq)
     const recoveredId = resolveWinner(recoveryCands, voteCountsForCommitted, seed)
     committedNextTrackId = recoveredId
     committedSource = recoveredId
@@ -426,7 +449,7 @@ async function advanceFrom(
     // Fallback: frische N+2-Kandidaten (z.B. Slot/Pool hat sich stark geändert).
     n2Candidates = buildCandidates(pool, recent, seed)
   }
-  const voteCounts = await loadVoteCounts(channel, seq)
+  const voteCounts = await loadDecisionCounts(channel, seq)
   let newCommittedId: string | null
   let newCommittedSource: string | null
   if (head.pendingNextTrackId && findAnywhere(head.pendingNextTrackId)) {
@@ -585,7 +608,7 @@ async function lockWindowIfDue(
     candidates = buildCandidates(pool, freshRecent, `${sk}_${seq}`)
   }
 
-  const voteCounts = await loadVoteCounts(channel, seq)
+  const voteCounts = await loadDecisionCounts(channel, seq, now.getTime())
   const winnerId = resolveWinner(candidates, voteCounts, `${sk}_${seq}`)
   if (!winnerId) return
 
@@ -751,6 +774,7 @@ export async function getCrowdControl(
   channel: string,
   userId: string | null,
   poolMap: Map<string, RadioPool> = new Map(),
+  guestIp: string | null = null,
 ): Promise<CrowdControlState> {
   const inactive: CrowdControlState = {
     channel,
@@ -765,6 +789,8 @@ export async function getCrowdControl(
     myVote: null,
     lockedTrackId: null,
     transitioning: false,
+    guestVoting: false,
+    guestToken: null,
     active: false,
   }
   if (!isCrowdControlEnabled() || !ctx || !pool || pool.tracks.length === 0) return inactive
@@ -786,6 +812,9 @@ export async function getCrowdControl(
     id ? (findTrack(activePool, id) ?? findTrack(pool, id)) : null
   const frozen = safeParseIds(head.candidateIds).filter((id) => resolveCandidate(id) !== null)
   const voteCounts = await loadVoteCounts(channel, head.decisionSeq)
+  // Gast-Stimmen (Arbeitsspeicher) — angezeigt als rohe Anzahl, gewichtet wird nur
+  // bei der Entscheidung (loadDecisionCounts).
+  const guestCounts = loadGuestCounts(channel, head.decisionSeq, now.getTime())
 
   // UP NEXT (N+1) — fixer nächster Track aus committedNextTrackId (Pool-Guard). Fällt bei
   // einer weichen Slot-Übernahme (advanceFrom) auf den ctx-Pool zurück, falls er nicht
@@ -811,7 +840,7 @@ export async function getCrowdControl(
       artist: t?.artist ?? '',
       coverUrl: t?.coverUrl ?? null,
       probability: probBy[id] ?? 0,
-      votes: voteCounts[id] ?? 0,
+      votes: (voteCounts[id] ?? 0) + (guestCounts[id] ?? 0),
     }
   })
 
@@ -822,6 +851,24 @@ export async function getCrowdControl(
       select: { candidateTrackId: true },
     })
     myVote = v?.candidateTrackId ?? null
+  } else if (guestIp) {
+    // Gast: die eigene Gast-Stimme per Adress-Hash aus dem Arbeitsspeicher.
+    myVote = isGuestVotingSwitchOn()
+      ? guestVoteStore.voteOf(channel, head.decisionSeq, guestIp, now.getTime())
+      : null
+  }
+
+  const active = candidates.length >= 2 && isVotableDuration(current.startedAt, current.endsAt)
+  const winEndMs = windowEndMs(current.startedAt, current.endsAt)
+  // Angemeldete: guestVoting spiegelt nur den Schalter, kein Schein. Gäste: Schein nur,
+  // wenn erlaubt (Schalter + Geheimnis) und das Fenster aktiv und offen ist.
+  let guestVoting = false
+  let guestToken: string | null = null
+  if (userId) {
+    guestVoting = isGuestVotingEnabled()
+  } else if (isGuestVotingEnabled() && active && head.lockedAt == null && now.getTime() < winEndMs) {
+    guestToken = issueGuestToken(channel, head.decisionSeq, winEndMs, now.getTime())
+    guestVoting = guestToken !== null
   }
 
   return {
@@ -833,7 +880,7 @@ export async function getCrowdControl(
     upNextTitle: upNextTrack?.title ?? null,
     upNextArtist: upNextTrack?.artist ?? null,
     windowStartsAt: new Date(windowStartMs(current.startedAt)).toISOString(),
-    windowEndsAt: new Date(windowEndMs(current.startedAt, current.endsAt)).toISOString(),
+    windowEndsAt: new Date(winEndMs).toISOString(),
     locked: head.lockedAt != null,
     myVote,
     // lockedTrackId = der eingefrorene N+2-Gewinner (übernächstes), für „🔒 next" im Widget.
@@ -842,8 +889,10 @@ export async function getCrowdControl(
     // noch aus dem vorigen Pool läuft (weiche Übernahme) — Signal fürs Widget, kurz zu
     // erklären, warum UP NEXT/Kandidaten gleich wechseln, statt es kommentarlos zu tun.
     transitioning: ctx.poolId !== current.poolId,
+    guestVoting,
+    guestToken,
     // <2 Kandidaten ODER zu kurzer Track → kein sinnvolles Community-Voting (Booth-Pick fürs N+2).
-    active: candidates.length >= 2 && isVotableDuration(current.startedAt, current.endsAt),
+    active,
   }
 }
 
@@ -887,4 +936,48 @@ export async function castVote(
     update: { candidateTrackId },
   })
   return { status: 200 }
+}
+
+// ----------------------------------------------------------------------------
+// Gast-Weg: billiger, kurz gecachter Blick auf den Kopf-Zustand
+// ----------------------------------------------------------------------------
+
+/** So lange gilt ein Kopf-Blick für den Gast-Weg. Kurz genug, dass ein Fensterwechsel
+ *  sofort durchschlägt (validateGuestVote lehnt nach dem Fensterende ohnehin ab). */
+export const GUEST_SNAPSHOT_TTL_MS = 1500
+
+const guestSnapshotCache = new Map<string, { atMs: number; promise: Promise<GuestWindowSnapshot | null> }>()
+
+async function readGuestSnapshot(channel: string): Promise<GuestWindowSnapshot | null> {
+  const head = await getHead(channel)
+  if (!head) return null
+  const current = await getPlay(channel, head.decisionSeq)
+  if (!current) return null
+  return {
+    decisionSeq: head.decisionSeq,
+    locked: head.lockedAt != null,
+    candidateIds: safeParseIds(head.candidateIds),
+    votable: isVotableDuration(current.startedAt, current.endsAt),
+    windowStartMs: windowStartMs(current.startedAt),
+    windowEndMs: windowEndMs(current.startedAt, current.endsAt),
+  }
+}
+
+/** Kopf-Blick für die Gast-Prüfung: je Channel höchstens EIN Lesevorgang (zwei Punkt-
+ *  Abfragen über Primär-/Unique-Schlüssel) je GUEST_SNAPSHOT_TTL_MS, nebenläufige Aufrufe
+ *  teilen sich dasselbe Promise (kein Ansturm auf die DB bei Fluten). Schreibt nie.
+ *  Auch ein Fehler wird für die Cache-Periode gehalten, damit eine kranke DB nicht
+ *  pro Anfrage erneut getroffen wird. Channel ist vorher gegen die Enum geprüft. */
+export function getGuestWindowSnapshot(channel: string, nowMs: number = Date.now()): Promise<GuestWindowSnapshot | null> {
+  const hit = guestSnapshotCache.get(channel)
+  if (hit && nowMs - hit.atMs < GUEST_SNAPSHOT_TTL_MS && nowMs >= hit.atMs) return hit.promise
+  const promise = readGuestSnapshot(channel)
+  promise.catch(() => {}) // Ablehnung wird vom Aufrufer behandelt; hier nur kein „unhandled“.
+  guestSnapshotCache.set(channel, { atMs: nowMs, promise })
+  return promise
+}
+
+/** Nur für Tests: Kopf-Blick-Cache leeren. */
+export function resetGuestSnapshotCache(): void {
+  guestSnapshotCache.clear()
 }
