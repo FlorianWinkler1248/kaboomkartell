@@ -1,26 +1,22 @@
 import Hero from '@/components/kbk/Hero';
-import Marquee from '@/components/kbk/Marquee';
 import WolfpackSection from '@/components/kbk/sections/WolfpackSection';
-import HumanArtistsSection from '@/components/kbk/sections/HumanArtistsSection';
-import DropsSection from '@/components/kbk/sections/DropsSection';
-import RecentReleasesSection from '@/components/kbk/sections/RecentReleasesSection';
-import SocialsSection from '@/components/kbk/sections/SocialsSection';
-import BoomySection from '@/components/kbk/sections/BoomySection';
 import CrowdControlSection from '@/components/kbk/sections/CrowdControlSection';
-import ShowcaseSection from '@/components/kbk/sections/ShowcaseSection';
+import HomeDropsSection from '@/components/kbk/sections/HomeDropsSection';
+import DoorsSection from '@/components/kbk/sections/DoorsSection';
 import DanceCrowd from '@/components/kbk/DanceCrowd';
 
 /**
  * Homepage — KABOOMKARTELL.
  *
- * Aufbau:
- *  - Hero
- *  - Marquee
- *  - Wolfpack
- *  - Drops (upcoming) + Recent Releases (last released) — gemeinsam in einer
- *    Reihe „was kommt / was war zuletzt".
- *  - Socials
+ * Fünf Plätze (Umbau 29.11.2026):
+ *  1. Hero (24/7 PARTY, Ton-Knopf, laufender Titel, Wolf)
+ *  2. Abstimmung (Crowd Control)
+ *  3. Pack mit der Tanz-Crowd direkt darunter
+ *  4. Drops: zuletzt erschienen und als Nächstes, unter einer Überschrift
+ *  5. Türen zu den anderen Seiten
  *
+ * Marquee, Boomy-Teaser, Human Artists, Showcase und Socials stehen nicht mehr
+ * auf der Startseite; ihre Komponenten bleiben liegen.
  * Player läuft global im MiniPlayer am unteren Bildschirmrand.
  */
 
@@ -32,21 +28,18 @@ export default function Home() {
     <>
       <Hero />
 
-      <Marquee />
-
-      {/* Crowd Control: voting-gesteuertes Radio (ADR-026). Blendet sich selbst aus,
-          wenn der Channel off-air ist oder der Kill-Switch aus ist. */}
+      {/* Crowd Control: voting-gesteuertes Radio (ADR-026). Reserviert beim Laden
+          seinen Platz und blendet sich aus, wenn der Channel off-air ist oder der
+          Kill-Switch aus ist. */}
       <CrowdControlSection />
 
-      <BoomySection />
+      <WolfpackSection />
 
-      {/* Boomys Publikum — die EINZIGE Crowd der Seite, direkt unter seinem
-          Bereich (Flow: "richtig nice, so lassen"). Reihen hintereinander,
-          hinten klein+dunkel, Front-Row = die vier Originale, keine Figur
-          doppelt. Design-Regel 12.07.: Sprites nur als neutrale Gruppen in
-          echten Leerstellen — keine Rahmen/Linien, kein Sitzen/Klettern/
-          Laufen auf UI-Elementen. Flanken leben IN der CrowdControlSection
-          (Workflow kbk-dance-sprites). */}
+      {/* Das Publikum des Packs — die EINZIGE Crowd der Seite (Flow: "richtig
+          nice, so lassen"). Reihen hintereinander, hinten klein+dunkel, Front-Row
+          = die vier Originale, keine Figur doppelt. Design-Regel 12.07.: Sprites
+          nur als neutrale Gruppen in echten Leerstellen — keine Rahmen/Linien,
+          kein Sitzen/Klettern/Laufen auf UI-Elementen. */}
       <div style={{ maxWidth: 760, margin: '18px auto 6px', padding: '0 16px' }}>
         <DanceCrowd
           rows={[
@@ -59,20 +52,9 @@ export default function Home() {
         />
       </div>
 
-      <WolfpackSection />
+      <HomeDropsSection />
 
-      {/* HUMAN ARTISTS WANTED (ADR-039): Artist-Funnel-Ausschreibung zwischen
-          Wolfpack und Recent Releases — KBK ist kein AI-Showcase. */}
-      <HumanArtistsSection />
-
-      {/* Artist-Showcase (ADR-041): kuratierte externe Künstler direkt nach dem
-          „Human Artists Wanted"-Pitch — erst die Ausschreibung, dann der Beweis.
-          Blendet sich aus, solange keine Showcase-Playlist existiert. */}
-      <ShowcaseSection />
-
-      <RecentReleasesSection />
-      <DropsSection />
-      <SocialsSection />
+      <DoorsSection />
     </>
   );
 }

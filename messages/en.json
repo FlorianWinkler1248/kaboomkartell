@@ -89,15 +89,14 @@
     }
   },
   "hero": {
-    "broadcastingLive": "BROADCASTING LIVE",
-    "standby": "STANDBY",
-    "tagline": "Underground radio. Tap the wolf to tune in.",
-    "joinDiscord": "JOIN DISCORD",
-    "wolvesOnline": "· {count} WOLVES ONLINE",
-    "tapToTuneIn": "★ TAP TO TUNE IN ★",
-    "tuneInAria": "Tune in — start radio",
-    "pulseAria": "Pulse the wolfpack",
-    "radioError": "Could not start the radio — tap again."
+    "headline": "24/7 PARTY",
+    "byline": "by 4Flow",
+    "broadcastingLive": "Live",
+    "standby": "Standby",
+    "soundAria": "Sound",
+    "tuneInAria": "Start radio",
+    "pulseAria": "Pulse",
+    "radioError": "Couldn't start."
   },
   "boomy": {
     "eyebrow": "↳ AI-Resident",
@@ -458,25 +457,28 @@
       "becomeAWolf": "BECOME A WOLF"
     },
     "wolfpack": {
-      "roleCartelChief": "CARTEL CHIEF",
+      "sectionTitle": "PACK",
+      "roleChief": "CHIEF",
       "roleArtist": "ARTIST",
       "roleMod": "MOD",
       "roleWolf": "WOLF",
-      "packEmpty": "PACK EMPTY."
+      "packEmpty": "PACK EMPTY.",
+      "tagAi": "AI",
+      "tagMember": "MEMBER",
+      "tagSteward": "STEWARD"
     },
     "drops": {
-      "sectionLabel": "UPCOMING",
-      "sectionTitle": "ON THE DECKS NEXT",
-      "empty": "NO DROPS SCHEDULED. STAY TUNED.",
+      "sectionTitle": "DROPS",
+      "label": "Up next",
+      "empty": "Nothing scheduled.",
       "etaLiveNow": "live now",
       "etaInMinutes": "in {count}m",
       "etaInHours": "in {count}h",
       "etaTonight": "tonight {time}"
     },
     "recent": {
-      "sectionLabel": "DROPS",
-      "sectionTitle": "LATEST FROM THE PACK",
-      "empty": "NO RELEASES YET. STAY TUNED.",
+      "label": "New",
+      "empty": "Empty.",
       "agoMinutes": "{count}m ago",
       "agoHours": "{count}h ago",
       "agoDays": "{count}d ago"
@@ -487,6 +489,15 @@
       "soon": "SOON",
       "buildingIt": "BUILDING IT",
       "follow": "FOLLOW →"
+    },
+    "doors": {
+      "label": "More pages",
+      "deck": "DECK",
+      "library": "LIBRARY",
+      "schedule": "SCHEDULE",
+      "agent": "AGENT",
+      "plan": "PLAN",
+      "discord": "DISCORD"
     }
   },
   "library": {
@@ -1141,7 +1152,6 @@
     }
   },
   "kbkUi": {
-    "heroHeadlineAria": "Make noise together.",
     "copySuccess": "Copied to clipboard!",
     "copyFailed": "Copy failed — select and copy manually.",
     "copyToClipboard": "Copy to clipboard",

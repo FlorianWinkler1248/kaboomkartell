@@ -6,7 +6,8 @@
  * Gradient, rechts die große Display-H2.
  *
  * Props:
- *  - sub:    Section-Index (z.B. "01")
+ *  - sub:    Section-Index (z.B. "01"); ohne sub und label entfällt die kleine
+ *            Info-Zeile samt Linie (Startseite, Umbau 29.11.2026)
  *  - label:  Section-Kategorie (z.B. "CONTROL DECK")
  *  - title:  Haupt-Ueberschrift (z.B. "THE COCKPIT")
  *  - accent: Farbakzent für die kleine Info-Zeile (default "green")
@@ -16,8 +17,8 @@
 type Accent = 'green' | 'red' | 'yellow';
 
 interface Props {
-  sub: string;
-  label: string;
+  sub?: string;
+  label?: string;
   title: string;
   accent?: Accent;
   level?: 1 | 2;
@@ -39,6 +40,7 @@ export function SectionTitle({
 }: Props) {
   const c = ACCENT_HEX[accent];
   const Heading = level === 1 ? 'h1' : 'h2';
+  const hasKicker = Boolean(sub || label);
 
   return (
     <div
@@ -50,6 +52,7 @@ export function SectionTitle({
         marginBottom: 4,
       }}
     >
+      {hasKicker && (
       <span
         style={{
           fontFamily: 'var(--font-mono)',
@@ -60,8 +63,10 @@ export function SectionTitle({
           whiteSpace: 'nowrap',
         }}
       >
-        /{sub}/ {label}
+        {sub ? `/${sub}/ ` : ''}{label}
       </span>
+      )}
+      {hasKicker && (
       <div
         className="kbk-section-title-line"
         style={{
@@ -70,6 +75,7 @@ export function SectionTitle({
           background: `linear-gradient(90deg, ${c}40, transparent)`,
         }}
       />
+      )}
       <Heading
         className="kbk-section-title-h2"
         style={{

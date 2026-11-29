@@ -1,71 +1,113 @@
 'use client';
 
 /**
- * KBK Hero — Headline, Tagline, CTAs + animiertes LogoMark rechts.
- * Portiert aus neues Design KBK/app.jsx (Zeilen 165–240).
+ * KBK Hero — „24/7 PARTY", Ton-Knopf mit laufendem Titel, Wolf rechts.
  *
- * TUNE-IN-Button ruft usePlayer().enterRadioMode() auf.
- * Layout: Grid 1fr 360px (desktop) — auf mobile stacken wir (1fr).
+ * Umbau 29.11.2026: Kein Erklärtext mehr. Die eine Hauptsache ist der Ton-Knopf;
+ * der Wolf (LogoMark) bleibt als zweiter Weg mit demselben Einschalt-Verhalten.
+ * Das Radio wird nie pausiert, nur stumm geschaltet. PlayerProvider bleibt
+ * unverändert, hier wird nur seine bestehende API benutzt (audio.setVolume,
+ * enterRadioMode, radioMode, activeChannels, audio.currentTrack).
+ *
+ * Layout per CSS (kein matchMedia mehr, damit beim Hydrieren nichts springt):
+ * breit zwei Spalten (Inhalt | Wolf 340px), schmal (≤768px) eine Spalte mit
+ * Überschrift, by, Ton-Knopf samt Titel, darunter der Wolf kleiner.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { useToast } from '@/components/providers/ToastProvider';
+import { useTrackAiTag } from '@/hooks/useTrackAiTag';
+import { bildQuelle } from '@/components/ui/SafeImg';
 import LogoMark from './LogoMark';
-import { IcoDiscord } from './icons';
-import { DISCORD_INVITE_URL } from '@/lib/constants';
+import { PixelIcon } from './icons';
 
-type Stats = {
-  wolvesOnline: number | null; // null = unter Vanity-Schwellwert → ausgeblendet
-  tracksSpun: number;
-  avgBpm: number;
-  uptimeLabel: string;
-};
+const GREEN = '#3FCF4A';
+const RED = '#E63B2E';
+const YELLOW = '#F5D02E';
+
+// Feste Maße des Ton-Bereichs: Knopf und Titel-Platz behalten ihre Größe,
+// egal ob schon ein Titel geladen ist (kein Springen).
+const SOUND_BUTTON_PX = 72;
+const COVER_PX = 48;
+const WOLF_PX = 340;
+
+// Responsive Regeln nur für den Hero, bewusst hier statt in globals.css.
+const HERO_CSS = `
+.kbk-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr ${WOLF_PX}px;
+  gap: 40px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.kbk-hero-title {
+  font-size: clamp(64px, 10vw, 140px);
+}
+.kbk-hero-wolf-box {
+  width: ${WOLF_PX}px;
+  height: ${WOLF_PX}px;
+}
+.kbk-hero-wolf-inner {
+  transform-origin: top left;
+}
+.kbk-hero-sound:hover { filter: brightness(1.15); }
+@media (max-width: 768px) {
+  .kbk-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .kbk-hero-title {
+    font-size: clamp(52px, 16vw, 96px);
+  }
+  .kbk-hero-wolf-box {
+    width: 180px;
+    height: 180px;
+  }
+  .kbk-hero-wolf-inner {
+    transform: scale(${(180 / WOLF_PX).toFixed(4)});
+  }
+  .kbk-hero-sound {
+    width: 64px !important;
+    height: 64px !important;
+  }
+}
+`;
+
+/** Gemeinsames Einschalten für Ton-Knopf und Wolf (Verhalten wie bisher am Wolf):
+ *  Lautstärke 0 → 0.7, Radio-Modus sicherstellen. */
+function useTuneIn() {
+  const player = usePlayer();
+  const { toast } = useToast();
+  const t = useTranslations('hero');
+  return () => {
+    // Volume hoch wenn muted (Auto-Boot startet muted, damit Browser Autoplay erlaubt)
+    if (player.audio.volume === 0) {
+      player.audio.setVolume(0.7);
+    }
+    // Radio-Modus sicherstellen, falls vorher ein Titel manuell gestartet wurde
+    if (!player.radioMode) {
+      player.enterRadioMode().catch((err) => {
+        console.error('Hero: enterRadioMode failed:', err);
+        toast({ type: 'error', message: t('radioError') });
+      });
+    }
+  };
+}
 
 export default function Hero() {
   const player = usePlayer();
   const t = useTranslations('hero');
-  const tk = useTranslations('kbkUi');
 
-  // Responsive-Switch per matchMedia — wir rendern desktop-layout per default
-  // und switchen auf single-column wenn Breakpoint unter md.
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
-    const update = () => setIsMobile(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+  const isLive = player.activeChannels.length > 0;
+  const statusColor = isLive ? GREEN : YELLOW;
+  const statusLabel = isLive ? t('broadcastingLive') : t('standby');
 
-  // Echte Stats aus /api/kbk/stats — initial null, dann nachladen.
-  // Wir rendern em-dashes bis die Daten da sind (statt faker Placeholder).
-  const [stats, setStats] = useState<Stats | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const load = () => {
-      if (document.hidden) return; // P0.6: verdeckter Tab pollt nicht
-      fetch('/api/kbk/stats')
-        .then((r) => r.json())
-        .then((data: Stats) => {
-          if (alive) setStats(data);
-        })
-        .catch(() => {});
-    };
-    load();
-    // Alle 60s refreshen — nicht sekundengenau, aber lebendig.
-    const id = setInterval(load, 60_000);
-    // P0.6: Tab wieder sichtbar → sofort einmal nachladen.
-    const onVis = () => { if (!document.hidden) load(); };
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      alive = false;
-      clearInterval(id);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, []);
+  // Markentext, in allen Sprachen gleich: erstes Wort weiß, der Rest rot.
+  const [headTop, ...headRest] = t('headline').split(' ');
 
   return (
     <div
@@ -76,6 +118,20 @@ export default function Hero() {
         overflow: 'hidden',
       }}
     >
+      <style>{HERO_CSS}</style>
+
+      {/* Platz für einen späteren Visualizer: leer, ohne Kosten. */}
+      <div
+        data-visualizer-slot=""
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
+
       {/* Background-Watermark-Logo — auf Mobile via .kbk-hero-watermark hidden */}
       <div
         aria-hidden="true"
@@ -87,6 +143,7 @@ export default function Hero() {
           opacity: 0.08,
           pointerEvents: 'none',
           transform: 'rotate(-8deg)',
+          zIndex: 1,
         }}
       >
         <Image
@@ -98,224 +155,262 @@ export default function Hero() {
         />
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : '1fr 360px',
-          gap: 40,
-          alignItems: 'center',
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
-        {/* Left — Text + CTAs + Stats */}
-        <div>
-          {/* Broadcasting-Badge — dynamisch:
-              - irgendein Channel live  -> "BROADCASTING LIVE" (grün + Pulse)
-              - kein Channel live       -> "STANDBY" (gelb, kein Pulse) */}
-          {(() => {
-            const isLive = player.activeChannels.length > 0;
-            const color = isLive ? '#3FCF4A' : '#F5D02E';
-            return (
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '4px 10px',
-                  border: `1px solid ${color}`,
-                  background: isLive ? 'rgba(63,207,74,0.15)' : 'rgba(245,208,46,0.10)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10,
-                  color,
-                  letterSpacing: '0.2em',
-                  marginBottom: 20,
-                }}
-              >
-                <div
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    background: color,
-                    animation: isLive ? 'kk-pulse 1s infinite' : undefined,
-                  }}
-                />
-                {isLive ? t('broadcastingLive') : t('standby')}
-              </div>
-            );
-          })()}
+      <div className="kbk-hero-grid">
+        <div style={{ minWidth: 0 }}>
+          {/* Sendestatus als reiner Punkt: grün pulsierend live, gelb ruhig sonst */}
+          <span
+            role="img"
+            aria-label={statusLabel}
+            title={statusLabel}
+            style={{
+              display: 'block',
+              width: 10,
+              height: 10,
+              borderRadius: '50%',
+              background: statusColor,
+              boxShadow: `0 0 8px ${statusColor}`,
+              animation: isLive ? 'kk-pulse 1s infinite' : undefined,
+              marginBottom: 18,
+            }}
+          />
 
-          {/* Headline — aria-label fasst die drei Zeilen lesbar zusammen,
-              die <br>-Trennung war für Screenreader sonst "MAKENOISE TOGETHER". */}
           <h1
-            aria-label={tk('heroHeadlineAria')}
-            className="kbk-hero-headline"
+            className="kbk-hero-title"
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(40px, 7vw, 96px)',
               fontWeight: 900,
               letterSpacing: '-0.02em',
-              lineHeight: 0.92,
+              lineHeight: 0.9,
               color: '#fff',
               margin: 0,
               textTransform: 'uppercase',
             }}
           >
-            <span>MAKE </span>
-            <br />
-            <span
-              style={{
-                color: '#E63B2E',
-                textShadow: '0 0 30px #E63B2E',
-                fontStyle: 'italic',
-                display: 'inline-block',
-                transform: 'skewX(-6deg)',
-              }}
-            >
-              NOISE
-            </span>
-            {/* Explizites Leerzeichen, damit der DOM-Text "NOISE TOGETHER." liest
-                und SEO-Crawler keinen "NOISETOGETHER" zusammenkleben. Visuell durch
-                den Linebreak danach getrennt. */}
+            <span style={{ display: 'block' }}>{headTop}</span>
+            {/* Leerzeichen im DOM, damit Text „24/7 PARTY" liest */}
             <span> </span>
-            <br />
             <span
               style={{
-                color: '#3FCF4A',
-                textShadow: '0 0 30px #3FCF4A',
+                display: 'block',
+                color: RED,
+                textShadow: `0 0 30px ${RED}`,
               }}
             >
-              TOGETHER.
+              {headRest.join(' ')}
             </span>
           </h1>
 
-          {/* Hero-Tagline-Block entfernt (Flow's Vorgabe 30.04.2026). Eine
-              einzige Mini-Zeile bleibt als Anchor für Erstbesucher — sagt
-              wo sie sind und was die Geste ist. */}
           <p
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: 12,
-              color: 'rgba(255,255,255,0.55)',
-              lineHeight: 1.4,
-              marginTop: 16,
-              letterSpacing: '0.04em',
+              fontSize: 13,
+              color: GREEN,
+              letterSpacing: '0.2em',
+              margin: '10px 0 0',
             }}
           >
-            {t('tagline')}
+            {t('byline')}
           </p>
 
-          {/* CTA-Buttons — TUNE-IN-Button ist jetzt das Logo selbst (rechts). */}
-          <div
-            style={{
-              display: 'flex',
-              gap: 10,
-              marginTop: 28,
-              flexWrap: 'wrap',
-            }}
-          >
-            <a
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="kbk-obsidian polished framed"
-              style={{
-                color: '#fff',
-                padding: '14px 20px',
-                fontFamily: 'var(--font-display)',
-                fontWeight: 900,
-                fontSize: 12,
-                letterSpacing: '0.1em',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                textDecoration: 'none',
-              }}
-            >
-              <IcoDiscord size={16} /> {t('joinDiscord')}
-            </a>
-            {stats && stats.wolvesOnline != null && (
-              <span
-                aria-hidden="true"
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 11,
-                  color: 'rgba(255,255,255,0.5)',
-                  letterSpacing: '0.15em',
-                  alignSelf: 'center',
-                }}
-              >
-                {t('wolvesOnline', { count: stats.wolvesOnline })}
-              </span>
-            )}
-          </div>
-
+          <SoundRow />
         </div>
 
-        {/* Right — animiertes LogoMark als Player-Button.
-            Klick startet Radio + Volume hoch (wenn muted). Zusaetzlicher Burst-Pulse
-            beim Klick (intensity-Boost + scale-Bounce per CSS-Klasse).
-            Auf Mobile (single-column) zeigen wir ein leicht kleineres Logo unter dem Text. */}
-        <HeroLogoButton isMobile={isMobile} />
+        <HeroLogoButton />
       </div>
     </div>
   );
 }
 
-/** Hero-Logo als großer Tune-In-Button.
- *  Hidden default state vom LogoMark zeigt Beat-Pulse + Ripples,
- *  Click triggert kurzen Intensity-Boost + scale-Bounce. */
-function HeroLogoButton({ isMobile }: { isMobile: boolean }) {
+/** Ton-Knopf + laufender Titel. Stumm → Klick schaltet ein (wie der Wolf);
+ *  Ton an → Klick schaltet stumm (Lautstärke 0, Radio läuft weiter). */
+function SoundRow() {
   const player = usePlayer();
-  const { toast } = useToast();
   const t = useTranslations('hero');
-  const [burst, setBurst] = useState(false);
-  // Hint „TAP TO TUNE IN" — sichtbar bis User entweder klickt oder anderswo
-  // (z.B. via MiniPlayer-Channel-Tab) das Radio aktiviert + Volume hochzieht.
-  const [hintVisible, setHintVisible] = useState(true);
-  const burstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tPlayer = useTranslations('player');
+  const tuneIn = useTuneIn();
+  const aiTag = useTrackAiTag();
+  const track = player.audio.currentTrack;
 
-  // Auto-Verstecken: sobald irgendwoher Volume hochgezogen wird UND ein Track
-  // aktiv ist, war der User offenbar erfolgreich am Player.
-  useEffect(() => {
-    if (player.audio.volume > 0 && player.audio.currentTrack) {
-      setHintVisible(false);
-    }
-  }, [player.audio.volume, player.audio.currentTrack]);
+  const soundOn = player.audio.volume > 0 && player.radioMode;
+  const label = t('soundAria');
 
   const handleClick = () => {
-    // Volume hoch wenn muted (auto-Boot startet muted, damit Browser autoplay erlaubt)
-    if (player.audio.volume === 0) {
-      player.audio.setVolume(0.7);
+    if (soundOn) {
+      player.audio.setVolume(0);
+    } else {
+      tuneIn();
     }
-    // Radio-Modus sicherstellen — falls User vorher einen Track manuell gestartet hatte
-    if (!player.radioMode) {
-      player.enterRadioMode().catch((err) => {
-        console.error('Logo-Click: enterRadioMode failed:', err);
-        toast({ type: 'error', message: t('radioError') });
-      });
-    }
-    setHintVisible(false);
+  };
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        marginTop: 28,
+        minWidth: 0,
+      }}
+    >
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-label={label}
+        title={label}
+        aria-pressed={soundOn}
+        className="kbk-obsidian polished kbk-hero-sound"
+        style={{
+          width: SOUND_BUTTON_PX,
+          height: SOUND_BUTTON_PX,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 0,
+          cursor: 'pointer',
+          color: '#fff',
+          border: `1px solid ${soundOn ? GREEN : 'rgba(255,255,255,0.35)'}`,
+          boxShadow: soundOn ? `0 0 18px ${GREEN}66` : 'none',
+          transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+        }}
+      >
+        <PixelIcon
+          name={soundOn ? 'volume' : 'mute'}
+          size={36}
+          alt=""
+          style={{ opacity: soundOn ? 1 : 0.85 }}
+        />
+      </button>
+
+      {/* Laufender Titel — fester Platz in gleicher Größe, auch ohne Titel */}
+      <div
+        style={{
+          flex: '1 1 auto',
+          minWidth: 0,
+          maxWidth: 380,
+          height: SOUND_BUTTON_PX - 8,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <div
+          style={{
+            width: COVER_PX,
+            height: COVER_PX,
+            flexShrink: 0,
+            overflow: 'hidden',
+            background: 'rgba(255,255,255,0.06)',
+            border: '1px solid rgba(255,255,255,0.10)',
+          }}
+        >
+          {track?.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              {...bildQuelle(track.coverUrl, COVER_PX)}
+              alt=""
+              decoding="async"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          ) : null}
+        </div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              minWidth: 0,
+              height: 20,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 14,
+                fontWeight: 900,
+                color: '#fff',
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                minWidth: 0,
+              }}
+              title={track?.title}
+            >
+              {track?.title ?? ''}
+            </span>
+            {track && aiTag.label && (
+              <span
+                aria-label={tPlayer('mini.aiTag', { label: aiTag.label })}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '2px 7px',
+                  borderRadius: 999,
+                  background: 'rgba(139,92,246,0.92)',
+                  color: '#fff',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 9,
+                  fontWeight: 700,
+                  letterSpacing: '0.18em',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                {aiTag.label}
+              </span>
+            )}
+          </div>
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
+              color: 'rgba(255,255,255,0.6)',
+              letterSpacing: '0.08em',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              height: 16,
+              marginTop: 2,
+            }}
+            title={track?.artist}
+          >
+            {track?.artist ?? ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Wolf als zweiter Einschalt-Weg. Klick: Einschalten wie bisher plus kurzer
+ *  Burst-Puls (einmalig, keine Dauer-Animation). */
+function HeroLogoButton() {
+  const player = usePlayer();
+  const t = useTranslations('hero');
+  const tuneIn = useTuneIn();
+  const [burst, setBurst] = useState(false);
+  const burstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleClick = () => {
+    tuneIn();
     // Burst-Pulse triggern (700ms)
     setBurst(true);
     if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
     burstTimerRef.current = setTimeout(() => setBurst(false), 700);
   };
 
+  const label =
+    player.audio.volume > 0 && player.radioMode ? t('pulseAria') : t('tuneInAria');
+
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
+    <div style={{ display: 'flex', justifyContent: 'center' }}>
       <button
         type="button"
         onClick={handleClick}
-        aria-label={
-          player.audio.volume === 0
-            ? t('tuneInAria')
-            : player.radioMode
-            ? t('pulseAria')
-            : t('tuneInAria')
-        }
+        aria-label={label}
+        title={label}
         className={burst ? 'kbk-logo-burst' : undefined}
         style={{
           background: 'transparent',
@@ -323,41 +418,16 @@ function HeroLogoButton({ isMobile }: { isMobile: boolean }) {
           padding: 0,
           cursor: 'pointer',
           display: 'inline-block',
-          // Burst-Boost über zusätzliche Skala. CSS-Klasse übernimmt die Animation,
-          // hier nur Defensiv-Default falls die Klasse nicht greift.
           transform: burst ? 'scale(1.08)' : 'scale(1)',
           transition: 'transform 0.18s ease-out',
         }}
       >
-        <LogoMark size={isMobile ? 240 : 340} intensity={burst ? 1.7 : 1} />
+        <div className="kbk-hero-wolf-box">
+          <div className="kbk-hero-wolf-inner" style={{ width: WOLF_PX, height: WOLF_PX }}>
+            <LogoMark size={WOLF_PX} intensity={burst ? 1.7 : 1} />
+          </div>
+        </div>
       </button>
-      {hintVisible && (
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            bottom: -22,
-            left: '50%',
-            // Zentrierung über `translate`, nicht über `transform`: die Animation
-            // kk-pulse setzt `transform: scale()` und überschrieb sonst die
-            // Verschiebung — der Hinweis begann dann in der Mitte und lief rechts
-            // aus dem Bild (Fund 06.10.2026).
-            translate: '-50% 0',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            letterSpacing: '0.3em',
-            color: '#F5D02E',
-            background: 'rgba(10,11,12,0.7)',
-            padding: '4px 10px',
-            border: '1px solid rgba(245,208,46,0.4)',
-            whiteSpace: 'nowrap',
-            pointerEvents: 'none',
-            animation: 'kk-pulse 1.6s ease-in-out infinite',
-          }}
-        >
-          {t('tapToTuneIn')}
-        </span>
-      )}
     </div>
   );
 }

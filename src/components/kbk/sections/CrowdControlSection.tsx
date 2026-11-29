@@ -14,6 +14,11 @@
  * Workflow + Mechanik: prozesse/kbk-crowd-control.md.
  *
  * PlayerProvider wird NUR gelesen (selectedChannel/radioMode) — nicht umgebaut.
+ *
+ * Platzreserve (Umbau 29.11.2026): Die Daten kommen erst im Browser. Bis der erste
+ * Abruf da ist (und solange der Radio-Modus noch hochfährt), steht ein Gerüst in
+ * Endgröße; Gerüst und fertiger Rahmen teilen dieselbe Mindesthöhe. Blendet sich der
+ * Abschnitt aus (Channel aus, Kill-Switch, Abruf gescheitert), fällt die Lücke zusammen.
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -31,15 +36,26 @@ import { recordMyVote } from '@/lib/agency-picks';
 import type { CrowdControlState } from '@/lib/radio-types';
 import { bildQuelle } from '@/components/ui/SafeImg';
 
+// Mindesthöhe des Rahmens: gerechnet aus Kopf, UP-NEXT-Block, fünf Kandidaten und
+// Fußzeile (breit ~580px, schmal mit umbrochenem Kopf und Fußtext ~640px).
+const CROWD_CSS = `
+.kbk-crowd-frame { min-height: 580px; }
+@media (max-width: 768px) {
+  .kbk-crowd-frame { min-height: 640px; }
+}
+`;
+
 export default function CrowdControlSection() {
   const t = useTranslations('home.crowd');
-  const { selectedChannel, radioMode, getServerNow } = usePlayer();
+  const { selectedChannel, radioMode, radioLoading, getServerNow } = usePlayer();
   const { data: session } = useSession();
   const { toast } = useToast();
   const router = useRouter();
   const accent = useChannelAccent();
 
   const [state, setState] = useState<CrowdControlState | null>(null);
+  // Erster Abruf gescheitert und noch keine Daten: Gerüst aufgeben statt ewig reservieren.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [nowTs, setNowTs] = useState<number>(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const channelRef = useRef(selectedChannel);
@@ -59,8 +75,10 @@ export default function CrowdControlSection() {
       });
       const json = await res.json();
       if (json?.success) setState(json.data as CrowdControlState);
+      else setLoadFailed(true);
     } catch (err) {
       console.error('[CrowdControl] fetch failed:', err);
+      setLoadFailed(true);
     }
   }, []);
 
@@ -149,6 +167,12 @@ export default function CrowdControlSection() {
     [state, isAuthed, canVote, toast, fetchState, t, getServerNow, router],
   );
 
+  // Gerüst in Endgröße, solange noch nicht feststeht, ob der Abschnitt erscheint:
+  // erster Abruf läuft, oder Daten sind da, aber der Radio-Modus fährt noch hoch.
+  const pending =
+    (!state && !loadFailed) || (!!state?.active && !radioMode && radioLoading);
+  if (pending) return <CrowdControlSkeleton />;
+
   // Nichts anzeigen, wenn der Channel off-air ist / Crowd Control aus / < 2 Kandidaten.
   if (!radioMode || !state || !state.active) return null;
 
@@ -180,9 +204,10 @@ export default function CrowdControlSection() {
 
   return (
     <section style={{ padding: '32px 24px' }}>
+      <style>{CROWD_CSS}</style>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
           <div
-            className="kbk-obsidian framed"
+            className="kbk-obsidian framed kbk-crowd-frame"
             style={{
               ...obsidianFrameVars(accentColor),
               padding: 24,
@@ -444,6 +469,49 @@ export default function CrowdControlSection() {
             <span>{t('footerOpen', { count: totalVotes })}</span>
           )}
         </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Gerüst in Endgröße: gleicher Rahmen, gleiche Mindesthöhe, ruhige Platzhalter-
+ *  Zeilen für UP NEXT und die fünf Kandidaten. Kein Text, keine Animation. */
+function CrowdControlSkeleton() {
+  return (
+    <section style={{ padding: '32px 24px' }} aria-hidden="true">
+      <style>{CROWD_CSS}</style>
+      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+        <div
+          className="kbk-obsidian kbk-crowd-frame"
+          style={{
+            padding: 24,
+            borderRadius: 14,
+            border: '1px solid rgba(255,255,255,0.08)',
+          }}
+        >
+          <div style={{ height: 38, marginBottom: 18 }} />
+          <div
+            style={{
+              height: 59,
+              marginBottom: 14,
+              borderRadius: 10,
+              background: 'rgba(255,255,255,0.03)',
+            }}
+          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                style={{
+                  height: 66,
+                  borderRadius: 10,
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                }}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
