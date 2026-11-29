@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import SegmentMessages from '@/components/providers/SegmentMessages';
 
 /**
  * Seitentitel für /verify-email/[token] (Client-Seite, daher über dieses Layout;
@@ -14,5 +15,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function VerifyEmailLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <SegmentMessages segment="verify-email">{children}</SegmentMessages>;
 }

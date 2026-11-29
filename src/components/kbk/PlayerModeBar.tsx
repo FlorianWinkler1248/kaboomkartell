@@ -27,11 +27,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { usePlayer, usePlayerCurrentTime } from '@/components/providers/PlayerProvider';
 import PlayerBarShell from './PlayerBarShell';
-import PlayerQueueDrawer from './PlayerQueueDrawer';
 import { PixelIcon } from './icons';
+
+// Die Warteschlange öffnet sich erst auf Klick: ihr Code kommt dann nach,
+// nicht mit dem ersten Laden (Handy-Gewicht, Phase 5).
+const PlayerQueueDrawer = dynamic(() => import('./PlayerQueueDrawer'), { ssr: false });
 
 /** Sekunden → m:ss. Unbekannte Dauer (0/NaN) wird zu „–:––", nicht zu „0:00" —
  *  sonst behauptet die Anzeige eine Länge, die noch niemand kennt. */

@@ -13,7 +13,7 @@
  */
 
 import { getTranslations } from 'next-intl/server';
-import prisma from '@/lib/db';
+import { getPackMembers } from '@/lib/home-data';
 import { normalizeGenre, BOT_USERNAMES } from '@/lib/constants';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
@@ -74,26 +74,8 @@ export default async function WolfpackSection() {
   }> = [];
 
   try {
-    const users = await prisma.user.findMany({
-      where: {
-        isActive: true,
-        role: { in: ['ADMIN', 'HELFER', 'KUENSTLER'] },
-      },
-      select: {
-        username: true,
-        displayName: true,
-        role: true,
-        createdAt: true,
-        artistTracks: {
-          where: { isPublic: true },
-          select: {
-            poolTracks: {
-              select: { pool: { select: { genre: true } } },
-            },
-          },
-        },
-      },
-    });
+    // Für alle Besucher gleich, daher kurz zwischengespeichert (lib/home-data.ts).
+    const users = await getPackMembers();
 
     users.sort((a, b) => {
       const roleDiff = roleRank(b.role) - roleRank(a.role);

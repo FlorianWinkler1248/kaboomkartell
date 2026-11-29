@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import SegmentMessages from '@/components/providers/SegmentMessages';
 
 /**
  * Seitentitel und canonical für /login (Client-Seite, daher über dieses
@@ -14,5 +15,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <SegmentMessages segment="login">{children}</SegmentMessages>;
 }

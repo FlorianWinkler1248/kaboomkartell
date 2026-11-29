@@ -16,7 +16,7 @@
 
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import prisma from '@/lib/db';
+import { getRecentReleases } from '@/lib/home-data';
 import { PixelIcon } from '@/components/kbk/icons';
 import { formatArtistDisplay } from '@/lib/track-display';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
@@ -70,41 +70,9 @@ export default async function RecentReleasesSection() {
   }> = [];
 
   try {
-    // „Latest from each artist" — wir holen mehr Tracks als nötig und filtern
-    // dann pro Artist auf den jüngsten. Garantiert dass Boomy + 4Flow + andere
-    // Artists alle in der Box sichtbar sind (Flows Vorgabe 30.04.2026: Boomy
-    // soll prominent zu sehen sein, nicht von 4Flow's Mass-Releases verdraengt
-    // werden).
-    const candidates = await prisma.track.findMany({
-      where: { isPublic: true },
-      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      take: 80,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        coverUrl: true,
-        soundcloudArtwork: true,
-        genre: true,
-        publishedAt: true,
-        createdAt: true,
-        artistId: true,
-        artist: { select: { username: true, displayName: true } },
-        featuringArtist: { select: { username: true, displayName: true } },
-        // ADR-041: Profil-Name externer Künstler (formatArtistDisplay-Priorität)
-        artistProfile: { select: { name: true } },
-      },
-    });
-
-    const seen = new Set<string>();
-    const latest: typeof candidates = [];
-    for (const t of candidates) {
-      if (seen.has(t.artistId)) continue;
-      seen.add(t.artistId);
-      latest.push(t);
-      if (latest.length >= 5) break;
-    }
-    tracks = latest;
+    // „Latest from each artist", für alle Besucher gleich und daher kurz
+    // zwischengespeichert (lib/home-data.ts).
+    tracks = await getRecentReleases();
   } catch (err) {
     console.error('RecentReleasesSection query failed:', err);
     tracks = [];
