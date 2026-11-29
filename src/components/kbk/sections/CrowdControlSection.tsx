@@ -24,7 +24,7 @@ import { usePlayer } from '@/components/providers/PlayerProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { useChannelAccent } from '@/hooks/useChannelAccent';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
-import { RADIO_CONFIG } from '@/lib/constants';
+import { RADIO_CONFIG, channelDisplayLabel } from '@/lib/constants';
 import { showVanity } from '@/lib/vanity';
 import { TIER_ORDER, type TrustTier } from '@/lib/badges';
 import { recordMyVote } from '@/lib/agency-picks';
@@ -200,7 +200,7 @@ export default function CrowdControlSection() {
               textTransform: 'uppercase',
             }}
           >
-            ↳ Crowd Control · {state.channel}
+            ↳ Crowd Control · {channelDisplayLabel(state.channel)}
           </div>
           <h2
             className="font-heading"

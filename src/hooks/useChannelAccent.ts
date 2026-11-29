@@ -1,10 +1,10 @@
 /**
  * useChannelAccent — Akzent-Farbe + Anzeige-Label für den aktuell laufenden
- * Sender. Berücksichtigt Subgenre-Override (z.B. Hardtek-Slot, der ein
+ * Sender. Berücksichtigt Subgenre-Override (z.B. Tekno-Slot, der ein
  * Raggatek-Set spielt, soll als RAGGATEK SET gelabelt + eingefaerbt sein).
  *
  * Special-Event-Theme-System (v2.26, 07.05.2026):
- *   - "raggatek": Hardtek-Channel läuft als Raggatek-Set → Tab grün, EQ gelb
+ *   - "raggatek": Tekno-Channel (Kennung hardtek) läuft als Raggatek-Set → Tab grün, EQ gelb
  *   - "brazilian-phonk": Phonk-Channel läuft als Brazilian-Phonk-Set → Tab
  *     grün, EQ rot (Kontrast zum grünen Akzent, fängt die Phonk-Energie)
  *   - kein Subgenre-Override → reguläre Channel-Akzentfarbe + grüner EQ
@@ -26,7 +26,8 @@ export const CHANNEL_COLORS = {
 
 export const CHANNEL_LABELS = {
   phonk: 'PHONK',
-  hardtek: 'HARDTEK',
+  // Interne Kennung `hardtek` bleibt, sichtbar heißt der Sender TEKNO.
+  hardtek: 'TEKNO',
   raggatek: 'RAGGATEK',
 } as const;
 
@@ -38,7 +39,7 @@ export type SubgenreKind = 'raggatek' | 'brazilian-phonk';
 export interface ChannelAccent {
   /** Logischer Channel (was der User in den Tabs gewählt hat). */
   channel: ChannelKind;
-  /** Effektives Subgenre — kann vom Channel abweichen (Hardtek-Slot mit Raggatek-Set). */
+  /** Effektives Subgenre — kann vom Channel abweichen (Tekno-Slot mit Raggatek-Set). */
   effectiveKind: ChannelKind;
   /** Label, das im Player gross angezeigt wird (z.B. "RAGGATEK SET"). */
   label: string;
@@ -58,7 +59,7 @@ const EQ_DEFAULT_GREEN = '#3FCF4A';
 const EQ_RAGGATEK_YELLOW = '#F5D02E';
 const EQ_BRAZILIAN_PHONK_RED = '#E63B2E';
 
-/** Heuristik: Erkennt Raggatek-Sets im Hardtek-Channel via Slot-Label (Fallback). */
+/** Heuristik: Erkennt Raggatek-Sets im Tekno-Channel via Slot-Label (Fallback). */
 function detectRaggatekFromLabel(label: string | null | undefined): boolean {
   if (!label) return false;
   return /raggatek/i.test(label);
@@ -84,7 +85,7 @@ export function useChannelAccent(): ChannelAccent {
       | null;
     const subgenreFromSchema = slotWithSubgenre?.subgenre ?? null;
 
-    // Hardtek + Raggatek → Channel grün, EQ gelb
+    // Tekno + Raggatek → Channel grün, EQ gelb
     if (channel === 'hardtek') {
       const isRaggatek =
         subgenreFromSchema === 'raggatek' ||

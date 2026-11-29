@@ -9,7 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { PLAYLIST_TYPES } from '@/lib/constants';
+import { PLAYLIST_TYPES, normalizeGenre } from '@/lib/constants';
 
 // Gemeinsamer Include-Block für Playlist-Tracks (DRY)
 const playlistWithTracks = {
@@ -186,7 +186,10 @@ export async function PUT(
         ...(body.description !== undefined && { description: body.description }),
         ...(body.coverUrl !== undefined && { coverUrl: body.coverUrl }),
         ...(body.type !== undefined && { type: body.type }),
-        ...(body.genre !== undefined && { genre: body.genre }),
+        // Altwert „Hardtek" wird als „Tekno" gespeichert.
+        ...(body.genre !== undefined && {
+          genre: typeof body.genre === 'string' && body.genre ? normalizeGenre(body.genre) : body.genre,
+        }),
         ...(bpmMin !== undefined && { bpmMin }),
         ...(bpmMax !== undefined && { bpmMax }),
         ...(body.rotationDays !== undefined && { rotationDays: body.rotationDays ? parseInt(body.rotationDays) : null }),

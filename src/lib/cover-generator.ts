@@ -12,7 +12,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { GENRE_ACCENT, BOOMY_PURPLE, AI_DISCLOSURE, isGenre } from '@/lib/constants';
+import { GENRE_ACCENT, BOOMY_PURPLE, AI_DISCLOSURE, genreAccent } from '@/lib/constants';
 
 const MASTER_HUB_URL = process.env.MASTER_HUB_URL || '';
 const MASTER_HUB_TOKEN = process.env.MASTER_HUB_TOKEN || '';
@@ -43,7 +43,8 @@ export function accentForTrack(track: {
   genre: string | null;
   aiDisclosure: string | null;
 }): { accent: string; accent2?: string; accent3?: string } {
-  const genreColor = isGenre(track.genre) ? GENRE_ACCENT[track.genre] : '#3FCF4A';
+  // genreAccent normalisiert den Altwert „Hardtek" auf Tekno.
+  const genreColor = genreAccent(track.genre) ?? '#3FCF4A';
   if (track.aiDisclosure === AI_DISCLOSURE.AI_GENERATED) {
     return { accent: BOOMY_PURPLE };
   }

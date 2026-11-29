@@ -54,7 +54,7 @@ interface LaidOutSlot {
 
 /**
  * Lane-Layout für parallele Slots (Kalender-Prinzip): Slots, die sich
- * zeitlich überlappen (z. B. Phonk- und Hardtek-Channel laufen 24/7
+ * zeitlich überlappen (z. B. Phonk- und Tekno-Channel laufen 24/7
  * parallel), teilen sich die Zellen-Breite, statt übereinander gerendert
  * zu werden — vorher war der Text beider Karten ein unlesbarer Matsch.
  */

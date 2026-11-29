@@ -4,7 +4,7 @@
 
 **A 24/7 community radio platform for electronic music — built like a house party, not a streaming app.**
 
-Phonk · Hardtek · Raggatek · Brazilian Phonk
+Phonk · Tekno · Raggatek · Brazilian Phonk
 
 [![CI](https://github.com/FlorianWinkler1248/kaboomkartell/actions/workflows/ci.yml/badge.svg)](https://github.com/FlorianWinkler1248/kaboomkartell/actions/workflows/ci.yml)
 [![License: Source-Available](https://img.shields.io/badge/license-source--available-blue)](LICENSE.md)
@@ -39,7 +39,7 @@ dictating the outcome, the result locks shortly before the transition, and every
 
 ![Crowd Control](docs/screenshots/crowd-control.png)
 
-**📻 Deterministic 24/7 slot engine.** Two music channels (`phonk`, `hardtek`) rotate genres on a fixed
+**📻 Deterministic 24/7 slot engine.** Two music channels (`phonk`, `hardtek`, the latter shown as TEKNO) rotate genres on a fixed
 UTC schedule, plus an event-only `live` channel that goes on-air for scheduled Twitch streams. Tracks
 play to their natural end past slot boundaries (grace period), so transitions never cut audio mid-drop.
 

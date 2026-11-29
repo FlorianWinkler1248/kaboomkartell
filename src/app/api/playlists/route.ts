@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
-import { PLAYLIST_TYPES } from '@/lib/constants';
+import { PLAYLIST_TYPES, normalizeGenre } from '@/lib/constants';
 
 /**
  * GET /api/playlists
@@ -146,7 +146,8 @@ export async function POST(request: NextRequest) {
         description: description || null,
         coverUrl: coverUrl || null,
         type,
-        genre: genre || null,
+        // Altwert „Hardtek" wird als „Tekno" gespeichert.
+        genre: genre ? normalizeGenre(String(genre)) : null,
         bpmMin: parsedBpmMin,
         bpmMax: parsedBpmMax,
         rotationDays: rotationDays ? parseInt(rotationDays) : null,

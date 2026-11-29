@@ -20,7 +20,7 @@ export default async function Marquee() {
   // Übersetzbare Schlagworte kommen aus dem Catalog.
   const ITEMS = [
     '★ RAGGATEK ★',
-    '★ HARDTEK ★',
+    '★ TEKNO ★',
     '★ PHONK ★',
     '★ KABOOMKARTELL ★',
     `★ ${t('underground')} ★`,

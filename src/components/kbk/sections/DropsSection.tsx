@@ -34,7 +34,8 @@ function colorForGenre(genre: string | null | undefined): string | null {
   const g = (genre ?? '').toUpperCase();
   if (g.includes('BRAZILIAN') || g.includes('RAGGA')) return GREEN;
   if (g.includes('PHONK')) return RED;
-  if (g.includes('HARDTEK') || g.includes('FRENCHCORE')) return YELLOW;
+  // TEKNO und Altwert HARDTEK (vor der Migration genre_tekno) → gelb.
+  if (g.includes('TEKNO') || g.includes('HARDTEK') || g.includes('FRENCHCORE')) return YELLOW;
   return null;
 }
 

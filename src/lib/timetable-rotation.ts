@@ -68,7 +68,7 @@ export function buildDaySlots(
 }
 
 /** Baut die Slot-Zeilen für alle 7 Wochentage: Phonk (phonk-Channel) und Hardphonk
- *  (hardtek-Channel) wechseln sich im 2h-Raster ab, es sendet also immer genau einer
+ *  (hardtek-Channel, sichtbar TEKNO) wechseln sich im 2h-Raster ab, es sendet also immer genau einer
  *  der beiden. Der Phasenversatz je Wochentag entscheidet nur, wer den Tag eröffnet.
  *  An den `brazilianDays` läuft zusätzlich im phonk-Channel eine Brazilian-Phonk-
  *  Session parallel zur abendlichen Hardphonk-Session, dann senden beide Channels. */

@@ -104,8 +104,12 @@ describe('accentForTrack (Cover-Akzente)', () => {
   });
 
   it('human → nur Genre-Farbe; unbekanntes Genre → Grün-Fallback', () => {
+    expect(accentForTrack({ genre: 'Tekno', aiDisclosure: 'human' })).toEqual({
+      accent: GENRE_ACCENT.Tekno,
+    });
+    // Altwert „Hardtek" (vor der Migration genre_tekno) bekommt dieselbe Farbe.
     expect(accentForTrack({ genre: 'Hardtek', aiDisclosure: 'human' })).toEqual({
-      accent: GENRE_ACCENT.Hardtek,
+      accent: GENRE_ACCENT.Tekno,
     });
     expect(accentForTrack({ genre: 'Dubstep', aiDisclosure: null })).toEqual({
       accent: '#3FCF4A',

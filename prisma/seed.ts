@@ -14,9 +14,10 @@ import bcrypt from 'bcrypt';
 // Inline-Definition der 4 KBK-Genre-Pools (Single Source of Truth bleibt
 // `src/lib/constants.ts` GENRES, aber Seed läuft im Runner-Container ohne
 // src/-Zugriff und muss daher self-contained sein).
+// Der Tekno-Pool (früher „Hardtek") behält den internen Slug `hardtek`.
 const GENRE_POOL_DEFS: Array<{ slug: string; name: string; genre: string; description: string }> = [
   { slug: 'phonk',           name: 'Phonk',           genre: 'Phonk',           description: 'Phonk — Memphis-driven underground heat.' },
-  { slug: 'hardtek',         name: 'Hardtek',         genre: 'Hardtek',         description: 'Hardtek — raw kicks and rave voltage.' },
+  { slug: 'hardtek',         name: 'Tekno',           genre: 'Tekno',           description: 'Tekno — raw kicks and rave voltage.' },
   { slug: 'raggatek',        name: 'Raggatek',        genre: 'Raggatek',        description: 'Raggatek — sound-system warfare meets hard kicks.' },
   { slug: 'brazilian-phonk', name: 'Brazilian Phonk', genre: 'Brazilian Phonk', description: 'Brazilian Phonk — funk-fueled phonk with baile energy.' },
 ];
@@ -56,7 +57,7 @@ async function main() {
         passwordHash,
         role: 'ADMIN',
         displayName: '4Flow',
-        bio: 'Gründer und Leiter des KaboomKartell. Raggatek & Hardtek Producer.',
+        bio: 'Gründer und Leiter des KaboomKartell. Raggatek & Tekno Producer.',
       },
     });
 
@@ -106,9 +107,9 @@ async function main() {
         siteName: 'KaboomKartell',
         siteTagline: 'Digitales Musiklabel by 4Flow',
         heroTitle: 'Willkommen beim KBK!',
-        heroSubtitle: 'Raggatek & Hardtek Community',
+        heroSubtitle: 'Raggatek & Tekno Community',
         aboutText:
-          'Das KaboomKartell ist eine Community aus freien Künstlern mit Fokus auf Raggatek und Hardtek. Wir tun uns zusammen, um kranke Projekte zu veröffentlichen. Mach mit!',
+          'Das KaboomKartell ist eine Community aus freien Künstlern mit Fokus auf Raggatek und Tekno. Wir tun uns zusammen, um kranke Projekte zu veröffentlichen. Mach mit!',
         socialLinks: JSON.stringify({
           soundcloud: 'https://soundcloud.com/4-flow',
         }),

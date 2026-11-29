@@ -3,7 +3,8 @@
  *
  * Ersetzt den kompletten Wochen-Sendeplan durch die 2h-Raster-Rotation:
  *   - phonk-Channel: Phonk (rot), jedes zweite 2h-Fenster
- *   - hardtek-Channel: "Hardphonk" (Hardtek-Pool) in den Fenstern dazwischen
+ *   - hardtek-Channel (sichtbar TEKNO): "Hardphonk" (Tekno-Pool, Slug hardtek)
+ *     in den Fenstern dazwischen
  *     — es sendet also immer genau einer der beiden, sie wechseln sich ab
  *   - Brazilian Phonk (grün, phonk-Channel): nur noch zweimal pro Woche
  *     (BRAZILIAN_DAYS, Mittwoch und Samstag), abends parallel zu einer

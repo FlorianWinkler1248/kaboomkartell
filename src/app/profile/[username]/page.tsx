@@ -212,7 +212,7 @@ export default async function ProfilePage({ params }: PageProps) {
     user.twitchChannel;
 
   // Eindeutige Genres aus den Releases ableiten — gibt Profil-Header eine
-  // Genre-Identität ("HARDTEK, PHONK") ohne dass User es manuell pflegen muss.
+  // Genre-Identität ("TEKNO, PHONK") ohne dass User es manuell pflegen muss.
   const genreSet = new Set<string>();
   for (const t of user.artistTracks) {
     if (t.genre) genreSet.add(t.genre.toUpperCase());

@@ -13,7 +13,7 @@
 - [x] Wiedergabe-Sync per Phase-Locked-Loop — alle Hörer synchron
 - [x] Gewichtet-probabilistische Track-Auswahl statt starrem Round-Robin
 - [x] 24/7-Sendeplan (Pools pro Zeitfenster, wochentagsabhängige Rotation) + Event-`live`-Kanal
-- [x] Kanäle Phonk & Hardtek; Genres Phonk / Hardtek / Raggatek / Brazilian Phonk
+- [x] Kanäle Phonk & Tekno (Kennung `hardtek`); Genres Phonk / Tekno / Raggatek / Brazilian Phonk
 
 **Player**
 - [x] Full-Screen- + Mini-Player (Audio persistiert beim Navigieren)

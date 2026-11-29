@@ -19,6 +19,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
+import { genreDbValues, normalizeGenre } from '@/lib/constants';
 import { requireAdmin, adminErrorResponse } from '@/lib/admin-api';
 
 // Erlaubte Werte für den Sichtbarkeits-Filter (ALL = kein Filter).
@@ -69,7 +70,8 @@ export async function GET(request: NextRequest) {
     }
 
     if (genre) {
-      where.genre = genre;
+      // Neuer Wert und Altwert („Tekno" findet auch noch „Hardtek"-Zeilen).
+      where.genre = { in: genreDbValues(genre) };
     }
 
     if (search) {
@@ -134,9 +136,14 @@ export async function GET(request: NextRequest) {
       createdAt: track.createdAt,
     }));
 
-    const genres = genreRows
-      .map((row) => row.genre)
-      .filter((g): g is string => Boolean(g));
+    // Normalisiert und entdoppelt: „Hardtek" und „Tekno" sind ein Eintrag.
+    const genres = Array.from(
+      new Set(
+        genreRows
+          .map((row) => normalizeGenre(row.genre))
+          .filter((g): g is string => Boolean(g)),
+      ),
+    ).sort();
 
     return NextResponse.json({
       success: true,

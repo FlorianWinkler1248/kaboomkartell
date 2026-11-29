@@ -10,6 +10,7 @@
 
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
+import { normalizeGenre } from '@/lib/constants';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 
 const GREEN = '#3FCF4A';
@@ -19,7 +20,7 @@ const ACCENT_ROTATION = [GREEN, YELLOW, RED] as const;
 
 const GENRE_COLOR: Record<string, string> = {
   Phonk: RED,
-  Hardtek: YELLOW,
+  Tekno: YELLOW,
   Raggatek: GREEN,
 };
 
@@ -96,7 +97,8 @@ export default async function WolfpackSection() {
       const genreSet = new Set<string>();
       for (const t of u.artistTracks) {
         for (const pt of t.poolTracks) {
-          if (pt.pool?.genre) genreSet.add(pt.pool.genre);
+          // normalizeGenre: Altwert „Hardtek" erscheint als „Tekno" (vor der Migration).
+          if (pt.pool?.genre) genreSet.add(normalizeGenre(pt.pool.genre));
         }
       }
       const role = mapRole(u.role);

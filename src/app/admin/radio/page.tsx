@@ -118,7 +118,7 @@ export default function AdminRadioPage() {
     eventType: 'POOL',
     poolId: '',
     streamUrl: '',
-    // v2.31: Subgenre-Override (raggatek im Hardtek-Channel etc.). Leer = kein Override.
+    // v2.31: Subgenre-Override (raggatek im Tekno-Channel etc.). Leer = kein Override.
     subgenre: '',
   })
   const [savingEvent, setSavingEvent] = useState(false)
@@ -574,8 +574,8 @@ export default function AdminRadioPage() {
             )}
 
             {/* v2.31: Subgenre-Override für Live-Events. Erlaubt z.B. ein
-                Raggatek-Set im Hardtek-Channel — Akzent + Equalizer schalten
-                automatisch auf Raggatek-Grün statt Hardtek-Gelb. */}
+                Raggatek-Set im Tekno-Channel — Akzent + Equalizer schalten
+                automatisch auf Raggatek-Grün statt Tekno-Gelb. */}
             <div>
               <label className="block text-sm text-muted mb-1">
                 Subgenre Override (channel accent)
@@ -586,7 +586,7 @@ export default function AdminRadioPage() {
                 className={cn(adminSelectClass, 'w-full')}
               >
                 <option value="">— no override (channel default)</option>
-                <option value="raggatek">raggatek (green accent instead of hardtek yellow)</option>
+                <option value="raggatek">raggatek (green accent instead of tekno yellow)</option>
                 <option value="brazilian-phonk">brazilian-phonk (green accent instead of phonk red)</option>
               </select>
               <p className="text-xs text-muted mt-1">

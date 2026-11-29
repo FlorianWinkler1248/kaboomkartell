@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ExternalLink, Music2 } from 'lucide-react';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
-import { SOUNDCLOUD_ORANGE, GENRE_ACCENT, isGenre } from '@/lib/constants';
+import { SOUNDCLOUD_ORANGE, genreAccent as accentForGenre } from '@/lib/constants';
 import { SafeImg } from '@/components/ui/SafeImg';
 import SoundCloudEmbedLazy from '@/components/player/SoundCloudEmbedLazy';
 import AuraLikeButton from '@/components/kbk/AuraLikeButton';
@@ -100,8 +100,8 @@ export default function ShowcaseRail({ playlists }: { playlists: ShowcasePlaylis
           >
             {playlist.tracks.map((track) => {
               const isSC = track.trackType === 'SOUNDCLOUD' && !!track.soundcloudEmbedUrl;
-              const genreAccent =
-                track.genre && isGenre(track.genre) ? GENRE_ACCENT[track.genre] : SOUNDCLOUD_ORANGE;
+              // accentForGenre normalisiert den Altwert „Hardtek" auf Tekno.
+              const genreAccent = accentForGenre(track.genre) ?? SOUNDCLOUD_ORANGE;
 
               return (
                 <div

@@ -10,7 +10,7 @@
  */
 
 import prisma from '@/lib/db';
-import { AI_DISCLOSURE, BOOMY_CONFIG, genrePoolSlug, isGenre } from '@/lib/constants';
+import { AI_DISCLOSURE, BOOMY_CONFIG, genrePoolSlug, normalizeGenre, toGenre } from '@/lib/constants';
 
 // === Release-Queue ===
 //
@@ -254,7 +254,7 @@ const RELEASE_CLOSERS = [
 
 const GENRE_FLAVOR: Record<string, readonly string[]> = {
   Phonk: ['memphis grit', 'cowbell-driven heat', 'low-end menace'],
-  Hardtek: ['kicks for days', 'pure energy', 'rave-ready voltage'],
+  Tekno: ['kicks for days', 'pure energy', 'rave-ready voltage'],
   Raggatek: ['dub vibes meet hard kicks', 'sound system warfare', 'bass lab business'],
   'Brazilian Phonk': ['baile funk pressure', 'tamborzão bounce', 'favela-rave heat'],
 };
@@ -275,8 +275,9 @@ export function composeReleaseAnnouncement(opts: {
   const verb = pickRandom(RELEASE_VERBS);
   const closer = pickRandom(RELEASE_CLOSERS);
 
-  const flavor = opts.genre && GENRE_FLAVOR[opts.genre]
-    ? ` (${pickRandom(GENRE_FLAVOR[opts.genre])})`
+  const flavorGenre = opts.genre ? normalizeGenre(opts.genre) : null;
+  const flavor = flavorGenre && GENRE_FLAVOR[flavorGenre]
+    ? ` (${pickRandom(GENRE_FLAVOR[flavorGenre])})`
     : '';
 
   return `${opener} — ${verb} "${opts.title}"${flavor}. ${closer}`;
@@ -325,7 +326,7 @@ const INSPIRATION_LINES = [
   'The tools change. The hunger stays the same.',
   'Stop waiting for permission. The lab is open.',
   "If a machine can dream up a beat, you can dream up something with it.",
-  'Phonk is mood. Hardtek is muscle. Raggatek is the messenger. Find yours.',
+  'Phonk is mood. Tekno is muscle. Raggatek is the messenger. Find yours.',
   'We post drops, not waiting rooms.',
   'AI is not a shortcut. It is a louder pen.',
   'Fear gets quiet when you start making things.',
@@ -365,11 +366,14 @@ export async function moveTrackToGenrePool(
   oldGenre: string | null,
   newGenre: string | null
 ): Promise<void> {
-  if (oldGenre === newGenre) return;
+  // Altwerte („Hardtek") normalisieren: Hardtek → Tekno ist kein Wechsel.
+  const oldG = toGenre(oldGenre);
+  const newG = toGenre(newGenre);
+  if (oldGenre === newGenre || (oldG !== null && oldG === newG)) return;
 
-  if (isGenre(oldGenre)) {
+  if (oldG) {
     const oldPool = await prisma.pool.findUnique({
-      where: { slug: genrePoolSlug(oldGenre) },
+      where: { slug: genrePoolSlug(oldG) },
       select: { id: true },
     });
     if (oldPool) {
@@ -379,8 +383,8 @@ export async function moveTrackToGenrePool(
     }
   }
 
-  if (isGenre(newGenre)) {
-    await attachTrackToPool(trackId, genrePoolSlug(newGenre));
+  if (newG) {
+    await attachTrackToPool(trackId, genrePoolSlug(newG));
   }
 }
 

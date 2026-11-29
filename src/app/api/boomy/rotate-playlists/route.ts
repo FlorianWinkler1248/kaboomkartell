@@ -12,7 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { BOOMY_CONFIG, PLAYLIST_TYPES, TRACK_TYPES, validateBoomySecret } from '@/lib/constants';
+import { BOOMY_CONFIG, PLAYLIST_TYPES, TRACK_TYPES, validateBoomySecret, genreDbValues } from '@/lib/constants';
 import { applyRateLimit, boomyLimit } from '@/lib/rate-limit';
 
 // SoundCloud-Tracks werden in Playlists ausgeschlossen — nur lokale MP3s
@@ -131,7 +131,8 @@ export async function POST(request: NextRequest) {
       } else if (playlist.type === PLAYLIST_TYPES.GENRE_ROTATION) {
         // Zufällige Tracks mit passendem Genre und BPM (nur lokale MP3s)
         const where: Record<string, unknown> = { ...LOCAL_PUBLISHED_FILTER };
-        if (playlist.genre) where.genre = playlist.genre;
+        // Altwert-sicher: eine Tekno-Playlist findet auch noch „Hardtek"-Tracks.
+        if (playlist.genre) where.genre = { in: genreDbValues(playlist.genre) };
         if (playlist.bpmMin || playlist.bpmMax) {
           where.bpm = {
             ...(playlist.bpmMin ? { gte: playlist.bpmMin } : {}),

@@ -234,7 +234,7 @@ function NowScope({
         const track = nowTracks[ch.key];
 
         if (!cur) {
-          // Sender pausiert (z.B. Hardtek 2h an / 2h aus)
+          // Sender pausiert (z.B. Tekno 2h an / 2h aus)
           const backAtMin = next ? next.startMin : null;
           const secToBack =
             backAtMin != null ? Math.round((backAtMin * 60 - nowSecOfDay + 86400) % 86400) : 0;
@@ -430,7 +430,7 @@ function TodayScope({
         </span>
         <LegendItem color="#E63B2E" label="Phonk" />
         <LegendItem color="#3FCF4A" label="Brazilian Phonk" />
-        <LegendItem color="#F5D02E" label="Hardtek" />
+        <LegendItem color="#F5D02E" label="Tekno" />
       </div>
     </div>
   );

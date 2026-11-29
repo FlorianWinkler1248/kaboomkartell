@@ -14,6 +14,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { formatCountdown } from '@/lib/channel-autoswitch';
+import { channelDisplayLabel } from '@/lib/constants';
 import { CHANNEL_COLORS } from '@/hooks/useChannelAccent';
 
 export default function ChannelAutoSwitchNotice() {
@@ -66,8 +67,9 @@ export default function ChannelAutoSwitchNotice() {
     >
       <span>
         {t('message', {
-          from: selectedChannel.toUpperCase(),
-          to: autoSwitch.target.toUpperCase(),
+          // Kennung hardtek erscheint als TEKNO.
+          from: channelDisplayLabel(selectedChannel),
+          to: channelDisplayLabel(autoSwitch.target),
         })}{' '}
         <strong
           style={{ fontFamily: 'var(--font-mono)', color: accent, fontVariantNumeric: 'tabular-nums' }}

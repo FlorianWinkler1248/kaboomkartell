@@ -7,9 +7,10 @@
  * (Session-Like-Import). Immer NEU ZÄHLEN, nie inkrementieren.
  */
 
-import type { Prisma } from '@/generated/prisma/client';
+import type { DbTransactionClient } from '@/lib/db';
 
-type Tx = Prisma.TransactionClient;
+// Transaktions-Client des erweiterten Prisma-Clients (Genre-Extension in lib/db.ts).
+type Tx = DbTransactionClient;
 
 export async function recalcTrackVoteStats(tx: Tx, trackId: string): Promise<void> {
   const [totalVotes, auraVotes, susVotes] = await Promise.all([

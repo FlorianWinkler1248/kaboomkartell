@@ -18,14 +18,45 @@
  * ändern — wäre eine Regression auf Bestandsdaten).
  */
 
-import { PrismaClient } from '@/generated/prisma/client';
+import { PrismaClient, Prisma } from '@/generated/prisma/client';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { normalizeGenre, normalizeGenreText } from '@/lib/constants';
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
+/**
+ * Genre-Umbenennung „Hardtek" → „Tekno" (29.11.2026), sicherer Übergang:
+ * Solange die Migration genre_tekno auf dem Server nicht gelaufen ist, stehen
+ * in der DB noch Altwerte. Diese Result-Extension liefert sie beim LESEN schon
+ * im neuen Namen aus — für jede Abfrage über diesen Client, auch verschachtelt
+ * (include/select) und in Transaktionen. Damit fällt kein Track, Pool oder Slot
+ * aus Radio, Bibliothek, Filtern oder Farbzuordnung.
+ *
+ * Nicht abgedeckt (dort wird explizit normalisiert): WHERE-Filter
+ * (genreDbValues), groupBy/distinct-Ergebnisse und Raw-Queries.
+ * Nach der Migration ist die Extension wirkungslos, aber harmlos.
+ */
+const genreCompatExtension = Prisma.defineExtension({
+  name: 'genre-compat',
+  result: {
+    track: {
+      genre: { needs: { genre: true }, compute: (t: { genre: string | null }) => normalizeGenre(t.genre) },
+    },
+    playlist: {
+      genre: { needs: { genre: true }, compute: (p: { genre: string | null }) => normalizeGenre(p.genre) },
+    },
+    pool: {
+      genre: { needs: { genre: true }, compute: (p: { genre: string | null }) => normalizeGenre(p.genre) },
+      name: { needs: { name: true }, compute: (p: { name: string }) => normalizeGenreText(p.name) },
+    },
+    timetableSlot: {
+      label: { needs: { label: true }, compute: (s: { label: string | null }) => normalizeGenreText(s.label) },
+    },
+    timetableEvent: {
+      title: { needs: { title: true }, compute: (e: { title: string }) => normalizeGenreText(e.title) },
+    },
+  },
+});
 
-function createPrismaClient(): PrismaClient {
+function createPrismaClient() {
   const adapter = new PrismaBetterSqlite3({
     url: process.env.DATABASE_URL || 'file:./prisma/dev.db',
     timeout: 5000,
@@ -35,8 +66,21 @@ function createPrismaClient(): PrismaClient {
   // da der Modul-Export synchron ist; $queryRawUnsafe, weil PRAGMA journal_mode eine
   // Zeile zurückgibt. Fehler hier dürfen den Start nicht blockieren.
   void client.$queryRawUnsafe('PRAGMA journal_mode = WAL;').catch(() => {});
-  return client;
+  return client.$extends(genreCompatExtension);
 }
+
+type ExtendedPrismaClient = ReturnType<typeof createPrismaClient>;
+
+/** Client innerhalb von prisma.$transaction(async (tx) => …) — mit Extension.
+ *  Ersetzt Prisma.TransactionClient, das die Extension nicht kennt. */
+export type DbTransactionClient = Omit<
+  ExtendedPrismaClient,
+  '$connect' | '$disconnect' | '$on' | '$transaction' | '$extends'
+>;
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: ExtendedPrismaClient | undefined;
+};
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 

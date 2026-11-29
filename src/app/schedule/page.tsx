@@ -12,7 +12,7 @@ import ScheduleView, {
 /**
  * /schedule — KBK-Sendeplan
  *
- * Bereitet server-seitig die Tages-Rotation (Phonk + Hardtek als Segmente) und
+ * Bereitet server-seitig die Tages-Rotation (Phonk + Tekno als Segmente) und
  * die tag-spezifischen Events auf und übergibt sie an die interaktive
  * `ScheduleView`-Insel (drei Zeit-Scopes: Jetzt / Heute / Woche). Die Rotation
  * ist an allen 7 Tagen identisch (verifiziert), deshalb reicht EIN Referenztag
@@ -31,12 +31,14 @@ function colorForGenre(genre: string | null | undefined): string {
   const g = (genre ?? '').toUpperCase();
   if (g.includes('BRAZILIAN') || g.includes('RAGGA')) return GREEN;
   if (g.includes('PHONK')) return RED;
-  if (g.includes('HARDTEK') || g.includes('FRENCHCORE')) return YELLOW;
+  // TEKNO und Altwert HARDTEK (vor der Migration genre_tekno) → gelb.
+  if (g.includes('TEKNO') || g.includes('HARDTEK') || g.includes('FRENCHCORE')) return YELLOW;
   return RED;
 }
 function channelForGenre(genre: string | null | undefined): 'phonk' | 'hardtek' {
   const g = (genre ?? '').toLowerCase();
-  if (g.includes('hardtek') || g.includes('ragga') || g.includes('frenchcore')) return 'hardtek';
+  // Rückgabe ist die interne Channel-Kennung `hardtek` (sichtbar TEKNO).
+  if (g.includes('tekno') || g.includes('hardtek') || g.includes('ragga') || g.includes('frenchcore')) return 'hardtek';
   return 'phonk';
 }
 const toMin = (h: number, m: number) => h * 60 + m;
@@ -153,7 +155,7 @@ export default async function SchedulePage() {
 
   const channels: ChannelData[] = [
     { key: 'phonk', label: 'PHONK', accent: RED, segments: phonkSegs },
-    { key: 'hardtek', label: 'HARDTEK', accent: YELLOW, segments: hardtekSegs },
+    { key: 'hardtek', label: 'TEKNO', accent: YELLOW, segments: hardtekSegs },
   ];
 
   return (

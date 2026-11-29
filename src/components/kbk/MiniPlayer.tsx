@@ -9,8 +9,8 @@
  * (Vulkanglas, Equalizer-Hintergrund, Akzent-Kante) liefert `PlayerBarShell`.
  *
  * Konzept (Hausparty + Channel-Modell):
- *  - Zwei Sender-Tabs: PHONK / HARDTEK (Raggatek läuft als Subgenre im
- *    Hardtek-Channel, Brazilian Phonk im Phonk-Channel).
+ *  - Zwei Sender-Tabs: PHONK / TEKNO (Raggatek läuft als Subgenre im
+ *    Tekno-Channel, interne Kennung `hardtek`, Brazilian Phonk im Phonk-Channel).
  *  - Sender per Tab-Klick wählen (persistiert in localStorage).
  *  - Sendet der gewählte Channel nicht → Stille, "OFF AIR"-Anzeige.
  *  - Pulse-Animation auf den Tabs, deren Channel JETZT sendet.
@@ -20,7 +20,7 @@
  *  - AI-Tag-Pill: lila Badge, wenn der laufende Titel eine KI-Kennzeichnung trägt.
  *
  * Layout (links nach rechts):
- *  [Logo] [PHONK | HARDTEK] [Track-Info] [MY PLAYLIST] [Vol] [Mute] [AURA+] [SUS]
+ *  [Logo] [PHONK | TEKNO] [Track-Info] [MY PLAYLIST] [Vol] [Mute] [AURA+] [SUS]
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -41,8 +41,8 @@ import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import PlayerModeBar from './PlayerModeBar';
 import PlayerBarShell from './PlayerBarShell';
 
-// Channel-Tabs: GENAU zwei Sender — Phonk + Hardtek (Raggatek läuft als
-// Subgenre-Override im Hardtek-Channel, Brazilian Phonk im Phonk-Channel).
+// Channel-Tabs: GENAU zwei Sender — Phonk + Tekno (Raggatek läuft als
+// Subgenre-Override im Tekno-Channel; dessen interne Kennung bleibt `hardtek`, Brazilian Phonk im Phonk-Channel).
 //
 // 05.08.2026 — Modus-Trennung: Die Radio-Leiste zeigt nur noch Sender. Was kein
 // Sender ist, gehört nicht in diese Reihe:
@@ -54,7 +54,7 @@ type Channel = 'phonk' | 'hardtek';
 
 const CHANNELS: ReadonlyArray<{ id: Channel; label: string; color: string }> = [
   { id: 'phonk', label: 'PHONK', color: CHANNEL_COLORS.phonk },
-  { id: 'hardtek', label: 'HARDTEK', color: CHANNEL_COLORS.hardtek },
+  { id: 'hardtek', label: 'TEKNO', color: CHANNEL_COLORS.hardtek },
 ];
 
 // Pulse-Animation: Live-Channel-Tabs (v2.9 transform+opacity statt box-shadow).
@@ -135,7 +135,7 @@ export default function MiniPlayer() {
   // Aktiven Channel als Channel-Type ableiten (defensiv, falls localStorage Müll enthält
   // — z.B. alte 'raggatek'-Auswahl aus der Pre-02.05.2026-Welt landet auf 'phonk').
   const activeChannel: Channel = (CHANNELS.find((c) => c.id === selectedChannel)?.id ?? 'phonk') as Channel;
-  // Akzentfarbe folgt dem Subgenre-Override: Hardtek-Slot mit Raggatek-Set
+  // Akzentfarbe folgt dem Subgenre-Override: Tekno-Slot mit Raggatek-Set
   // faerbt sich Raggatek-Orange. useChannelAccent liefert bereits den
   // effektiven Wert.
   const accent = channelAccent.color;
@@ -317,7 +317,7 @@ export default function MiniPlayer() {
     ? t('mini.offAir')
     : current?.title ?? t('mini.loading');
   const trackArtist = radioSlot ? current?.artist ?? '' : '';
-  // Wenn ein Subgenre-Override aktiv ist (z.B. Hardtek-Slot mit Raggatek-Set),
+  // Wenn ein Subgenre-Override aktiv ist (z.B. Tekno-Slot mit Raggatek-Set),
   // zeigen wir das Override-Label ('RAGGATEK SET'). Sonst das Original-Label.
   const setName = channelAccent.isSubgenreOverride
     ? channelAccent.label
@@ -415,7 +415,7 @@ export default function MiniPlayer() {
               const isLive = activeChannels.includes(c.id);
               // v2.26 (07.05.2026): Wenn dieser Tab dem aktiven Channel
               // entspricht UND ein Subgenre-Override aktiv ist, nimmt der Tab
-              // die grüne Special-Event-Farbe (statt Phonk-Red / Hardtek-Yellow).
+              // die grüne Special-Event-Farbe (statt Phonk-Red / Tekno-Yellow).
               const tabColor =
                 isActive && channelAccent.isSubgenreOverride
                   ? channelAccent.color

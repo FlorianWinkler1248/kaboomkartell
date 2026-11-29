@@ -64,8 +64,8 @@ export const metadata: Metadata = {
     default: 'KABOOMKARTELL // 4FLOW — Make Noise Together',
     template: '%s | KABOOMKARTELL',
   },
-  description: 'Underground broadcast from the 4FLOW wolfpack. Phonk, hardtek & raggatek, uncut, no ads, no algorithm.',
-  keywords: ['KaboomKartell', 'KBK', '4Flow', 'Raggatek', 'Hardtek', 'Phonk', 'Wolfpack'],
+  description: 'Underground broadcast from the 4FLOW wolfpack. Phonk, tekno & raggatek, uncut, no ads, no algorithm.',
+  keywords: ['KaboomKartell', 'KBK', '4Flow', 'Raggatek', 'Tekno', 'Phonk', 'Wolfpack'],
   applicationName: 'KaboomKartell',
   appleWebApp: {
     capable: true,
@@ -100,13 +100,13 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'KABOOMKARTELL',
     title: 'KABOOMKARTELL // 4FLOW — Make Noise Together',
-    description: 'Underground broadcast. Phonk, hardtek, raggatek. Uncut, no ads, no algorithm.',
+    description: 'Underground broadcast. Phonk, tekno, raggatek. Uncut, no ads, no algorithm.',
     images: [{ url: '/images/logo-4flow.png', width: 512, height: 512, alt: 'KaboomKartell Logo' }],
   },
   twitter: {
     card: 'summary',
     title: 'KABOOMKARTELL // 4FLOW',
-    description: 'Underground broadcast. Phonk, hardtek, raggatek.',
+    description: 'Underground broadcast. Phonk, tekno, raggatek.',
     images: ['/images/logo-4flow.png'],
   },
 };
@@ -118,8 +118,8 @@ const jsonLd = {
   alternateName: 'KBK',
   url: 'https://kaboomkartell.com',
   logo: 'https://kaboomkartell.com/images/logo-4flow.png',
-  description: 'Independent music community and hub for artists, founded by 4Flow. Raggatek, Hardtek, Phonk. Make noise together.',
-  genre: ['Raggatek', 'Hardtek', 'Phonk'],
+  description: 'Independent music community and hub for artists, founded by 4Flow. Raggatek, Tekno, Phonk. Make noise together.',
+  genre: ['Raggatek', 'Tekno', 'Phonk'],
   founder: {
     '@type': 'Person',
     name: '4Flow',

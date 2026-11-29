@@ -13,7 +13,7 @@ import { slugify } from '@/lib/utils';
 import { fetchSoundcloudMetadata } from '@/lib/soundcloud';
 import { attachTrackToPool, boomyOnlyDefaults, hybridFeaturingDefaults } from '@/lib/boomy';
 import { ensureTrackCover } from '@/lib/track-cover';
-import { isGenre, genrePoolSlug } from '@/lib/constants';
+import { toGenre, genrePoolSlug } from '@/lib/constants';
 import { getAbsolutePath } from '@/lib/storage';
 import { tryGetMp3Duration } from '@/lib/mp3-duration';
 import { djCorsHeaders } from '@/lib/dj-cors';
@@ -233,7 +233,7 @@ export async function POST(request: NextRequest) {
       // Showcase-Tracks externer Künstler (artistProfileId) bleiben draußen —
       // sie sind kein Genre-Vorrat und würden Pool-Zählungen verfälschen
       // (airplay-harmlos wären sie eh: mapPoolTracks filtert auf LOCAL).
-      const scPoolSlug = !scProfileId && isGenre(scGenre) ? genrePoolSlug(scGenre) : null;
+      const scPoolSlug = !scProfileId && scGenre && toGenre(scGenre) ? genrePoolSlug(scGenre) : null;
       if (scPoolSlug) {
         await attachTrackToPool(track.id, scPoolSlug);
       }
@@ -339,7 +339,7 @@ export async function POST(request: NextRequest) {
     const coverUrl = 'coverUrl' in cover ? cover.coverUrl : track.coverUrl;
 
     // In den Genre-Pool einhängen, falls das Genre eines der 4 KBK-Genres ist.
-    const poolSlug = isGenre(genre) ? genrePoolSlug(genre) : null;
+    const poolSlug = genre && toGenre(genre) ? genrePoolSlug(genre) : null;
     if (poolSlug) {
       await attachTrackToPool(track.id, poolSlug);
     }

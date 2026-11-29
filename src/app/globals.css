@@ -12,7 +12,7 @@
   --rasta-green: #3FCF4A;       /* Venom-Green, Primary Accent + Live-Indicator */
   --rasta-green-light: #5EDD68; /* Hover/Focus states */
   --rasta-green-dark: #2DB036;  /* Pressed/Active states */
-  --rasta-yellow: #F5D02E;      /* Piss-Yellow, Featured/Hot + Hardtek-Genre */
+  --rasta-yellow: #F5D02E;      /* Piss-Yellow, Featured/Hot + Tekno-Genre */
   --rasta-yellow-light: #F7DD5E;
   --rasta-yellow-dark: #D4B020;
   --rasta-red: #E63B2E;         /* Blood-Red, Critical/Sus + Phonk-Genre */
@@ -1238,7 +1238,7 @@ body::before {
 }
 
 /* v2.26 (07.05.2026): Green frame variant für Special-Event-Subgenres
-   (Brazilian Phonk im Phonk-Channel, Raggatek im Hardtek-Channel). */
+   (Brazilian Phonk im Phonk-Channel, Raggatek im Tekno-Channel). */
 .kbk-obsidian.framed.kbk-frame-green {
   --neon-r: 63;
   --neon-g: 207;

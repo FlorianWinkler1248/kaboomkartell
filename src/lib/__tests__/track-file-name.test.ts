@@ -3,9 +3,16 @@ import { guessTrackFromFileName } from '@/lib/track-file-name';
 
 describe('guessTrackFromFileName', () => {
   it('liest das Genre aus der Klammer und nimmt sie aus dem Titel', () => {
+    expect(guessTrackFromFileName('Come Closer (Tekno).mp3')).toEqual({
+      title: 'Come Closer',
+      genre: 'Tekno',
+    });
+  });
+
+  it('erkennt den Altnamen Hardtek als Tekno', () => {
     expect(guessTrackFromFileName('Come Closer (Hardtek).mp3')).toEqual({
       title: 'Come Closer',
-      genre: 'Hardtek',
+      genre: 'Tekno',
     });
   });
 
@@ -38,9 +45,9 @@ describe('guessTrackFromFileName', () => {
   });
 
   it('behält den Namen, wenn nur die Klammer dasteht', () => {
-    expect(guessTrackFromFileName('(Hardtek).mp3')).toEqual({
-      title: '(Hardtek)',
-      genre: 'Hardtek',
+    expect(guessTrackFromFileName('(Tekno).mp3')).toEqual({
+      title: '(Tekno)',
+      genre: 'Tekno',
     });
   });
 });

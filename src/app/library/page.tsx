@@ -1,5 +1,6 @@
 import DanceSprite from '@/components/kbk/DanceSprite';
 import prisma from '@/lib/db'
+import { genreDbValues, normalizeGenre } from '@/lib/constants'
 import { formatTime } from '@/lib/utils'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -50,7 +51,8 @@ function genreColor(genre: string | null): string {
   if (!genre) return '#3FCF4A'
   const g = genre.toLowerCase()
   if (g.includes('phonk')) return '#E63B2E'
-  if (g.includes('hardtek') || g.includes('frenchcore')) return '#F5D02E'
+  // tekno und Altwert hardtek (vor der Migration genre_tekno) → gelb
+  if (g.includes('tekno') || g.includes('hardtek') || g.includes('frenchcore')) return '#F5D02E'
   return '#3FCF4A'
 }
 
@@ -91,14 +93,16 @@ export default async function LibraryPage({
 
   const page = Math.max(1, parseInt(pickStr('page') || '1', 10) || 1);
   const sort = parseSort(pickStr('sort'));
-  const genre = pickStr('genre');
+  // Normalisiert: alte Links mit ?genre=Hardtek landen auf Tekno.
+  const genre = normalizeGenre(pickStr('genre'));
   const poolSlug = pickStr('pool');
   const artistUsername = pickStr('artist');
 
   // Where-Clause aus Filter-Params bauen
   const where: Prisma.TrackWhereInput = {
     isPublic: true,
-    ...(genre && { genre: { equals: genre } }),
+    // Neuer Wert und Altwert („Tekno" findet auch noch „Hardtek"-Zeilen).
+    ...(genre && { genre: { in: genreDbValues(genre) } }),
     ...(artistUsername && {
       OR: [
         { artist: { username: artistUsername } },
@@ -180,10 +184,17 @@ export default async function LibraryPage({
   const queueIndexById = new Map(queue.map((q, i) => [q.id, i]));
 
   // Filter-Optionen für LibraryFilters formatieren
-  const genreOptions = genreGroups
-    .filter((g) => g.genre)
-    .sort((a, b) => b._count._all - a._count._all)
-    .map((g) => ({ value: g.genre as string, label: g.genre as string, count: g._count._all }));
+  // groupBy läuft an der Genre-Extension vorbei: Altwert „Hardtek" und
+  // „Tekno" hier normalisieren und zusammenzählen.
+  const genreCounts = new Map<string, number>();
+  for (const g of genreGroups) {
+    if (!g.genre) continue;
+    const name = normalizeGenre(g.genre);
+    genreCounts.set(name, (genreCounts.get(name) ?? 0) + g._count._all);
+  }
+  const genreOptions = Array.from(genreCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => ({ value: name, label: name, count }));
 
   const poolOptions = allPools
     .filter((p) => p._count.tracks > 0)
@@ -576,7 +587,7 @@ export default async function LibraryPage({
 /**
  * „KEEP DIGGING" — Aussenlink in die SoundCloud-Suche.
  *
- * KBK will nicht ersetzen, sondern der erste Anlaufpunkt fuer Hardtek,
+ * KBK will nicht ersetzen, sondern der erste Anlaufpunkt fuer Tekno,
  * Raggatek und Phonk sein. Wer bei uns nicht faellig wird, soll den Weg
  * weiter finden statt in einer Sackgasse zu stehen.
  *
@@ -585,7 +596,7 @@ export default async function LibraryPage({
  * von SoundCloud braucht keinen Client-Key (Stand 07.08.2026). Eine echte
  * In-App-Suche waere ein Artist-Pro-Abo, siehe Budget-Vorbehalt.
  */
-const HAUS_GENRES = ['Hardtek', 'Raggatek', 'Phonk'] as const;
+const HAUS_GENRES = ['Tekno', 'Raggatek', 'Phonk'] as const;
 
 function DigDeeper({ genre, t }: { genre: string | null; t: LibraryT }) {
   const terms = genre ? [genre] : [...HAUS_GENRES];

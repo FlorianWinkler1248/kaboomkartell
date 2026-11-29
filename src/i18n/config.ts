@@ -6,7 +6,7 @@
  * Englisch (internationale Lingua franca, auch für MCP/llms.txt).
  *
  * Markenbegriffe werden NIE übersetzt: KaboomKartell, Wolfpack, AURA+, SUS,
- * Boomy, „Make Noise Together", Phonk/Hardtek/Raggatek/Brazilian Phonk.
+ * Boomy, „Make Noise Together", Phonk/Tekno/Raggatek/Brazilian Phonk.
  */
 
 export const LOCALES = ['en', 'de', 'fr', 'es'] as const;

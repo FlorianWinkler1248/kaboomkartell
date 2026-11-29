@@ -57,7 +57,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
           <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 46, marginTop: 18 }}>{artist}</div>
         </div>
         <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 26 }}>
-          make noise together · phonk · hardtek
+          make noise together · phonk · tekno
         </div>
       </div>
     ),

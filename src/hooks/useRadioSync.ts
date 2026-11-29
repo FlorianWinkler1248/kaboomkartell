@@ -13,7 +13,7 @@
  * „Client voraus"): EIN Regelgesetz hält die Wiedergabe stabil und skalierbar,
  * unabhängig von Browser-Uhr-Offset und DB-/MP3-Dauer-Drift.
  *
- * Channel-Modell: Phonk / Hardtek (+ LIVE nur während Stream-Events). Der
+ * Channel-Modell: Phonk / Tekno (Kennung hardtek) (+ LIVE nur während Stream-Events). Der
  * `channel`-Param geht mit jedem Request mit; bei Wechsel synchronisiert der Hook
  * auf den neuen Channel. Off-Air (`data: null`) → Audio pausiert, Schedule leer.
  */

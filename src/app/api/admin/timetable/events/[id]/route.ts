@@ -21,7 +21,7 @@ const updateEventSchema = z.object({
   poolId: z.string().optional().nullable(),
   streamUrl: z.string().url().optional().nullable(),
   isActive: z.boolean().optional(),
-  // v2.31: Subgenre-Override für Live-Events (raggatek im Hardtek-Channel etc.)
+  // v2.31: Subgenre-Override für Live-Events (raggatek im Tekno-Channel etc.)
   subgenre: z.enum(['raggatek', 'brazilian-phonk']).nullable().optional(),
 })
 

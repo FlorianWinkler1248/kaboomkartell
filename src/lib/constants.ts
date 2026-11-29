@@ -120,8 +120,76 @@ export type TrackStatus = (typeof TRACK_STATUS)[keyof typeof TRACK_STATUS];
 // Dies ist die EINE kanonische Genre-Liste; frühere Mehrfach-Definitionen
 // (BOOMY_GENRES, TRACK_GENRES, alte APP_CONFIG.genres mit Frenchcore/Tribe)
 // sind hier zusammengeführt.
-export const GENRES = ['Phonk', 'Hardtek', 'Raggatek', 'Brazilian Phonk'] as const;
+//
+// Umbenennung 29.11.2026: Das Genre „Hardtek" heißt jetzt „Tekno". Die interne
+// Channel-Kennung `hardtek` (URL-Parameter, localStorage, API, CSS) und der
+// Pool-Slug `hardtek` bleiben unverändert; nur Genre-Wert und Beschriftung
+// wechseln. Bestandsdaten mit dem Altwert „Hardtek" werden über normalizeGenre
+// weiter richtig gelesen (siehe auch genreCompatExtension in lib/db.ts).
+export const GENRES = ['Phonk', 'Tekno', 'Raggatek', 'Brazilian Phonk'] as const;
 export type Genre = (typeof GENRES)[number];
+
+/** Altwerte eines Genres, die noch in der Datenbank stehen können
+ *  (Kleinbuchstaben). Nach der Migration genre_tekno leer, bleibt aber
+ *  als Schutz für Fremd-Eingaben (DJ-Pult, MCP, alte Links) bestehen. */
+export const LEGACY_GENRE_ALIASES: Readonly<Record<string, Genre>> = {
+  hardtek: 'Tekno',
+};
+
+/**
+ * Zentrale Genre-Normalisierung. Bildet den Altwert „Hardtek" (ohne Rücksicht
+ * auf Groß-/Kleinschreibung und Leerraum) auf „Tekno" ab und bringt die
+ * kanonischen Genres in ihre kanonische Schreibweise („tekno" → „Tekno",
+ * „brazilian phonk" → „Brazilian Phonk"). Alles andere bleibt unverändert,
+ * null/undefined bleibt null.
+ */
+export function normalizeGenre(value: string): string;
+export function normalizeGenre(value: string | null | undefined): string | null;
+export function normalizeGenre(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const key = value.trim().toLowerCase();
+  const legacy = LEGACY_GENRE_ALIASES[key];
+  if (legacy) return legacy;
+  const canonical = GENRES.find((g) => g.toLowerCase() === key);
+  return canonical ?? value;
+}
+
+/** Normalisiert und liefert das kanonische Genre oder null, wenn der Wert
+ *  (auch nach Normalisierung) keines der 4 KBK-Genres ist. */
+export function toGenre(value: unknown): Genre | null {
+  if (typeof value !== 'string') return null;
+  const n = normalizeGenre(value);
+  return isGenre(n) ? n : null;
+}
+
+/** Alle gespeicherten Schreibweisen eines Genres für DB-Filter
+ *  (`where: { genre: { in: genreDbValues(g) } }`). SQLite vergleicht
+ *  case-sensitiv, deshalb stehen die üblichen Schreibweisen des Altwerts mit
+ *  drin. Für unbekannte Werte nur der Wert selbst. */
+export function genreDbValues(value: string): string[] {
+  const n = normalizeGenre(value);
+  const legacy = Object.keys(LEGACY_GENRE_ALIASES).filter((k) => LEGACY_GENRE_ALIASES[k] === n);
+  if (legacy.length === 0) return Array.from(new Set([n, value]));
+  const variants = new Set<string>([n, value]);
+  for (const k of legacy) {
+    variants.add(k);
+    variants.add(k.toUpperCase());
+    variants.add(k.charAt(0).toUpperCase() + k.slice(1));
+  }
+  return Array.from(variants);
+}
+
+/**
+ * Ersetzt das Altwort „Hardtek" in freiem Text (Pool-Name, Slot-Label,
+ * Event-Titel) durch „Tekno"; GROSS geschrieben wird GROSS ersetzt.
+ * „Hardphonk" und „Raggatek" bleiben unberührt (Ganzwort-Treffer).
+ */
+export function normalizeGenreText(text: string): string;
+export function normalizeGenreText(text: string | null | undefined): string | null;
+export function normalizeGenreText(text: string | null | undefined): string | null {
+  if (text == null) return null;
+  return text.replace(/\bhardtek\b/gi, (m) => (m === m.toUpperCase() ? 'TEKNO' : 'Tekno'));
+}
 
 export function isGenre(value: unknown): value is Genre {
   return typeof value === 'string' && (GENRES as readonly string[]).includes(value);
@@ -131,45 +199,74 @@ export function isGenre(value: unknown): value is Genre {
 // Raggatek und Brazilian Phonk teilen sich Grün (Special-Theme-Farbe).
 export const GENRE_ACCENT: Record<Genre, string> = {
   Phonk: '#E63B2E',             // rot
-  Hardtek: '#F5D02E',           // gelb
+  Tekno: '#F5D02E',             // gelb
   Raggatek: '#3FCF4A',          // grün
   'Brazilian Phonk': '#3FCF4A', // grün
 };
 
-// Radio-Channel pro Genre. KBK sendet auf 2 Channel-Tabs (phonk, hardtek).
-// Raggatek läuft im Hardtek-Tab, Brazilian Phonk im Phonk-Tab — jeweils als
-// Special-Theme mit grünem Akzent (siehe useChannelAccent / TimetableSlot.subgenre).
+/** Akzentfarbe eines (ggf. alten) Genre-Werts, null bei unbekanntem Genre. */
+export function genreAccent(genre: string | null | undefined): string | null {
+  const g = toGenre(genre);
+  return g ? GENRE_ACCENT[g] : null;
+}
+
+// Radio-Channel pro Genre. KBK sendet auf 2 Channel-Tabs mit den internen
+// Kennungen `phonk` und `hardtek` (letzterer heißt sichtbar TEKNO). Raggatek
+// läuft im Tekno-Tab, Brazilian Phonk im Phonk-Tab — jeweils als Special-Theme
+// mit grünem Akzent (siehe useChannelAccent / TimetableSlot.subgenre).
 export const GENRE_CHANNEL: Record<Genre, 'phonk' | 'hardtek'> = {
   Phonk: 'phonk',
   'Brazilian Phonk': 'phonk',
-  Hardtek: 'hardtek',
+  Tekno: 'hardtek',
   Raggatek: 'hardtek',
 };
 
+/** Radio-Channel eines (ggf. alten) Genre-Werts; null bei unbekanntem Genre.
+ *  „Hardtek" landet wie „Tekno" auf dem Channel `hardtek`. */
+export function genreToChannel(genre: string | null | undefined): 'phonk' | 'hardtek' | null {
+  const g = toGenre(genre);
+  return g ? GENRE_CHANNEL[g] : null;
+}
+
+/** Sichtbare Beschriftung einer Radio-Channel-Kennung. Die Kennung `hardtek`
+ *  bleibt intern (URL, localStorage, API), gezeigt wird TEKNO. Unbekannte
+ *  Kennungen erscheinen in Großbuchstaben. */
+export function channelDisplayLabel(channel: string): string {
+  const key = channel.trim().toLowerCase();
+  if (key === 'hardtek') return 'TEKNO';
+  return key.toUpperCase();
+}
+
 // Subgenre-Theme-Override pro Genre — nur die "Neben"-Genres eines Channels
-// brauchen einen Override (Raggatek im Hardtek-Channel, Brazilian Phonk im
-// Phonk-Channel). Phonk/Hardtek sind die Channel-Hauptgenres → kein Override.
+// brauchen einen Override (Raggatek im Tekno-Channel, Brazilian Phonk im
+// Phonk-Channel). Phonk/Tekno sind die Channel-Hauptgenres → kein Override.
 export const GENRE_SUBGENRE: Record<Genre, 'raggatek' | 'brazilian-phonk' | null> = {
   Phonk: null,
-  Hardtek: null,
+  Tekno: null,
   Raggatek: 'raggatek',
   'Brazilian Phonk': 'brazilian-phonk',
 };
 
+// Interne Pool-Slugs, die vom Genre-Namen abweichen. Der Tekno-Pool behält
+// seinen Slug `hardtek` (interne Kennung wie der Channel; Links ?pool=hardtek
+// und scripts/setup-timetable-24-7.ts hängen daran).
+const GENRE_POOL_SLUG_OVERRIDE: Partial<Record<Genre, string>> = {
+  Tekno: 'hardtek',
+};
+
 // Slug des KBK-Content-Pools für ein Genre (genau 4 Pools, ownerArtistId=null).
-// "Brazilian Phonk" → "brazilian-phonk".
+// "Brazilian Phonk" → "brazilian-phonk", "Tekno" (und Altwert "Hardtek") → "hardtek".
 export function genrePoolSlug(genre: string): string {
+  const g = toGenre(genre);
+  if (g && GENRE_POOL_SLUG_OVERRIDE[g]) return GENRE_POOL_SLUG_OVERRIDE[g] as string;
   return genre.trim().toLowerCase().replace(/\s+/g, '-');
 }
 
-// Subgenre-Theme eines Genres (case-tolerant). Raggatek → 'raggatek',
-// Brazilian Phonk → 'brazilian-phonk', Phonk/Hardtek → null.
+// Subgenre-Theme eines Genres (case-tolerant, Altwerte werden normalisiert).
+// Raggatek → 'raggatek', Brazilian Phonk → 'brazilian-phonk', Phonk/Tekno → null.
 export function genreSubgenre(genre: string | null | undefined): 'raggatek' | 'brazilian-phonk' | null {
-  if (!genre) return null;
-  const match = (Object.keys(GENRE_SUBGENRE) as Genre[]).find(
-    (g) => g.toLowerCase() === genre.toLowerCase(),
-  );
-  return match ? GENRE_SUBGENRE[match] : null;
+  const g = toGenre(genre);
+  return g ? GENRE_SUBGENRE[g] : null;
 }
 
 // === App-Konfiguration ===

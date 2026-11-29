@@ -83,7 +83,7 @@ interface PlayerContextType {
   getServerNow: () => number;
   enterRadioMode: () => Promise<void>;
   exitRadioMode: () => void;
-  // Channel-Auswahl (Phonk/Hardtek/Raggatek). Persistiert in localStorage.
+  // Channel-Auswahl (Phonk/Tekno/Raggatek; interne Kennungen phonk/hardtek). Persistiert in localStorage.
   selectedChannel: string;
   setSelectedChannel: (c: string) => void;
   /** Welche Channels senden gerade — für Pulse-Animation der Tabs. */

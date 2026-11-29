@@ -4,7 +4,7 @@
  */
 
 import { z } from 'zod';
-import { ROLES, GENRES } from './constants';
+import { ROLES, GENRES, normalizeGenre } from './constants';
 import { MISSION_TYPES, MISSION_STATUS } from './mission-config';
 
 // === Auth-Schemas ===
@@ -61,9 +61,18 @@ export const loginSchema = z.object({
 // KBK-Genres sein (GENRES in lib/constants.ts). Schützt vor Tippfehlern, die im
 // Channel-/Pool-Match nicht greifen würden. Server bleibt tolerant für alte
 // Tracks ohne Genre (Boomy-Cron-Backwards-Compat).
+//
+// genreSchema normalisiert vor der Prüfung: der Altwert „Hardtek" (beliebige
+// Schreibweise, z. B. von älteren Clients, DJ-Pult oder MCP) wird als „Tekno"
+// angenommen und gespeichert, ebenso „tekno" → „Tekno".
+export const genreSchema = z.preprocess(
+  (v) => (typeof v === 'string' ? normalizeGenre(v) : v),
+  z.enum(GENRES),
+);
+
 export const createTrackSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
-  genre: z.enum(GENRES).optional(),
+  genre: genreSchema.optional(),
   bpm: z.number().int().min(1).max(999).optional(),
   description: z.string().max(2000).optional(),
   artistId: z.string().optional(),
@@ -73,7 +82,7 @@ export const createTrackSchema = z.object({
 
 export const updateTrackSchema = z.object({
   title: z.string().min(1).max(200).optional(),
-  genre: z.enum(GENRES).optional(),
+  genre: genreSchema.optional(),
   bpm: z.number().int().min(1).max(999).optional().nullable(),
   description: z.string().max(2000).optional().nullable(),
   status: z.enum(['DRAFT', 'POOL', 'PUBLISHED', 'ARCHIVED']).optional(),
@@ -122,7 +131,8 @@ export const studioProfileSchema = z.object({
 
 export const createStudioTrackSchema = z.object({
   title: z.string().min(1).max(140),
-  genre: z.string().min(1).max(40),
+  // Freitext, aber der Altwert „Hardtek" wird als „Tekno" gespeichert.
+  genre: z.string().min(1).max(40).transform((v) => normalizeGenre(v)),
   bpm: z.number().int().min(40).max(300).nullable().optional(),
   description: z.string().max(2000).optional(),
   aiDisclosure: z.enum(['human', 'ai_assisted', 'ai_generated']),
@@ -212,7 +222,7 @@ export const createSoundcloudTrackSchema = z.object({
     .url('Please enter a valid URL')
     .regex(SOUNDCLOUD_URL_REGEX, 'Must be a valid SoundCloud URL (e.g. https://soundcloud.com/artist/track)'),
   title: z.string().min(1).max(200).optional(),
-  genre: z.enum(GENRES).optional(),
+  genre: genreSchema.optional(),
   description: z.string().max(2000).optional(),
   artistId: z.string().optional(),
 });
@@ -273,7 +283,7 @@ export type UpdateReleaseSlotInput = z.infer<typeof updateReleaseSlotSchema>;
 export const createPoolSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   description: z.string().max(500).optional(),
-  genre: z.enum(GENRES).optional(),
+  genre: genreSchema.optional(),
   // Für externe Künstler: Pool gehört einem User (KUENSTLER-Rolle).
   // NULL = einer der 4 KBK-Default-Genre-Pools.
   ownerArtistId: z.string().optional().nullable(),
@@ -282,7 +292,7 @@ export const createPoolSchema = z.object({
 export const updatePoolSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   description: z.string().max(500).optional().nullable(),
-  genre: z.enum(GENRES).optional().nullable(),
+  genre: genreSchema.optional().nullable(),
   isActive: z.boolean().optional(),
   ownerArtistId: z.string().optional().nullable(),
 });
@@ -309,9 +319,9 @@ export const createTimetableEventSchema = z.object({
   poolId: z.string().optional(),
   streamUrl: z.string().url('Ungültige URL').optional(),
   // v2.31: Subgenre-Override (analog TimetableSlot.subgenre). Erlaubte Werte:
-  // "raggatek" (im Hardtek-Channel), "brazilian-phonk" (im Phonk-Channel).
+  // "raggatek" (im Tekno-Channel), "brazilian-phonk" (im Phonk-Channel).
   // Leer/null = kein Theme-Override. Wenn gesetzt, schaltet useChannelAccent
-  // auf die Akzent-Kontrastfarbe um (Hardtek-Slot mit raggatek → grüner Akzent
+  // auf die Akzent-Kontrastfarbe um (Tekno-Slot mit raggatek → grüner Akzent
   // statt gelb).
   subgenre: z
     .union([z.enum(['raggatek', 'brazilian-phonk']), z.literal(''), z.null()])

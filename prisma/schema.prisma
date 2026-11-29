@@ -386,18 +386,19 @@ model PlaylistTrack {
 // Anders als Playlists: keine Position, wird geshuffled, kann groß sein.
 //
 // Pool-Restrukturierung 16.05.2026: Ein Pool = ein reiner Genre-Eimer.
-// Für KBK-Content gibt es genau 4 Pools (Phonk/Hardtek/Raggatek/Brazilian
-// Phonk, ownerArtistId=null). Externe Künstler bekommen eigene Pools
+// Für KBK-Content gibt es genau 4 Pools (Phonk/Tekno/Raggatek/Brazilian
+// Phonk, ownerArtistId=null). Der Tekno-Pool (bis 29.11.2026 „Hardtek")
+// behält den internen Slug `hardtek`. Externe Künstler bekommen eigene Pools
 // (ownerArtistId gesetzt). Der KI-Anteil eines Tracks ist Track-Metadatum
 // (Track.aiDisclosure), keine Pool-Eigenschaft — die alte 9-Pool-Matrix
 // (Genre × KI-Anteil) und die Source-/Playback-Trennung sind entfallen.
 // Airplay steuert Track.isPublic, nicht der Pool.
 model Pool {
   id          String   @id @default(cuid())
-  name        String             // "Phonk", "Hardtek", "Raggatek", "Brazilian Phonk"
+  name        String             // "Phonk", "Tekno", "Raggatek", "Brazilian Phonk"
   slug        String   @unique   // URL-freundlich
   description String?
-  genre       String?            // "Phonk" | "Hardtek" | "Raggatek" | "Brazilian Phonk"
+  genre       String?            // "Phonk" | "Tekno" | "Raggatek" | "Brazilian Phonk" (Altwert "Hardtek" bis Migration genre_tekno)
   ownerArtistId String?          // FK auf User (NULL = KBK-Default-Pool, gesetzt = externer Künstler-Pool)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
@@ -443,11 +444,11 @@ model TimetableSlot {
   isActive  Boolean @default(true)
 
   // v2.26 (07.05.2026): Subgenre-Override fuer Special-Events.
-  // Erlaubt Werte: "raggatek" (im Hardtek-Channel), "brazilian-phonk" (im
+  // Erlaubt Werte: "raggatek" (im Tekno-Channel, Kennung hardtek), "brazilian-phonk" (im
   // Phonk-Channel). Null = regulaerer Slot ohne Theme-Override.
   // Wenn gesetzt, schaltet useChannelAccent auf gruene Akzentfarbe um und
   // setzt den Equalizer-Akzent auf das Kontrast-Pendant (rot fuer Phonk,
-  // gelb fuer Hardtek). Marquee-Label wechselt analog auf das Subgenre.
+  // gelb fuer Tekno). Marquee-Label wechselt analog auf das Subgenre.
   subgenre  String?
 
   pool      Pool   @relation(fields: [poolId], references: [id])
@@ -518,7 +519,7 @@ model TimetableEvent {
 // Quelle fuer Recency (Wahrscheinlichkeits-Cooldown) UND "now playing" (juengster Eintrag).
 model RadioPlay {
   id          String   @id @default(cuid())
-  channel     String              // "phonk" | "hardtek"
+  channel     String              // "phonk" | "hardtek" (interne Kennung, sichtbar TEKNO)
   poolId      String              // Cooldown-Fenster ist pool-lokal
   slotKey     String              // Slot-Identitaet ("<datum>_<slotId>" o. "<eventId>") — Slot-Wechsel-Erkennung
   trackId     String              // kein FK: History ueberlebt Track-Edits (defensiver Lookup)
@@ -580,7 +581,7 @@ model SiteSettings {
   siteName     String   @default("KaboomKartell")
   siteTagline  String   @default("Underground broadcast by 4Flow")
   heroTitle    String   @default("Make Noise Together")
-  heroSubtitle String   @default("Phonk · Hardtek · Raggatek")
+  heroSubtitle String   @default("Phonk · Tekno · Raggatek")
   aboutText    String   @default("")
   socialLinks  String?  // JSON-String: { soundcloud: "...", instagram: "..." }
   // v2.30 (13.05.2026, ADR-005 E): KBK-eigener Twitch-Channel-Login (z.B. "kbk4flow").

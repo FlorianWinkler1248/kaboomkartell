@@ -211,7 +211,7 @@ export default function Intro({ onDone, skip = false }: Props) {
               letterSpacing: '0.3em',
             }}
           >
-            PHONK // HARDTEK // RAGGATEK
+            PHONK // TEKNO // RAGGATEK
           </div>
         </div>
       )}

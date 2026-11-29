@@ -117,8 +117,12 @@ Anders als ein Streaming-Dienst ist die Wiedergabe **server-autoritativ**:
   und die Position im aktuellen Track und richten sich per Phase-Locked-Loop
   (leichte Tempo-Korrektur) aus — alle Hörer sind im selben Moment am selben Punkt.
 
-Kanäle: `phonk` und `hardtek` laufen 24/7; ein `live`-Kanal ist nur während
-Events aktiv. Genres: Phonk, Hardtek, Raggatek, Brazilian Phonk.
+Kanäle: `phonk` und `hardtek` (sichtbar TEKNO) laufen 24/7; ein `live`-Kanal ist nur während
+Events aktiv. Genres: Phonk, Tekno, Raggatek, Brazilian Phonk.
+Bis 29.11.2026 hieß Tekno „Hardtek"; der Altwert wird beim Lesen auf
+Tekno normalisiert (`normalizeGenre`, `src/lib/constants.ts`), die Migration
+`20261129120000_genre_tekno` stellt die Daten um. Channel-Kennung und
+Pool-Slug `hardtek` bleiben.
 
 ## Audio-Player-Architektur
 

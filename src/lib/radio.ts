@@ -9,7 +9,7 @@
 // als _Tuer-Steher_ angelegt, damit der Marathon-Subagent F nicht parallel mit
 // Subagent B in `radio.ts` kollidiert.
 
-import { GENRE_CHANNEL, genreSubgenre, type Genre } from './constants'
+import { genreToChannel, genreSubgenre } from './constants'
 
 // === Typen ===
 
@@ -35,7 +35,7 @@ export interface RadioSlot {
   priority: number
   poolId: string
   /** v2.26 (07.05.2026): Subgenre-Override für Special-Events.
-   *  Werte: "raggatek" (Hardtek), "brazilian-phonk" (Phonk), null = kein Override. */
+   *  Werte: "raggatek" (Tekno), "brazilian-phonk" (Phonk), null = kein Override. */
   subgenre?: string | null
 }
 
@@ -59,7 +59,7 @@ export interface RadioEvent {
 export interface RadioPool {
   id: string
   name: string
-  /** "Phonk" | "Hardtek" | "Raggatek" — bestimmt den Sender-Channel */
+  /** "Phonk" | "Tekno" | "Raggatek" (Altwert "Hardtek" wird normalisiert) — bestimmt den Sender-Channel */
   genre?: string | null
   tracks: RadioTrack[]
 }
@@ -107,13 +107,13 @@ export function mapPoolTracks(poolTracks: PoolTrackRow[]): RadioTrack[] {
     })
 }
 
-/** Die KBK-Sender-Channels. Phonk (sendet auch Brazilian-Phonk-Pools) und Hardtek
- *  (sendet auch Raggatek-Pools) sind die beiden POOL-Channels — welches Genre auf
+/** Die KBK-Sender-Channels. Phonk (sendet auch Brazilian-Phonk-Pools) und Tekno
+ *  (interne Kennung `hardtek`, sendet auch Raggatek-Pools) sind die beiden POOL-Channels — welches Genre auf
  *  welchen geht, sagt GENRE_CHANNEL in lib/constants.ts. Seit 08.06.2026 (ADR-028)
  *  gibt es zusätzlich den LIVE-Channel: er trägt KEINE Pools/Slots, sondern
  *  ausschließlich Live-Stream-Events (Twitch/YouTube, eventType != POOL) und ist
  *  nur dann „on air", wenn gerade so ein Event läuft (kein Crowd Control). Phonk
- *  und Hardtek laufen während eines Live-Events unbeeinflusst parallel weiter. */
+ *  und Tekno laufen während eines Live-Events unbeeinflusst parallel weiter. */
 export const RADIO_CHANNELS = ['phonk', 'hardtek', 'live'] as const
 export type RadioChannel = typeof RADIO_CHANNELS[number]
 
@@ -124,13 +124,11 @@ export const LIVE_CHANNEL: RadioChannel = 'live'
 export const UI_RADIO_CHANNELS = RADIO_CHANNELS
 export type UiRadioChannel = typeof UI_RADIO_CHANNELS[number]
 
-/** Mappt ein Pool-Genre auf seinen Radio-Channel. Case-insensitiv;
+/** Mappt ein Pool-Genre auf seinen Radio-Channel. Case-insensitiv und mit
+ *  Altwert-Normalisierung („Hardtek" wie „Tekno" → `hardtek`);
  *  null, wenn das Genre unbekannt ist. */
 function genreChannel(genre: string | null | undefined): RadioChannel | null {
-  if (!genre) return null
-  const lc = genre.toLowerCase()
-  const match = (Object.keys(GENRE_CHANNEL) as Genre[]).find((g) => g.toLowerCase() === lc)
-  return match ? GENRE_CHANNEL[match] : null
+  return genreToChannel(genre)
 }
 
 /** Prüft ob ein Pool auf den gegebenen Channel sendet (via Genre→Channel-Mapping). */
@@ -356,7 +354,7 @@ function eventEffectiveEnd(event: RadioEvent, now: Date): Date {
  *  Bei mehreren Slots gewinnt die höchste Priorität.
  *
  *  Optional: nur Slots/Events filtern, deren Pool zum gewählten Channel passt
- *  (Phonk/Hardtek/Raggatek). Pools werden für die Genre-Auflösung mitgegeben. */
+ *  (Phonk/Tekno/Raggatek). Pools werden für die Genre-Auflösung mitgegeben. */
 export function findCurrentSlot(
   slots: RadioSlot[],
   events: RadioEvent[],
@@ -539,7 +537,7 @@ function findGracePlayback(
 }
 
 /** Berechnet was gerade läuft — Track, Position, Slot-Info.
- *  Optional: nur für den gewählten Channel (Phonk/Hardtek/Raggatek).
+ *  Optional: nur für den gewählten Channel (Phonk/Tekno/Raggatek).
  *
  *  Grace-Behavior (30.04.2026): wenn der reguläre Slot bereits abgelaufen ist,
  *  aber der letzte Track des Sets noch nicht zuende gespielt hat, wird dieser

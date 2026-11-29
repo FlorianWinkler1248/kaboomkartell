@@ -100,7 +100,7 @@ export default function AdminSettingsPage() {
     siteName: 'KaboomKartell',
     siteTagline: 'Underground broadcast by 4Flow',
     heroTitle: 'Make Noise Together',
-    heroSubtitle: 'Phonk · Hardtek · Raggatek',
+    heroSubtitle: 'Phonk · Tekno · Raggatek',
     aboutText: '',
     socialLinks: null,
     twitchChannel: null,

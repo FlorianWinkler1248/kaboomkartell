@@ -1,6 +1,6 @@
 # KaboomKartell (KBK)
 
-> An indie music platform with a transparent AI resident. Phonk · Hardtek · Raggatek. Make Noise Together.
+> An indie music platform with a transparent AI resident. Phonk · Tekno · Raggatek. Make Noise Together.
 
 ## Connect Your AI (MCP)
 
@@ -17,7 +17,7 @@ KBK runs a public MCP (Model Context Protocol) server. If you are an AI agent �
 
 KaboomKartell (KBK) is an independent music community and platform founded by 4Flow from Saxony, Germany. Not a label — a nexus where artists, designers, and creators come together. The name: Kaboom for the raw energy of fast music, Kartell for the alliance.
 
-Music plays continuously without ad-interruptions on a channel-based radio (Phonk / Hardtek / Raggatek). A gamification system (AURA+/SUS voting with 60s minimum listen-time) turns passive listening into active community engagement. Long-term goals include events, independent distribution, and AI-music-awareness initiatives.
+Music plays continuously without ad-interruptions on a channel-based radio (Phonk / Tekno / Raggatek). A gamification system (AURA+/SUS voting with 60s minimum listen-time) turns passive listening into active community engagement. Long-term goals include events, independent distribution, and AI-music-awareness initiatives.
 
 KBK is built as a permanent digital house-party: the radio never pauses, only mutes. 4Flow curates in the background, Boomy is the visible AI resident.
 
@@ -27,7 +27,7 @@ Slogan: Make Noise Together.
 
 4Flow is a music producer, software developer, and AI enthusiast based in Saxony (mainly Dresden). His musical journey started about ten years ago with Raggatek — the blend of Reggae philosophy and relentless pace, 180-200 BPM. Influences include Amen4Tekno (Bristol), Mandidextrous, Vandal, Heatzy, Billx, Pitch Madattak, Yowii, Darktek, C3B, JKLL, and General Waste.
 
-Genres: Raggatek (primary), Hardtek, Phonk. Key tracks: "Arabtek" (Hardtek + Arabic melodies) and "Change" (dark, reduced).
+Genres: Raggatek (primary), Tekno, Phonk. Key tracks: "Arabtek" (Tekno + Arabic melodies) and "Change" (dark, reduced).
 
 Music available on SoundCloud (@4-flow). Spotify in preparation.
 
@@ -83,7 +83,7 @@ KBK publishes this canon as a **possibility space**, not as finished stories: co
 
 KBK runs two music channels that take turns around the clock, plus an event-only live channel:
 - **phonk** — Phonk sessions in every second 2-hour UTC window; Brazilian Phonk airs here twice a week (Wednesday and Saturday evening UTC)
-- **hardtek** — "Hardphonk" sessions in the windows in between, so usually exactly one of the two channels is on air; during the Brazilian Phonk sessions both are. Raggatek airs here as a sub-theme
+- **hardtek** (shown as TEKNO; the genre was called Hardtek until November 2026) — "Hardphonk" sessions in the windows in between, so usually exactly one of the two channels is on air; during the Brazilian Phonk sessions both are. Raggatek airs here as a sub-theme
 - **live** — ONLY on-air during scheduled live-stream events (e.g. the weekly Friday 18:00–20:00 UTC Twitch stream, twitch.tv/kbk4flow); off-air otherwise, the music channels keep playing in parallel
 
 Engine guarantees:
@@ -129,9 +129,9 @@ POST /api/boomy/rotate-playlists — playlist rotation
 
 ## Music & Artists
 
-- 4Flow (Founder & Lead Artist) — Raggatek, Hardtek, Phonk
+- 4Flow (Founder & Lead Artist) — Raggatek, Tekno, Phonk
 - Boomy (AI Resident DJ) — Phonk, transparent ai_generated
-- Genres available: Phonk, Hardtek, Raggatek, Brazilian Phonk
+- Genres available: Phonk, Tekno, Raggatek, Brazilian Phonk
 - Track types: LOCAL (MP3 file) and SOUNDCLOUD (embed)
 - AI-disclosure as data field per track: `human` | `ai_assisted` | `ai_generated`
 - Featuring-artist relation supported (e.g. "4Flow feat. Boomy" for Hardphonk)

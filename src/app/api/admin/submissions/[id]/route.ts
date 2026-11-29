@@ -13,7 +13,7 @@ import { requireAdmin, adminErrorResponse } from '@/lib/admin-api';
 import { submissionReviewSchema } from '@/lib/validations';
 import { reviewTransition } from '@/lib/submission';
 import { attachTrackToPool } from '@/lib/boomy';
-import { isGenre, genrePoolSlug } from '@/lib/constants';
+import { toGenre, genrePoolSlug } from '@/lib/constants';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -82,9 +82,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       action === 'APPROVE' &&
       publish === true &&
       submission.track.trackType === 'LOCAL' &&
-      isGenre(submission.track.genre)
+      toGenre(submission.track.genre)
     ) {
-      await attachTrackToPool(submission.trackId, genrePoolSlug(submission.track.genre));
+      await attachTrackToPool(submission.trackId, genrePoolSlug(submission.track.genre as string));
     }
 
     return NextResponse.json({ success: true, data: updated });
