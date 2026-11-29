@@ -665,7 +665,7 @@ export default function MiniPlayer() {
                 Beides Track-/Slot-Status-Signale — sie gehören zusammen statt
                 zwischen die Channel-Tabs (v2.23: AI-Pill aus Channel-Reihe
                 rausgezogen, Flow-Pushback). */}
-            {(!isOffAir || aiTag.label) && (
+            {(!isOffAir || aiTag.tag) && (
               <div
                 className="kbk-miniplayer-status"
                 style={{
@@ -708,27 +708,29 @@ export default function MiniPlayer() {
                     </span>
                   </span>
                 )}
-                {aiTag.label && (
+                {/* KI-Tag (Lila) oder Mensch-Tag (Grün), gleich groß. Das
+                    Mensch-Tag spricht für sich und braucht kein aria-label. */}
+                {aiTag.tag && (
                   <span
-                    aria-label={t('mini.aiTag', { label: aiTag.label })}
+                    aria-label={aiTag.label ? t('mini.aiTag', { label: aiTag.label }) : undefined}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       padding: '2px 7px',
                       borderRadius: 999,
-                      background: 'rgba(139,92,246,0.92)',
-                      color: '#fff',
+                      background: `rgba(${aiTag.tag.rgb},0.92)`,
+                      color: aiTag.tag.ink,
                       fontFamily: 'var(--font-mono)',
                       fontSize: 9,
                       fontWeight: 700,
                       letterSpacing: '0.18em',
-                      boxShadow: '0 2px 8px rgba(139,92,246,0.35), 0 0 0 1px rgba(255,255,255,0.10) inset',
+                      boxShadow: `0 2px 8px rgba(${aiTag.tag.rgb},0.35), 0 0 0 1px rgba(255,255,255,0.10) inset`,
                       pointerEvents: 'none',
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
                     }}
                   >
-                    {aiTag.label}
+                    {aiTag.tag.label}
                   </span>
                 )}
                 {/* Mobile-Continuity (v3.1): Letzte Instanz, wenn der Browser das

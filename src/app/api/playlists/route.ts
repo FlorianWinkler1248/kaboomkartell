@@ -10,6 +10,8 @@ import prisma from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
 import { PLAYLIST_TYPES, normalizeGenre } from '@/lib/constants';
+import { publicPlaylistWhere } from '@/lib/human-tracks';
+import { countPublicHumanTracks } from '@/lib/human-tracks-db';
 
 /**
  * GET /api/playlists
@@ -21,7 +23,8 @@ export async function GET() {
     const session = await auth();
     const isAdmin = session?.user?.role === 'ADMIN';
 
-    const where = isAdmin ? {} : { isActive: true };
+    // Nicht-Admins: nur aktive, die Mensch-Playlist nur mit menschlichen Tracks.
+    const where = isAdmin ? {} : publicPlaylistWhere(await countPublicHumanTracks());
 
     const playlists = await prisma.playlist.findMany({
       where,

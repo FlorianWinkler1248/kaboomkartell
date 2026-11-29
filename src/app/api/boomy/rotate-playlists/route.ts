@@ -8,12 +8,15 @@
  * - weekly-rotation: Top Tracks der letzten 7 Tage (nach Plays + Aura)
  * - monthly-rotation: Top Tracks des letzten Monats
  * - genre-rotation: Zufällige Tracks mit passendem Genre/BPM
+ * - human-only: bei jedem Lauf mit den öffentlichen menschlichen Tracks
+ *   abgleichen (syncHumanOnlyPlaylist), unabhängig von rotationDays
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { BOOMY_CONFIG, PLAYLIST_TYPES, TRACK_TYPES, validateBoomySecret, genreDbValues } from '@/lib/constants';
 import { applyRateLimit, boomyLimit } from '@/lib/rate-limit';
+import { syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 
 // SoundCloud-Tracks werden in Playlists ausgeschlossen — nur lokale MP3s
 const LOCAL_PUBLISHED_FILTER = {
@@ -36,6 +39,9 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
+
+    // Mensch-Playlist: genau die öffentlichen menschlichen Tracks (wirft nie).
+    const humanOnly = await syncHumanOnlyPlaylist({ force: true });
 
     // Alle automatischen Playlists laden die rotiert werden müssen
     const playlists = await prisma.playlist.findMany({
@@ -205,6 +211,7 @@ export async function POST(request: NextRequest) {
       success: true,
       message: `${results.length} playlist(s) rotated.`,
       data: results,
+      humanOnly,
     });
   } catch (error) {
     console.error('Playlist rotation error:', error);
