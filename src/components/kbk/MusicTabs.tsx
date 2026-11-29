@@ -27,11 +27,11 @@ export default function MusicTabs() {
     <nav
       aria-label={t('music')}
       style={{
-        display: 'flex',
-        gap: 4,
+        // Drei gleich breite Spalten: passt auch bei 320px ohne Querscrollen.
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
         marginBottom: 24,
         borderBottom: '1px solid rgba(255,255,255,0.08)',
-        overflowX: 'auto',
       }}
     >
       {TABS.map((tab) => {
@@ -42,16 +42,19 @@ export default function MusicTabs() {
             href={tab.href}
             aria-current={active ? 'page' : undefined}
             style={{
-              display: 'inline-flex',
+              display: 'flex',
               alignItems: 'center',
-              gap: 8,
+              justifyContent: 'center',
+              gap: 6,
               minHeight: 44,
-              padding: '0 14px',
+              minWidth: 0,
+              padding: '0 4px',
               fontFamily: 'var(--font-display)',
               fontWeight: 900,
-              fontSize: 11,
-              letterSpacing: '0.15em',
+              fontSize: 'clamp(9px, 2.6vw, 11px)',
+              letterSpacing: '0.08em',
               whiteSpace: 'nowrap',
+              overflow: 'hidden',
               textDecoration: 'none',
               color: active ? '#3FCF4A' : 'rgba(255,255,255,0.7)',
               // Markierung als Unterstrich, der auf der Trennlinie aufsitzt.
