@@ -1,4 +1,5 @@
 import DanceSprite from '@/components/kbk/DanceSprite';
+import MusicTabs from '@/components/kbk/MusicTabs';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
@@ -160,6 +161,7 @@ export default async function SchedulePage() {
 
   return (
     <div style={{ padding: '40px 24px 80px' }}>
+      <MusicTabs />
       <SectionTitle sub="00" level={1} label={t('pageLabel')} title={t('pageTitle')} accent="green" />
       {/* ORB + TREAD warten in der Leerstelle — neutral, ohne Rahmen/Linien
           (Design-Regel 12.07., Workflow kbk-dance-sprites). */}

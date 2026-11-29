@@ -62,31 +62,21 @@
     "hidePassword": "Ocultar contraseña"
   },
   "nav": {
-    "home": "INICIO",
+    "radio": "RADIO",
+    "music": "MÚSICA",
     "pack": "PACK",
+    "plan": "PLAN",
     "library": "BIBLIOTECA",
     "playlists": "PLAYLISTS",
     "schedule": "PROGRAMA",
-    "learn": "APRENDER",
-    "mission": "MISIÓN",
-    "admin": "ADMIN",
+    "account": "Cuenta",
+    "profile": "PERFIL",
     "settings": "AJUSTES",
-    "signIn": "INICIAR SESIÓN",
+    "signIn": "Iniciar sesión",
     "signOut": "CERRAR SESIÓN",
-    "myProfile": "MI PERFIL",
-    "joinThePack": "ÚNETE AL PACK",
-    "profileShort": "PERFIL",
-    "joinShort": "ÚNETE",
+    "admin": "Admin",
     "mainNavigation": "Navegación principal",
-    "toggleMenu": "Abrir o cerrar el menú",
-    "tickerLabel": "Cinta en vivo de KaboomKartell",
-    "ticker": {
-      "nowSpinning": "SONANDO AHORA:",
-      "aura": "+{count} AURA EN 24H",
-      "nextDrop": "PRÓXIMO DROP:",
-      "tbd": "POR ANUNCIAR",
-      "inThePack": "{count} EN EL WOLFPACK"
-    }
+    "toggleMenu": "Menú"
   },
   "hero": {
     "broadcastingLive": "EN VIVO",
@@ -783,7 +773,8 @@
       "watchLiveTwitch": "Ver en directo en Twitch: {channel}",
       "aiTag": "Etiqueta IA: {label}",
       "liveBadge": "EN VIVO",
-      "watchNow": "VER"
+      "watchNow": "VER",
+      "more": "Más"
     },
     "vote": {
       "markAura": "Dar AURA+",

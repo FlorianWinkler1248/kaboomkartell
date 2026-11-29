@@ -62,31 +62,21 @@
     "hidePassword": "Passwort verbergen"
   },
   "nav": {
-    "home": "HOME",
+    "radio": "RADIO",
+    "music": "MUSIK",
     "pack": "PACK",
+    "plan": "PLAN",
     "library": "BIBLIOTHEK",
     "playlists": "PLAYLISTS",
     "schedule": "SENDEPLAN",
-    "learn": "LERNEN",
-    "mission": "MISSION",
-    "admin": "ADMIN",
+    "account": "Konto",
+    "profile": "PROFIL",
     "settings": "EINSTELLUNGEN",
-    "signIn": "ANMELDEN",
+    "signIn": "Anmelden",
     "signOut": "ABMELDEN",
-    "myProfile": "MEIN PROFIL",
-    "joinThePack": "WERDE TEIL DES PACKS",
-    "profileShort": "PROFIL",
-    "joinShort": "JOIN",
+    "admin": "Admin",
     "mainNavigation": "Hauptnavigation",
-    "toggleMenu": "Menü umschalten",
-    "tickerLabel": "KaboomKartell Live-Ticker",
-    "ticker": {
-      "nowSpinning": "GERADE LÄUFT:",
-      "aura": "+{count} AURA IN 24H",
-      "nextDrop": "NÄCHSTER DROP:",
-      "tbd": "TBA",
-      "inThePack": "{count} IM WOLFPACK"
-    }
+    "toggleMenu": "Menü"
   },
   "hero": {
     "broadcastingLive": "LIVE AUF SENDUNG",
@@ -783,7 +773,8 @@
       "watchLiveTwitch": "Live auf Twitch ansehen: {channel}",
       "aiTag": "KI-Tag: {label}",
       "liveBadge": "LIVE",
-      "watchNow": "ZUSCHAUEN"
+      "watchNow": "ZUSCHAUEN",
+      "more": "Mehr"
     },
     "vote": {
       "markAura": "AURA+ vergeben",

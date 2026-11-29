@@ -1,4 +1,5 @@
 import DanceSprite from '@/components/kbk/DanceSprite';
+import MusicTabs from '@/components/kbk/MusicTabs';
 import prisma from '@/lib/db'
 import { genreDbValues, normalizeGenre } from '@/lib/constants'
 import { formatTime } from '@/lib/utils'
@@ -222,6 +223,7 @@ export default async function LibraryPage({
 
   return (
     <section style={{ padding: '40px 24px' }}>
+      <MusicTabs />
       <LibraryQueue tracks={queue}>
       <SectionTitle sub="L" level={1} label={t('sectionLabel')} title={t('sectionTitle')} accent="green" />
 

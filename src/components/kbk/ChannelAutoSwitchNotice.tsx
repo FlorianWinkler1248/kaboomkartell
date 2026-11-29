@@ -48,7 +48,8 @@ export default function ChannelAutoSwitchNotice() {
         position: 'fixed',
         left: '50%',
         transform: 'translateX(-50%)',
-        bottom: 'calc(108px + env(safe-area-inset-bottom, 0px))',
+        // Über der Player-Leiste; deren Höhe steht in --kbk-playerbar-h (globals.css).
+        bottom: 'calc(var(--kbk-playerbar-h, 72px) + 24px + env(safe-area-inset-bottom, 0px))',
         zIndex: 90,
         display: 'flex',
         flexWrap: 'wrap',

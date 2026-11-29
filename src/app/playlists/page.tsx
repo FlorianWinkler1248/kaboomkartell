@@ -12,6 +12,7 @@ import {
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
 import DanceSprite from '@/components/kbk/DanceSprite';
+import MusicTabs from '@/components/kbk/MusicTabs';
 
 /**
  * Playlist-Uebersichtsseite (Cockpit-Style).
@@ -291,6 +292,7 @@ export default async function PlaylistsPage() {
 
   return (
     <section style={{ padding: '40px 24px' }}>
+      <MusicTabs />
       <SectionTitle sub="P" level={1} label={t('sectionLabel')} title={t('sectionTitle')} accent="yellow" />
 
       <p

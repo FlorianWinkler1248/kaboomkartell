@@ -58,6 +58,7 @@ export default function LocaleSwitcher() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={`${t('label')}: ${locale.toUpperCase()}`}
+        title={t('label')}
         aria-expanded={open}
         style={{
           display: 'inline-flex',

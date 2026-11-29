@@ -135,7 +135,6 @@ useAudioPlayer     HTMLAudioElement + Play/Pause/Seek/Volume/Events
 usePlaylist        Track-Liste, Shuffle, Repeat, Stats
 useRadioSync       Abgleich mit dem Server-Radio-State (Position/Track/Vote)
 useAudioAnalyser   Web-Audio-FFT für den Equalizer
-useServerTime      Uhr-Drift-Korrektur gegen die Serverzeit
 useMediaSession    OS-Media-Controls (Lockscreen/Tastatur)
 useKeyboardShortcuts / useChannelAccent / useTrackAiTag
 ```
