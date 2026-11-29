@@ -113,6 +113,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!user) return { title: t('notFoundTitle') };
 
   const name = user.displayName || user.username;
+  // Boomys Sonderseite: eigene, feste Beschreibung statt DB-Bio.
+  if (isBotUser(user.username)) {
+    return {
+      title: name,
+      description: t('boomyDescription'),
+      openGraph: { title: name, description: t('boomyDescription') },
+    };
+  }
   return {
     title: t('title', { name }),
     description: user.bio || t('description', { name }),
