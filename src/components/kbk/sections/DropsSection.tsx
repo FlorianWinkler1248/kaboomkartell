@@ -16,7 +16,7 @@
  */
 
 import { getTranslations } from 'next-intl/server';
-import prisma from '@/lib/db';
+import { getDropsData } from '@/lib/home-data';
 import { IcoCalendar, PixelIcon } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 
@@ -105,22 +105,12 @@ export default async function DropsSection() {
   let cards: DropCard[] = [];
 
   try {
-    // 1. Priorisiert: einmalige TimetableEvents in der Zukunft
-    const events = await prisma.timetableEvent.findMany({
-      take: 3,
-      where: {
-        isActive: true,
-        startTime: { gte: new Date() },
-      },
-      orderBy: { startTime: 'asc' },
-      select: {
-        title: true,
-        description: true,
-        startTime: true,
-        pool: { select: { name: true, genre: true } },
-      },
-    });
+    // Events und Wochenslots sind für alle Besucher gleich und daher kurz
+    // zwischengespeichert (lib/home-data.ts); ETA und nächste Wiederholung
+    // rechnet die Seite bei jedem Aufruf neu.
+    const { events, slots } = await getDropsData();
 
+    // 1. Priorisiert: einmalige TimetableEvents in der Zukunft
     const rotation = [RED, GREEN, YELLOW];
 
     cards = events.map((e, i) => {
@@ -139,10 +129,6 @@ export default async function DropsSection() {
     // 2. Falls weniger als 3 Events: Auffüllen mit den nächsten wiederkehrenden Slots
     if (cards.length < 3) {
       const now = new Date();
-      const slots = await prisma.timetableSlot.findMany({
-        where: { isActive: true },
-        include: { pool: { select: { name: true, genre: true } } },
-      });
 
       const slotCards: (DropCard & { _occurrence: number })[] = slots.map(
         (slot, i) => {

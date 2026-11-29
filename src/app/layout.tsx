@@ -10,11 +10,11 @@ import LikesProvider from '@/components/providers/LikesProvider';
 import IntroGate from '@/components/kbk/IntroGate';
 import OffscreenAnimationGate from '@/components/kbk/OffscreenAnimationGate';
 import MiniPlayer from '@/components/kbk/MiniPlayer';
-import ChannelAutoSwitchNotice from '@/components/kbk/ChannelAutoSwitchNotice';
 import SiteFooter from '@/components/kbk/SiteFooter';
-import RefBeacon from '@/components/kbk/RefBeacon';
-import { TwitchLiveBanner } from '@/components/twitch/TwitchLiveBanner';
+// Im ersten Bild unsichtbar, daher erst nach dem Hydrieren geladen (Phase 5).
+import { ChannelAutoSwitchNotice, RefBeacon, TwitchLiveBanner } from '@/components/kbk/DeferredLayoutParts';
 import { MCP_SERVER_URL } from '@/lib/mcp-info';
+import { GLOBAL_CLIENT_NAMESPACES, pickMessages, type ClientMessages } from '@/i18n/client-messages';
 import './globals.css';
 
 /**
@@ -135,7 +135,9 @@ export default async function RootLayout({
 }>) {
   // i18n (ADR-031): Locale aus dem kbk-locale-Cookie, Default Englisch.
   const locale = await getLocale();
-  const messages = await getMessages();
+  // Handy-Gewicht (Plan 5.1): nur die Teile, die das Grundgerüst im Browser
+  // braucht; Bereiche legen ihre über SegmentMessages dazu.
+  const messages = pickMessages((await getMessages()) as ClientMessages, GLOBAL_CLIENT_NAMESPACES);
   const t = await getTranslations('commonUi');
   return (
     <html lang={locale} className="dark">

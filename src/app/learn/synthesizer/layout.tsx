@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import SegmentMessages from '@/components/providers/SegmentMessages';
 
 /**
  * SEO-Metadaten für die Synthesizer Learn-Seite.
@@ -28,5 +29,5 @@ export default function SynthesizerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <SegmentMessages segment="learn/synthesizer">{children}</SegmentMessages>;
 }

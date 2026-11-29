@@ -21,7 +21,10 @@ import { isCrowdControlEnabled } from '@/lib/radio-state';
  * Player läuft global im MiniPlayer am unteren Bildschirmrand.
  */
 
-// Homepage ist dynamisch (wegen Sections die DB-Daten ziehen + Timetable-Time).
+// Homepage ist dynamisch (Locale aus dem Cookie, Timetable-Zeit). Die DB-Daten
+// der Sections (Pack, Releases, Drops) sind für alle gleich und liegen
+// 30 bis 60 s im Zwischenspeicher (lib/home-data.ts), sodass ein Aufruf in der
+// Regel ohne Datenbank auskommt.
 export const dynamic = 'force-dynamic';
 
 export default function Home() {
