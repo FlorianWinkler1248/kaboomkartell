@@ -581,7 +581,7 @@ model SiteSettings {
   siteName     String   @default("KaboomKartell")
   siteTagline  String   @default("Underground broadcast by 4Flow")
   heroTitle    String   @default("Make Noise Together")
-  heroSubtitle String   @default("Phonk · Tekno · Raggatek")
+  heroSubtitle String   @default("Phonk · Hardtek · Raggatek")
   aboutText    String   @default("")
   socialLinks  String?  // JSON-String: { soundcloud: "...", instagram: "..." }
   // v2.30 (13.05.2026, ADR-005 E): KBK-eigener Twitch-Channel-Login (z.B. "kbk4flow").

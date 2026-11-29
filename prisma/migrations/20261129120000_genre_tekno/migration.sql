@@ -41,25 +41,6 @@ UPDATE "site_settings" SET "heroSubtitle" = replace(replace("heroSubtitle", 'Har
 UPDATE "site_settings" SET "aboutText" = replace(replace("aboutText", 'Hardtek', 'Tekno'), 'HARDTEK', 'TEKNO')
   WHERE "aboutText" LIKE '%hardtek%';
 
--- Neuer Standardwert für site_settings.heroSubtitle (schema.prisma).
--- SQLite kann einen DEFAULT nicht ändern, daher Tabellen-Neuaufbau wie von
--- `prisma migrate diff` erzeugt. Daten bleiben vollständig erhalten.
--- RedefineTables
-PRAGMA defer_foreign_keys=ON;
-PRAGMA foreign_keys=OFF;
-CREATE TABLE "new_site_settings" (
-    "id" TEXT NOT NULL PRIMARY KEY DEFAULT 'singleton',
-    "siteName" TEXT NOT NULL DEFAULT 'KaboomKartell',
-    "siteTagline" TEXT NOT NULL DEFAULT 'Underground broadcast by 4Flow',
-    "heroTitle" TEXT NOT NULL DEFAULT 'Make Noise Together',
-    "heroSubtitle" TEXT NOT NULL DEFAULT 'Phonk · Tekno · Raggatek',
-    "aboutText" TEXT NOT NULL DEFAULT '',
-    "socialLinks" TEXT,
-    "twitchChannel" TEXT,
-    "updatedAt" DATETIME NOT NULL
-);
-INSERT INTO "new_site_settings" ("aboutText", "heroSubtitle", "heroTitle", "id", "siteName", "siteTagline", "socialLinks", "twitchChannel", "updatedAt") SELECT "aboutText", "heroSubtitle", "heroTitle", "id", "siteName", "siteTagline", "socialLinks", "twitchChannel", "updatedAt" FROM "site_settings";
-DROP TABLE "site_settings";
-ALTER TABLE "new_site_settings" RENAME TO "site_settings";
-PRAGMA foreign_keys=ON;
-PRAGMA defer_foreign_keys=OFF;
+-- Der Spalten-Standardwert von site_settings.heroSubtitle bleibt im Schema beim
+-- alten Text: SQLite kann einen DEFAULT nur über einen Tabellen-Neuaufbau ändern,
+-- und die Zeile existiert längst (singleton). Der Neuaufbau wäre Risiko ohne Wirkung.
