@@ -144,78 +144,114 @@ body {
    MiniPlayer ist position:fixed (sonst würde er hinter dem Footer verschwinden).
    Damit der Footer-Content nicht hinter dem fixed Element gerät, schiebt der
    MiniPlayer-Component selbst die `kbk-has-miniplayer`-Klasse auf <body>, sobald
-   er rendert (= alle Pages außer / und /admin/*). */
+   er rendert (= alle Pages außer /admin/* und /studio/*).
+   Die Höhe der Leiste steht einmal in --kbk-playerbar-h; Body-Abstand und
+   ChannelAutoSwitchNotice rechnen damit (29.11.2026). */
+:root {
+  --kbk-playerbar-h: 72px;
+}
 body.kbk-has-miniplayer {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0));
+  padding-bottom: calc(var(--kbk-playerbar-h) + env(safe-area-inset-bottom, 0px));
 }
 
-/* === MiniPlayer Mobile + Tablet-Layout (Audit 12 P1 + v2.6 Tablet-Fix) ===
-   <768px (Mobile + Tablet-Portrait) sprengt der einzeilige Layout
-   (Logo + 3 Channel-Tabs + Track-Info + Mute + AURA + SUS) die Breite.
-   2-Zeilen-Layout via flex-wrap + order:
-     Zeile 1: [Logo] [Track-Info] [Mute] [AURA] [SUS]
-     Zeile 2: [Channels P|H|R] (full width)
-   Track-Info ist auf Zeile 1 mit flex:1, Channels rutschen auf Zeile 2
-   damit alle Touch-Targets >=44px Platz haben. v2.6: Breakpoint von 420px
-   auf 768px erhöht — Tablet-Portrait (z.B. iPad Mini 768px) profitiert
-   auch vom 2-Zeilen-Layout, sonst quetschen die 7 Elemente in eine Zeile. */
-@media (max-width: 767px) {
-  .kbk-miniplayer-row {
-    flex-wrap: wrap;
-    row-gap: 6px !important;
-    min-height: 96px;
-    padding: 8px 12px !important;
-  }
-  .kbk-miniplayer-row .kbk-miniplayer-channels {
-    order: 99;
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-  .kbk-miniplayer-row .kbk-miniplayer-channels button {
-    flex: 1 1 0;
-    min-width: 0;
-    /* Die Tabs nehmen auf dem Handy die volle Breite ein — dann ist auch Platz
-       für eine Schriftgröße, die man ohne Zusammenkneifen liest. */
-    font-size: 12px !important;
+/* Teile der Player-Leiste, die nur breit bzw. nur schmal stehen.
+   `display: contents` hält Hüllen auf breiten Bildschirmen aus dem Flex-Layout
+   heraus, die Reihenfolge der Knöpfe bleibt dort wie bisher. */
+.kbk-mini-wide { display: contents; }
+.kbk-mini-narrow { display: none; }
+
+/* === Player-Leiste schmal: EINE Zeile (29.11.2026) ===
+   Vorher zwei Zeilen (oben Titel und Knöpfe, darunter ein breiter
+   Channel-Schalter), zusammen rund ein Viertel eines Handy-Bildschirms.
+   Jetzt ≤768px eine Zeile von höchstens 64px (zuzüglich safe-area):
+     Radio:  [Logo] [Titel/Artist] [PHONK|TEKNO] [Ton] [AURA+] [Mehr]
+     Player: [Fortschritt] / [Cover] [Titel/Artist] [Play] [Vor] [Radio] [Mehr]
+   Was nicht passt, liegt hinter „Mehr" in einer Klappe über der Zeile.
+   Knöpfe 40px breit und 44px hoch, damit der Titel Luft behält. */
+@media (max-width: 768px) {
+  :root {
+    --kbk-playerbar-h: 64px;
   }
 
-  body.kbk-has-miniplayer {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0));
+  .kbk-mini-wide { display: none !important; }
+  .kbk-mini-narrow { display: flex !important; }
+  .kbk-mini-btn {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 44px !important;
+    padding: 0 !important;
   }
-
-  /* === Player-Leiste Mobile (06.08.2026) ===
-     Die Bedienzeile des Player-Modus umbrach auf 375px in DREI Zeilen und
-     fraß ein Fünftel des Bildschirms — nicht weil zu viel drin ist, sondern
-     weil „ZURÜCK ZUM RADIO" um wenige Pixel nicht mehr in die zweite Zeile
-     passte und allein eine dritte aufmachte.
-
-     Statt die Knöpfe zu verkleinern (44px-Touch-Flächen sind hier heilig)
-     wandert der Radio-Knopf per `order` neben den Titel in Zeile 1. Zeile 2
-     trägt dann nur noch Transport + Warteschlange + Mute und passt. */
-  .kbk-playerbar-row {
-    row-gap: 6px !important;
-    padding: 8px 10px !important;
-  }
-  .kbk-playerbar-row > * { order: 4; }
-  .kbk-playerbar-row .kbk-playerbar-cover { order: 1; }
-  .kbk-playerbar-row .kbk-playerbar-title { order: 2; }
-  .kbk-playerbar-row .kbk-playerbar-back { order: 3; }
-
-  /* === Gruppierung der Bedienzeile (07.08.2026) ===
-     Vorher standen Transport, Warteschlange und Lautstärke als eine
-     gleichförmige Knopf-Reihe nebeneinander — das Auge fand keinen Anker und
-     es wirkte unaufgeräumt. Der Transport rückt jetzt zusammen in die Mitte,
-     die Neben-Funktionen setzen sich rechts mit sichtbarem Abstand ab. */
-  .kbk-playerbar-row .kbk-playerbar-transport {
+  .kbk-mini-more-volume {
     flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Radio-Gesicht */
+  .kbk-miniplayer-row {
+    flex-wrap: nowrap;
+    gap: 6px !important;
+    min-height: 0 !important;
+    height: 64px;
+    padding: 0 8px !important;
+  }
+  .kbk-miniplayer-row > * { order: 5; }
+  .kbk-miniplayer-row > .kbk-miniplayer-logo {
+    order: 1;
+    width: 36px !important;
+  }
+  .kbk-miniplayer-row > .kbk-miniplayer-track {
+    order: 2;
+    padding: 2px 8px !important;
+    max-height: 52px;
+    overflow: hidden;
+  }
+  .kbk-miniplayer-row > .kbk-miniplayer-channels { order: 3; }
+  .kbk-miniplayer-row .kbk-miniplayer-channels button {
+    min-height: 32px !important;
+    min-width: 0 !important;
+    padding: 0 5px !important;
+    font-size: 9px !important;
+    letter-spacing: 0.06em !important;
+  }
+  /* ON AIR sagt schmal der Channel-Schalter; die Statuszeile bleibt nur,
+     wenn KI-Kennzeichnung oder der Fortsetzen-Knopf darin steht. */
+  .kbk-miniplayer-onair { display: none !important; }
+  .kbk-miniplayer-status:not(:has(> :not(.kbk-miniplayer-onair))) {
+    display: none !important;
+  }
+  /* Schmal kürzt der Titel mit Ellipse, statt durchzulaufen. */
+  .kbk-miniplayer-title-wrap .kbk-track-marquee-active {
+    animation: none !important;
+    transform: none !important;
+    display: block !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Player-Gesicht */
+  .kbk-playerbar-row {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    min-height: 0 !important;
+    height: 58px;
+    padding: 0 8px !important;
+  }
+  .kbk-playerbar-row .kbk-playerbar-cover {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .kbk-playerbar-row .kbk-playerbar-title { flex: 1 1 0 !important; }
+  .kbk-playerbar-row .kbk-playerbar-transport { gap: 6px !important; }
+  .kbk-playerbar-row .kbk-playerbar-play {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .kbk-playerbar-row .kbk-playerbar-back {
+    min-width: 40px !important;
+    padding: 0 !important;
     justify-content: center;
-    gap: 4px !important;
   }
-  .kbk-playerbar-row .kbk-playerbar-aside {
-    margin-left: auto;
-    padding-left: 8px;
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-  }
+  .kbk-playerbar-back-label { display: none !important; }
 }
 
 /* === Tablet-Forms-Centering (v2.6) ===
@@ -855,22 +891,24 @@ img[src*="/icons/pixel/"],
 }
 
 /* === TopNavBar Responsive Tuning ===
-   Auf <md (Mobile/Tablet): Brand-Subtitle "BY 4FLOW // EST. WHENEVER" verstecken
-   damit Logo-Block kompakt bleibt und JOIN/PROFILE + Hamburger Platz haben. */
-.kbk-cta-short { display: none; }
-.kbk-cta-full { display: inline; }
-/* Marken-Schriftzug: Langform als Standard, echte Abkürzung auf schmalen
+   Umbau Kopfzeile (29.11.2026): breit stehen vier Menüpunkte und die Symbole
+   in einer Zeile; schmal (≤768px) nur Logo, Konto und Menüknopf, höchstens
+   56px hoch (5px + 44px + 5px + 1px Kante). Die Zeile „BY 4FLOW // EST. 2026"
+   bleibt auf allen Breiten, seit rechts nur noch zwei Symbole stehen. */
+.kbk-nav-wide { display: flex; }
+.kbk-nav-narrow { display: none; }
+/* Marken-Schriftzug: Langform als Standard, echte Abkürzung auf sehr schmalen
    Geräten (siehe Media-Query unten). */
 .kbk-brand-short { display: none; }
 .kbk-brand-full { display: inline; }
 
 @media (max-width: 768px) {
-  .kbk-navbar-brand-tag {
-    display: none !important;
+  .kbk-nav-wide { display: none !important; }
+  .kbk-nav-narrow { display: flex !important; }
+  .kbk-navbar-row {
+    padding: 5px 12px !important;
+    gap: 10px !important;
   }
-  /* Mobile CTA: kurzer Text "JOIN" / "PROFILE" statt "JOIN THE PACK" */
-  .kbk-cta-full { display: none !important; }
-  .kbk-cta-short { display: inline !important; }
 }
 
 @media (max-width: 768px) {
@@ -891,13 +929,14 @@ img[src*="/icons/pixel/"],
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 339px) {
   /* === Echte Abkürzung statt abgeschnittener Langform (07.08.2026) ===
-     Auf schmalen Phones (Pixel 7 = 412px) passte „KABOOMKARTELL" nicht neben
-     Sprach-Knopf, CTA und Hamburger. Kürzen per Auslassungspunkten ergab
-     „KABOOMK…" — technisch korrekt, als Marke aber wertlos. „KBK" ist die
-     Abkürzung, die ohnehin überall verwendet wird: kürzer UND lesbar.
-     Der volle Name bleibt für Screenreader über das aria-label erhalten. */
+     Kürzen per Auslassungspunkten ergab „KABOOMK…" — technisch korrekt, als
+     Marke aber wertlos. „KBK" ist die Abkürzung, die ohnehin überall verwendet
+     wird: kürzer UND lesbar. Seit dem Umbau der Kopfzeile (29.11.2026) stehen
+     rechts nur noch Konto und Menüknopf; die Langform passt bis 340px, darunter
+     greift die Abkürzung. Der volle Name bleibt für Screenreader über das
+     aria-label erhalten. */
   .kbk-brand-full { display: none !important; }
   .kbk-brand-short { display: inline !important; }
 }

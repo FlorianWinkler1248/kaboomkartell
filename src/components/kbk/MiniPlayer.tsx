@@ -21,6 +21,13 @@
  *
  * Layout (links nach rechts):
  *  [Logo] [PHONK | TEKNO] [Track-Info] [MY PLAYLIST] [Vol] [Mute] [AURA+] [SUS]
+ *
+ * Schmal (≤768px, 29.11.2026): EINE Zeile, höchstens 64px hoch:
+ *  [Logo] [Track-Info] [PHONK | TEKNO kompakt] [Mute] [AURA+] [Mehr]
+ * Hinter „Mehr" liegen MY PLAYLIST, SUS und der Lautstärkeregler; die Klappe
+ * öffnet sich über der Zeile (Slot `above` der PlayerBarShell). Welche Teile
+ * wo stehen, regeln die Klassen `kbk-mini-wide` / `kbk-mini-narrow` in
+ * globals.css; die Klick-Handler sind für beide Stellen dieselben.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -40,6 +47,7 @@ import Link from 'next/link';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import PlayerModeBar from './PlayerModeBar';
 import PlayerBarShell from './PlayerBarShell';
+import { PixelIcon } from './icons';
 
 // Channel-Tabs: GENAU zwei Sender — Phonk + Tekno (Raggatek läuft als
 // Subgenre-Override im Tekno-Channel; dessen interne Kennung bleibt `hardtek`, Brazilian Phonk im Phonk-Channel).
@@ -131,6 +139,17 @@ export default function MiniPlayer() {
     if (audio.volume > 0) prevVolumeRef.current = audio.volume;
   }, [audio.volume]);
   const isMuted = audio.volume === 0;
+
+  // Klappe „Mehr" (nur schmal). ESC schließt sie.
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [moreOpen]);
 
   // Aktiven Channel als Channel-Type ableiten (defensiv, falls localStorage Müll enthält
   // — z.B. alte 'raggatek'-Auswahl aus der Pre-02.05.2026-Welt landet auf 'phonk').
@@ -331,6 +350,100 @@ export default function MiniPlayer() {
     ? (voteState?.aura ?? false)
     : current ? likes.likedIds.has(current.id) : false;
 
+  /* Einstieg in den Player-Modus (05.08.2026) — ersetzt den früheren
+     MINE-Tab. Kein Sender, deshalb bewusst NICHT in der Tab-Reihe,
+     sondern als eigener Knopf mit Player-Lila. Liegt eine
+     Warteschlange bereit, führt er dorthin zurück; sonst lädt er die
+     eigenen Aura+-Likes. Transport-Knöpfe gibt es hier keine — die
+     Hausparty ist nicht pausierbar. */
+  const myPlaylistButton = (
+    <button
+      type="button"
+      onClick={handleOpenPlayer}
+      aria-label={hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
+      title={hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        minHeight: 44,
+        padding: '0 10px',
+        background: 'rgba(10,11,12,0.82)',
+        border: '1px solid #8B5CF6',
+        color: '#8B5CF6',
+        fontFamily: 'var(--font-display)',
+        fontSize: 10,
+        fontWeight: 900,
+        letterSpacing: '0.12em',
+        cursor: 'pointer',
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+      </svg>
+      <span className="hidden lg:inline">
+        {hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
+      </span>
+    </button>
+  );
+
+  /* Volume-Slider — breit in der Zeile, schmal in der Klappe „Mehr". */
+  const volumeSlider = (className: string, width: number | string) => (
+    <input
+      type="range"
+      min={0}
+      max={100}
+      step={1}
+      value={Math.round(audio.volume * 100)}
+      onChange={handleVolumeChange}
+      aria-label={t('volume.label')}
+      className={className}
+      style={{
+        flexShrink: 0,
+        width,
+        height: 4,
+        accentColor: accent,
+        cursor: 'pointer',
+      }}
+    />
+  );
+
+  /* SUS — negatives/skeptisches Vote. Mobile: nur Symbol, 44x44 Touch-Target. */
+  const susButton = (
+    <button
+      type="button"
+      onClick={() => submitVote('sus')}
+      disabled={!canVote}
+      aria-label={t('vote.markSus')}
+      aria-pressed={voteState?.sus ?? false}
+      title={canVote ? t('vote.susTitle') : t('vote.loginRequired')}
+      style={{
+        flexShrink: 0,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        padding: '6px 10px',
+        minWidth: 44,
+        minHeight: 44,
+        justifyContent: 'center',
+        background: voteState?.sus ? '#E63B2E' : 'rgba(10,11,12,0.82)',
+        color: voteState?.sus ? '#0A0B0C' : (canVote ? '#E63B2E' : 'rgba(230,59,46,0.35)'),
+        border: `1px solid ${canVote ? '#E63B2E' : 'rgba(230,59,46,0.35)'}`,
+        fontFamily: 'var(--font-display)',
+        fontSize: 12,
+        fontWeight: 900,
+        letterSpacing: '0.1em',
+        cursor: canVote ? 'pointer' : 'not-allowed',
+        transition: 'all 0.15s',
+      }}
+    >
+      <span aria-hidden="true">⊘</span>
+      <span className="kbk-sus-label" style={{ fontSize: 10 }}> SUS</span>
+    </button>
+  );
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PULSE_KEYFRAMES }} />
@@ -340,6 +453,26 @@ export default function MiniPlayer() {
         getFrequencyData={analyser.getFrequencyData}
         isActive={isPlayingAudible}
         regionLabel={t('mini.regionLabel')}
+        above={
+          moreOpen ? (
+            // Klappe „Mehr" (nur schmal): was in der einen Zeile keinen Platz hat.
+            <div
+              id="kbk-mini-more"
+              className="kbk-mini-narrow"
+              style={{
+                alignItems: 'center',
+                gap: 8,
+                padding: '8px 8px 0',
+                position: 'relative',
+                zIndex: 10,
+              }}
+            >
+              {myPlaylistButton}
+              {susButton}
+              {volumeSlider('kbk-mini-more-volume', '100%')}
+            </div>
+          ) : null
+        }
       >
 
         {/* AI-Tag-Pill ist jetzt INLINE zwischen den Channel-Tabs platziert
@@ -376,6 +509,7 @@ export default function MiniPlayer() {
               }
             }}
             aria-label={t('mini.tuneIn')}
+            className="kbk-miniplayer-logo"
             style={{
               flexShrink: 0,
               width: 44,
@@ -404,7 +538,7 @@ export default function MiniPlayer() {
           </button>
 
           {/* Channel-Tabs — funktional, aktive Channels pulsen.
-              Mobile: nur Initialen (P/H) damit Aura/Sus rechts noch passt. */}
+              Schmal: zwei kleine Segmente rechts neben der Track-Info. */}
           <div
             className="kbk-miniplayer-channels"
             style={{ display: 'flex', gap: 0, flexShrink: 0, alignItems: 'center' }}
@@ -533,6 +667,7 @@ export default function MiniPlayer() {
                 rausgezogen, Flow-Pushback). */}
             {(!isOffAir || aiTag.label) && (
               <div
+                className="kbk-miniplayer-status"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -547,7 +682,7 @@ export default function MiniPlayer() {
                 }}
               >
                 {!isOffAir && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span className="kbk-miniplayer-onair" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <span
                       aria-hidden="true"
                       style={{
@@ -686,61 +821,12 @@ export default function MiniPlayer() {
             )}
           </div>
 
-          {/* Einstieg in den Player-Modus (05.08.2026) — ersetzt den früheren
-              MINE-Tab. Kein Sender, deshalb bewusst NICHT in der Tab-Reihe,
-              sondern als eigener Knopf mit Player-Lila. Liegt eine
-              Warteschlange bereit, führt er dorthin zurück; sonst lädt er die
-              eigenen Aura+-Likes. Transport-Knöpfe gibt es hier keine — die
-              Hausparty ist nicht pausierbar. */}
-          <button
-            type="button"
-            onClick={handleOpenPlayer}
-            aria-label={hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
-            title={hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              minHeight: 44,
-              padding: '0 10px',
-              background: 'rgba(10,11,12,0.82)',
-              border: '1px solid #8B5CF6',
-              color: '#8B5CF6',
-              fontFamily: 'var(--font-display)',
-              fontSize: 10,
-              fontWeight: 900,
-              letterSpacing: '0.12em',
-              cursor: 'pointer',
-              flexShrink: 0,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
-            </svg>
-            <span className="hidden lg:inline">
-              {hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
-            </span>
-          </button>
-
-          {/* Volume-Slider — auf <md hidden, da der Mute-Button reicht */}
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={Math.round(audio.volume * 100)}
-            onChange={handleVolumeChange}
-            aria-label={t('volume.label')}
-            className="kbk-miniplayer-volume hidden md:block"
-            style={{
-              flexShrink: 0,
-              width: 80,
-              height: 4,
-              accentColor: accent,
-              cursor: 'pointer',
-            }}
-          />
+          {/* MY PLAYLIST + Lautstärke — schmal hinter „Mehr". display:contents
+              hält die Desktop-Reihenfolge unverändert. */}
+          <span className="kbk-mini-wide">
+            {myPlaylistButton}
+            {volumeSlider('kbk-miniplayer-volume hidden md:block', 80)}
+          </span>
 
           {/* Mute-Toggle — neutrale Optik, Icon wechselt (Volume2 / VolumeX im lucide-Stil).
               Touch-Target 44x44 (WCAG 2.5.5). */}
@@ -750,6 +836,7 @@ export default function MiniPlayer() {
             aria-label={isMuted ? t('volume.unmute') : t('volume.mute')}
             aria-pressed={isMuted}
             title={isMuted ? t('volume.unmute') : t('volume.mute')}
+            className="kbk-mini-btn"
             style={{
               flexShrink: 0,
               width: 44,
@@ -792,7 +879,7 @@ export default function MiniPlayer() {
             aria-label={t('vote.markAura')}
             aria-pressed={auraActive}
             title={canAura ? (session?.user ? t('vote.auraTitle') : t('vote.auraAnonTitle')) : t('vote.auraTitle')}
-            className={session?.user ? 'kbk-aura-glow' : undefined}
+            className={session?.user ? 'kbk-mini-btn kbk-aura-glow' : 'kbk-mini-btn'}
             style={{
               flexShrink: 0,
               display: 'inline-flex',
@@ -817,36 +904,31 @@ export default function MiniPlayer() {
             <span className="kbk-aura-label" style={{ fontSize: 10 }}> AURA+</span>
           </button>
 
-          {/* SUS — negatives/skeptisches Vote. Mobile: nur Symbol, 44x44 Touch-Target. */}
+          <span className="kbk-mini-wide">{susButton}</span>
+
+          {/* Mehr (nur schmal) — öffnet die Klappe über der Zeile. Kein Pixel-
+              Symbol „drei Punkte" vorhanden; der Pfeil zeigt, wohin sie aufgeht. */}
           <button
             type="button"
-            onClick={() => submitVote('sus')}
-            disabled={!canVote}
-            aria-label={t('vote.markSus')}
-            aria-pressed={voteState?.sus ?? false}
-            title={canVote ? t('vote.susTitle') : t('vote.loginRequired')}
+            onClick={() => setMoreOpen((o) => !o)}
+            aria-label={t('mini.more')}
+            title={t('mini.more')}
+            aria-expanded={moreOpen}
+            aria-controls="kbk-mini-more"
+            className="kbk-mini-narrow kbk-mini-btn"
             style={{
               flexShrink: 0,
-              display: 'inline-flex',
+              width: 40,
+              height: 44,
               alignItems: 'center',
-              gap: 4,
-              padding: '6px 10px',
-              minWidth: 44,
-              minHeight: 44,
               justifyContent: 'center',
-              background: voteState?.sus ? '#E63B2E' : 'rgba(10,11,12,0.82)',
-              color: voteState?.sus ? '#0A0B0C' : (canVote ? '#E63B2E' : 'rgba(230,59,46,0.35)'),
-              border: `1px solid ${canVote ? '#E63B2E' : 'rgba(230,59,46,0.35)'}`,
-              fontFamily: 'var(--font-display)',
-              fontSize: 12,
-              fontWeight: 900,
-              letterSpacing: '0.1em',
-              cursor: canVote ? 'pointer' : 'not-allowed',
-              transition: 'all 0.15s',
+              background: 'rgba(10,11,12,0.82)',
+              border: `1px solid ${moreOpen ? accent : 'rgba(255,255,255,0.18)'}`,
+              cursor: 'pointer',
+              padding: 0,
             }}
           >
-            <span aria-hidden="true">⊘</span>
-            <span className="kbk-sus-label" style={{ fontSize: 10 }}> SUS</span>
+            <PixelIcon name={moreOpen ? 'arrowDown' : 'arrowUp'} size={16} alt="" />
           </button>
         </div>
       </PlayerBarShell>

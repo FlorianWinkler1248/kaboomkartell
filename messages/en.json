@@ -62,31 +62,21 @@
     "hidePassword": "Hide password"
   },
   "nav": {
-    "home": "HOME",
+    "radio": "RADIO",
+    "music": "MUSIC",
     "pack": "PACK",
+    "plan": "PLAN",
     "library": "LIBRARY",
     "playlists": "PLAYLISTS",
     "schedule": "SCHEDULE",
-    "learn": "LEARN",
-    "mission": "MISSION",
-    "admin": "ADMIN",
+    "account": "Account",
+    "profile": "PROFILE",
     "settings": "SETTINGS",
-    "signIn": "SIGN IN",
+    "signIn": "Sign in",
     "signOut": "SIGN OUT",
-    "myProfile": "MY PROFILE",
-    "joinThePack": "JOIN THE PACK",
-    "profileShort": "PROFILE",
-    "joinShort": "JOIN",
+    "admin": "Admin",
     "mainNavigation": "Main navigation",
-    "toggleMenu": "Toggle menu",
-    "tickerLabel": "KaboomKartell live ticker",
-    "ticker": {
-      "nowSpinning": "NOW SPINNING:",
-      "aura": "+{count} AURA IN LAST 24H",
-      "nextDrop": "NEXT DROP:",
-      "tbd": "TBD",
-      "inThePack": "{count} IN THE WOLFPACK"
-    }
+    "toggleMenu": "Menu"
   },
   "hero": {
     "headline": "24/7 PARTY",
@@ -794,7 +784,8 @@
       "watchLiveTwitch": "Watch live on Twitch: {channel}",
       "aiTag": "AI tag: {label}",
       "liveBadge": "LIVE",
-      "watchNow": "WATCH"
+      "watchNow": "WATCH",
+      "more": "More"
     },
     "vote": {
       "markAura": "Mark AURA+",
