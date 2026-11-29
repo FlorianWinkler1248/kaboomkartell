@@ -1145,13 +1145,6 @@
     "copySuccess": "In die Zwischenablage kopiert!",
     "copyFailed": "Kopieren fehlgeschlagen — bitte manuell markieren und kopieren.",
     "copyToClipboard": "In die Zwischenablage kopieren",
-    "introInitSoundsystem": "> Soundsystem wird initialisiert ...",
-    "introLoadingModules": "> Wolfpack-Module werden geladen ...",
-    "introTuningStream": "> Empfang des Wolfpack-Streams ...",
-    "introBpmSync": "> BPM-Sync: OK",
-    "introBassCheck": "> BASS-Check: OK",
-    "introAuraEngine": "> Aura-Engine: ONLINE",
-    "introSignalLocked": "> SIGNAL VERRIEGELT.",
     "dropTagLive": "LIVE"
   },
   "landing": {

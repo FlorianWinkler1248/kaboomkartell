@@ -1,30 +1,45 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Intro from './Intro';
+
+const SEEN_KEY = 'kbk-intro-seen';
 
 /**
  * IntroGate — Client-Wrapper um das Intro-Overlay.
  *
  * Das Layout ist Server-Component und kann Intro nicht direkt mit State verwenden.
- * Dieser Wrapper verwaltet `done`-Flag damit Intro nach Abschluss sauber unmountet.
+ * Dieser Wrapper entscheidet, ob das Intro erscheint, und entfernt es danach.
  *
- * `mounted`-Gate (gegen Hydration-Mismatch React #418): Das Intro ist rein
- * dekorativ und client-only — es hängt an Timern, `localStorage` (kbk-intro-seen)
- * und `window.innerWidth` (logoSize). Diese Werte divergieren zwischen Server- und
- * Client-Render, was einen #418 im Intro-Subtree auf JEDER Seite ausloeste. Vor dem
- * Mount rendern wir daher `null` — so landet das Intro nie im SSR-HTML und kann
- * nicht mismatchen. Wiederkehrende Besucher sehen dadurch auch kein Boot-Flash mehr.
+ * Gegen Hydration-Mismatch (React #418): Server und erster Client-Render liefern
+ * immer `null`. Erst im Effekt nach dem Mount wird entschieden, mit Werten, die
+ * nur der Browser kennt (localStorage kbk-intro-seen, prefers-reduced-motion).
+ * Weil die Prüfung vor dem ersten Render des Intros passiert, sehen
+ * wiederkehrende Besucher nicht einmal einen Frame davon.
+ *
+ * Das Merkmal wird schon beim Start gesetzt: Ein Neuladen mitten im Intro
+ * spielt es nicht erneut ab.
  */
 export default function IntroGate() {
-  const [mounted, setMounted] = useState(false);
-  const [done, setDone] = useState(false);
+  const [show, setShow] = useState(false);
   const pfad = usePathname();
+  const handleDone = useCallback(() => setShow(false), []);
+
   useEffect(() => {
-    setMounted(true);
-  }, []);
-  // Die Projekte-Seite ist der Link aus dem Lebenslauf: dort ohne Intro.
-  if (!mounted || done || pfad?.startsWith('/projekte')) return null;
-  return <Intro onDone={() => setDone(true)} />;
+    // Die Projekte-Seite ist der Link aus dem Lebenslauf: dort ohne Intro.
+    if (pfad?.startsWith('/projekte')) return;
+    try {
+      if (window.localStorage.getItem(SEEN_KEY)) return;
+      window.localStorage.setItem(SEEN_KEY, '1');
+    } catch {
+      // localStorage blockiert (Privatmodus): lieber kein Intro als eines bei jedem Besuch.
+      return;
+    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    setShow(true);
+  }, [pfad]);
+
+  if (!show) return null;
+  return <Intro onDone={handleDone} />;
 }

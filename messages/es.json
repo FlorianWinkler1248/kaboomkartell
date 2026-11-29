@@ -1145,13 +1145,6 @@
     "copySuccess": "¡Copiado al portapapeles!",
     "copyFailed": "Error al copiar — selecciona y copia manualmente.",
     "copyToClipboard": "Copiar al portapapeles",
-    "introInitSoundsystem": "> inicializando el sistema de sonido...",
-    "introLoadingModules": "> cargando módulos de la manada...",
-    "introTuningStream": "> sintonizando el stream de la manada...",
-    "introBpmSync": "> sincronización de BPM: OK",
-    "introBassCheck": "> comprobación de BASS: OK",
-    "introAuraEngine": "> motor de aura: EN LÍNEA",
-    "introSignalLocked": "> SEÑAL FIJADA.",
     "dropTagLive": "EN VIVO"
   },
   "landing": {

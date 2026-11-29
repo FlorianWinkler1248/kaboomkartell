@@ -1145,13 +1145,6 @@
     "copySuccess": "Copié dans le presse-papiers !",
     "copyFailed": "Échec de la copie — sélectionne et copie manuellement.",
     "copyToClipboard": "Copier dans le presse-papiers",
-    "introInitSoundsystem": "> initialisation du système son...",
-    "introLoadingModules": "> chargement des modules de la meute...",
-    "introTuningStream": "> connexion au flux de la meute...",
-    "introBpmSync": "> sync BPM : OK",
-    "introBassCheck": "> contrôle BASS : OK",
-    "introAuraEngine": "> moteur d'aura : EN LIGNE",
-    "introSignalLocked": "> SIGNAL VERROUILLÉ.",
     "dropTagLive": "EN DIRECT"
   },
   "landing": {

@@ -1145,13 +1145,6 @@
     "copySuccess": "Copied to clipboard!",
     "copyFailed": "Copy failed — select and copy manually.",
     "copyToClipboard": "Copy to clipboard",
-    "introInitSoundsystem": "> initializing soundsystem...",
-    "introLoadingModules": "> loading wolfpack modules...",
-    "introTuningStream": "> tuning to wolfpack stream...",
-    "introBpmSync": "> BPM sync: OK",
-    "introBassCheck": "> BASS check: OK",
-    "introAuraEngine": "> aura engine: ONLINE",
-    "introSignalLocked": "> SIGNAL LOCKED.",
     "dropTagLive": "LIVE"
   },
   "landing": {
