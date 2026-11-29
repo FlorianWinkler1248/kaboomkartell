@@ -4,7 +4,7 @@
 // radio-state dynamisch, NACHDEM DATABASE_URL auf die Test-DB zeigt.
 // Run: `pnpm exec vitest run src/lib/__tests__/radio-state.test.ts`. Doku: prozesse/kbk-crowd-control.md
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest'
 import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -776,5 +776,142 @@ describe('lockWindowIfDue — weiche Slot-Übernahme (Fix 16.07.2026)', () => {
     expect(head.lockedAt).not.toBeNull()
     // Kein Verhaltens-Drift: der Gewinner kommt aus dem eingefrorenen Fenster.
     expect(frozen).toContain(head.pendingNextTrackId)
+  })
+})
+
+// Gast-Stimmen (29.11.2026): Gast-Stimmen liegen im Arbeitsspeicher (guest-votes.ts),
+// fließen gedeckelt gewichtet in den Lock ein und erscheinen als rohe Anzahl im Widget.
+describe('radio-state — Gast-Stimmen', () => {
+  let guests: typeof import('../guest-votes')
+  const saved = { ...process.env }
+
+  beforeAll(async () => {
+    guests = await import('../guest-votes')
+  })
+  beforeEach(() => {
+    guests.guestVoteStore.clear()
+    state.resetGuestSnapshotCache()
+    process.env.AUTH_SECRET = 'test-secret-radio-state-guests'
+    delete process.env.RADIO_GUEST_VOTES
+    delete process.env.GUEST_WEIGHT_CAP
+  })
+  afterEach(() => {
+    guests.guestVoteStore.clear()
+    process.env = { ...saved, DATABASE_URL: process.env.DATABASE_URL, RADIO_CROWD_CONTROL: 'on' }
+  })
+
+  async function openWindow() {
+    const pool = makePool(20)
+    const t0 = 1_900_000_000_000
+    await state.readNowPlayingState(makeCtx(t0), pool, new Date(t0), CH)
+    const head = await prisma.radioHead.findUnique({ where: { channel: CH } })
+    const play1 = await prisma.radioPlay.findUnique({ where: { channel_decisionSeq: { channel: CH, decisionSeq: 1 } } })
+    const winEnd = play1.endsAt.getTime() - state.VOTE_CLOSE_LEAD_MS
+    return { pool, t0, head, play1, winEnd, cands: JSON.parse(head.candidateIds) as string[] }
+  }
+  function guestVotes(n: number, trackId: string, winEnd: number, nowMs: number, prefix = '10.0.0.') {
+    for (let i = 0; i < n; i++) {
+      expect(guests.guestVoteStore.record(CH, 1, `${prefix}${i}`, trackId, winEnd, nowMs).status).toBe(200)
+    }
+  }
+  async function lock(o: Awaited<ReturnType<typeof openWindow>>) {
+    await state.readNowPlayingState(makeCtx(o.t0), o.pool, new Date(o.winEnd + 1_000), CH)
+    return (await prisma.radioHead.findUnique({ where: { channel: CH } })).pendingNextTrackId
+  }
+
+  it('nur Gast-Stimmen → der Gast-Favorit wird gelockt', async () => {
+    const o = await openWindow()
+    guestVotes(2, o.cands[4], o.winEnd, o.t0 + 25_000)
+    expect(await lock(o)).toBe(o.cands[4])
+  })
+
+  it('Gewicht 0,5: zwei Mitglieder schlagen drei Gäste, ein Mitglied verliert gegen drei', async () => {
+    const o = await openWindow()
+    const voteNow = new Date(o.t0 + 25_000)
+    await state.castVote(CH, 1, o.cands[1], 'u1', voteNow)
+    await state.castVote(CH, 1, o.cands[1], 'u2', voteNow)
+    guestVotes(3, o.cands[3], o.winEnd, voteNow.getTime())
+    expect(await lock(o)).toBe(o.cands[1])
+  })
+
+  it('ein Mitglied gegen drei Gäste → Gäste gewinnen (1,5 > 1)', async () => {
+    const o = await openWindow()
+    const voteNow = new Date(o.t0 + 25_000)
+    await state.castVote(CH, 1, o.cands[1], 'u1', voteNow)
+    guestVotes(3, o.cands[3], o.winEnd, voteNow.getTime())
+    expect(await lock(o)).toBe(o.cands[3])
+  })
+
+  it('Deckel: mit GUEST_WEIGHT_CAP=1 schlagen zwei Mitglieder auch zehn Gäste', async () => {
+    process.env.GUEST_WEIGHT_CAP = '1'
+    const o = await openWindow()
+    const voteNow = new Date(o.t0 + 25_000)
+    await state.castVote(CH, 1, o.cands[1], 'u1', voteNow)
+    await state.castVote(CH, 1, o.cands[1], 'u2', voteNow)
+    guestVotes(10, o.cands[3], o.winEnd, voteNow.getTime())
+    expect(await lock(o)).toBe(o.cands[1])
+  })
+
+  it('Schalter off → Gast-Stimmen zählen nicht (Mitglied gewinnt)', async () => {
+    const o = await openWindow()
+    const voteNow = new Date(o.t0 + 25_000)
+    await state.castVote(CH, 1, o.cands[1], 'u1', voteNow)
+    guestVotes(5, o.cands[3], o.winEnd, voteNow.getTime())
+    process.env.RADIO_GUEST_VOTES = 'off'
+    expect(await lock(o)).toBe(o.cands[1])
+  })
+
+  it('getCrowdControl: Gast bekommt Schein + eigene Stimme, Tally zeigt rohe Summe', async () => {
+    const o = await openWindow()
+    const nowMs = o.t0 + 25_000
+    await state.castVote(CH, 1, o.cands[2], 'u1', new Date(nowMs))
+    guestVotes(2, o.cands[2], o.winEnd, nowMs)
+    guests.guestVoteStore.record(CH, 1, '198.51.100.9', o.cands[0], o.winEnd, nowMs)
+
+    const cc = await state.getCrowdControl(makeCtx(o.t0), o.pool, new Date(nowMs), CH, null, new Map(), '198.51.100.9')
+    expect(cc.guestVoting).toBe(true)
+    expect(cc.guestToken).toBeTruthy()
+    expect(guests.verifyGuestToken(cc.guestToken, CH, 1, nowMs)).toBe('ok')
+    expect(cc.myVote).toBe(o.cands[0])
+    expect(cc.candidates.find((c) => c.trackId === o.cands[2]).votes).toBe(3)
+    expect(cc.candidates.find((c) => c.trackId === o.cands[0]).votes).toBe(1)
+
+    // Angemeldet: guestVoting wie der Schalter, aber kein Schein.
+    const member = await state.getCrowdControl(makeCtx(o.t0), o.pool, new Date(nowMs), CH, 'u1')
+    expect(member.guestVoting).toBe(true)
+    expect(member.guestToken).toBeNull()
+    expect(member.myVote).toBe(o.cands[2])
+  })
+
+  it('getCrowdControl: nach Fensterende, Schalter off oder ohne Geheimnis kein Schein', async () => {
+    const o = await openWindow()
+    const late = await state.getCrowdControl(makeCtx(o.t0), o.pool, new Date(o.winEnd + 500), CH, null, new Map(), '1.2.3.4')
+    expect(late.guestToken).toBeNull()
+    expect(late.guestVoting).toBe(false)
+
+    process.env.RADIO_GUEST_VOTES = 'off'
+    const off = await state.getCrowdControl(makeCtx(o.t0), o.pool, new Date(o.t0 + 25_000), CH, null, new Map(), '1.2.3.4')
+    expect(off.guestToken).toBeNull()
+    expect(off.guestVoting).toBe(false)
+
+    delete process.env.RADIO_GUEST_VOTES
+    delete process.env.AUTH_SECRET
+    delete process.env.NEXTAUTH_SECRET
+    const noSecret = await state.getCrowdControl(makeCtx(o.t0), o.pool, new Date(o.t0 + 25_000), CH, null, new Map(), '1.2.3.4')
+    expect(noSecret.guestToken).toBeNull()
+  })
+
+  it('Kopf-Blick für Gäste: richtige Werte, gecacht, nach Ablauf frisch', async () => {
+    const o = await openWindow()
+    const snap = await state.getGuestWindowSnapshot(CH, 1_000)
+    expect(snap.decisionSeq).toBe(1)
+    expect(snap.locked).toBe(false)
+    expect(snap.candidateIds).toEqual(o.cands)
+    expect(snap.windowEndMs).toBe(o.winEnd)
+    expect(snap.windowStartMs).toBe(o.play1.startedAt.getTime() + state.VOTE_OPEN_DELAY_MS)
+
+    await prisma.radioHead.update({ where: { channel: CH }, data: { lockedAt: new Date() } })
+    expect((await state.getGuestWindowSnapshot(CH, 1_000 + state.GUEST_SNAPSHOT_TTL_MS - 1)).locked).toBe(false)
+    expect((await state.getGuestWindowSnapshot(CH, 1_000 + state.GUEST_SNAPSHOT_TTL_MS)).locked).toBe(true)
   })
 })

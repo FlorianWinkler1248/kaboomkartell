@@ -54,6 +54,10 @@ export interface CrowdControlState {
    *  laufende Track noch aus dem vorigen Pool stammt (weiche Übernahme über die Slot-
    *  Grenze) — das Widget kann das als kurzen Hinweis zeigen statt es zu verschweigen. */
   transitioning: boolean
+  /** true, wenn Gäste (nicht angemeldet) in diesem Fenster abstimmen dürfen. */
+  guestVoting: boolean
+  /** Kurzzeit-Schein für die Gast-Stimme (an POST /api/radio/vote mitzugeben), sonst null. */
+  guestToken: string | null
   /** false → Off-Air / kein aktiver Slot / Crowd Control per Kill-Switch aus. */
   active: boolean
 }

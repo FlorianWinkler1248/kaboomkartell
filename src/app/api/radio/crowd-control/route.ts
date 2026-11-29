@@ -14,6 +14,7 @@ import { auth } from '@/lib/auth'
 import { getActiveContext, getCrowdControl, loadRadioData } from '@/lib/radio-state'
 import { RADIO_CHANNELS, type RadioChannel } from '@/lib/radio'
 import type { CrowdControlState } from '@/lib/radio-types'
+import { getClientIp } from '@/lib/rate-limit'
 
 function parseChannel(raw: string | null): RadioChannel | null {
   if (!raw) return null
@@ -36,6 +37,8 @@ function inactiveState(channel: string): CrowdControlState {
     myVote: null,
     lockedTrackId: null,
     transitioning: false,
+    guestVoting: false,
+    guestToken: null,
     active: false,
   }
 }
@@ -55,8 +58,12 @@ export async function GET(request: NextRequest) {
     const session = await auth()
     const userId = session?.user?.id ?? null
 
+    // Gäste: Adresse nur für myVote (Hash-Abgleich im Arbeitsspeicher) und nie geloggt;
+    // getCrowdControl stellt ihnen bei offenem Fenster den Kurzzeit-Schein aus.
+    const guestIp = userId ? null : getClientIp(request)
+
     // getCrowdControl behandelt Kill-Switch / Off-Air intern (→ active: false).
-    const state = await getCrowdControl(ctx, pool, now, channel, userId, poolMap)
+    const state = await getCrowdControl(ctx, pool, now, channel, userId, poolMap, guestIp)
     return NextResponse.json({ success: true, data: state })
   } catch (error) {
     // Defensiv: das Widget soll bei einem Fehler sauber verschwinden (active:false),
