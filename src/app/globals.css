@@ -1669,3 +1669,53 @@ a:hover > .kbk-live-knopf {
   font-size: 12px;
   color: var(--kbk-gray-300);
 }
+
+/* =====================================================================
+   Handy-Gewicht: Layout-Sprünge und Mal-Last (Phase 5, Paket Layout)
+
+   1. Falz-Reserve. Lade-Ansichten (loading.tsx) und kurze Listen sind am
+      Handy oft niedriger als der Bildschirm. Dann steht die Fußzeile im
+      ersten Bild und springt weg, sobald der gestreamte Inhalt kommt (oder
+      herein, wenn er kürzer ist als das Gerüst). Mit mindestens einer
+      Bildschirmhöhe liegt sie vorher und nachher unter dem Falz, die
+      Verschiebung zählt nicht. Breit bleibt alles, wie es ist.
+   2. Feste Leisten ohne Weichzeichner. Kopfzeile (sticky) und Player-Leiste
+      (fixed) rechnen sonst in jedem Bild einen Blur über den Inhalt darunter.
+      Am Handy eine deckende Fläche im selben Grundton; die Schliff-Linien
+      der Leisten bleiben, weil nur die Grundfarbe ersetzt wird.
+   3. Korn-Ebene aus. Sie deckt den ganzen Bildschirm; mit
+      `mix-blend-mode: overlay` muss jedes Bild gegen alles darunter
+      gemischt werden. Overlay bei 8 % Deckkraft verändert den fast
+      schwarzen Grund kaum, normal gemischt würde es ihn grau aufhellen.
+      Am Handy entfällt die Ebene deshalb ganz.
+   4. Abschnitte unter dem Falz rendert der Browser am Handy erst, wenn sie
+      in die Nähe des Sichtfelds kommen (`content-visibility: auto`). Die
+      Platzhalter-Höhen sind Schätzwerte; `auto` merkt sich danach die
+      echte Höhe, beim Zurückscrollen springt nichts.
+   ===================================================================== */
+@media (max-width: 768px) {
+  .kbk-falz-reserve {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  [data-kbk-navbar],
+  [data-kbk-playerbar] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: #0b0c0d !important;
+  }
+
+  .kbk-fx-grain {
+    display: none;
+  }
+
+  .kbk-unter-falz {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
+  .kbk-footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}

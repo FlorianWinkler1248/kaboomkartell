@@ -182,6 +182,7 @@ export default async function RootLayout({
               {/* Global FX: Film-Grain */}
               <div
                 aria-hidden="true"
+                className="kbk-fx-grain"
                 style={{
                   position: 'fixed',
                   inset: 0,

@@ -228,7 +228,9 @@ export default async function LibraryPage({
   };
 
   return (
-    <section style={{ padding: '40px 24px' }}>
+    // kbk-falz-reserve: Wenige Treffer machen die Seite am Handy kürzer als
+    // das Ladegerüst; ohne Reserve springt die Fußzeile dann ins erste Bild.
+    <section className="kbk-falz-reserve" style={{ padding: '40px 24px' }}>
       <MusicTabs />
       <LibraryQueue tracks={queue}>
       <SectionTitle level={1} title={t('sectionTitle')} />
