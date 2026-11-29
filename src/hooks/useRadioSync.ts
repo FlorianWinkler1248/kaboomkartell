@@ -22,6 +22,7 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import { RADIO_CONFIG } from '@/lib/constants'
 import { computeSyncAction, needsPlaybackKick, reconnectDelayMs, statusForAction, type SyncStatus } from '@/lib/radio-sync-control'
 import { radioPreloader, shouldPreload } from '@/lib/radio-preload'
+import { keepIfEqual } from '@/lib/stable-state'
 import type { PlayerTrack } from '@/types'
 
 /** Radio Sync v3 (ADR-040) — Kill-Switch Stufe 2: pro Gerät ohne Deploy.
@@ -514,8 +515,12 @@ export function useRadioSync(
       const json = (await res.json()) as NowPlayingEnvelope
       const tRecv = Date.now()
       if (!json.success) return null
-      setActiveChannels(json.activeChannels ?? [])
-      setScheduledChannels(json.scheduledChannels ?? null)
+      // Render-Ruhe: jeder Poll liefert neue Listen. Bei gleichem Inhalt bleibt
+      // der alte Bezug, sonst rendern alle Abnehmer des PlayerProviders alle 15 s neu.
+      const nextActive = json.activeChannels ?? []
+      const nextScheduled = json.scheduledChannels ?? null
+      setActiveChannels((prev) => keepIfEqual(prev, nextActive))
+      setScheduledChannels((prev) => keepIfEqual(prev, nextScheduled))
       const serverIso = json.data?.serverTime ?? json.serverTime
       if (serverIso) {
         const samples = offsetSamplesRef.current
@@ -546,7 +551,7 @@ export function useRadioSync(
     if (data.eventType && data.eventType !== 'POOL') {
       setIsLiveEvent(true)
       setLiveStreamUrl(data.streamUrl ?? null)
-      setRadioSlot(data.slot)
+      setRadioSlot((prev) => keepIfEqual(prev, data.slot))
       setRadioNextTrack(null)
       scheduleRef.current = null
       currentTrackIdRef.current = null
@@ -559,7 +564,7 @@ export function useRadioSync(
 
     setIsLiveEvent(false)
     setLiveStreamUrl(null)
-    setRadioSlot(data.slot)
+    setRadioSlot((prev) => keepIfEqual(prev, data.slot))
     // Agency-Loop: Herkunft + Fenster-ID des laufenden Tracks übernehmen (vom Server
     // durchgereicht; deterministischer Pfad liefert null). Der MiniPlayer-Effect liest
     // diese beim Track-Wechsel für die Pick-Erkennung.
@@ -568,7 +573,7 @@ export function useRadioSync(
 
     const currentTrack = toPlayerTrack(data.track)
     const nextTrack = toPlayerTrack(data.nextTrack)
-    setRadioNextTrack(nextTrack)
+    setRadioNextTrack((prev) => keepIfEqual(prev, nextTrack))
 
     if (!currentTrack) return
 

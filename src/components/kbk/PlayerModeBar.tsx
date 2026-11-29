@@ -28,7 +28,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { usePlayer } from '@/components/providers/PlayerProvider';
+import { usePlayer, usePlayerCurrentTime } from '@/components/providers/PlayerProvider';
 import PlayerBarShell from './PlayerBarShell';
 import PlayerQueueDrawer from './PlayerQueueDrawer';
 import { PixelIcon } from './icons';
@@ -50,6 +50,8 @@ export default function PlayerModeBar() {
     audio, playlist, analyser, hasQueue,
     handleTogglePlay, handleNext, handlePrev, returnToRadio,
   } = usePlayer();
+  // Abspielzeit aus dem eigenen Context: nur diese Leiste tickt je Sekunde.
+  const currentTime = usePlayerCurrentTime();
 
   const [queueOpen, setQueueOpen] = useState(false);
   // Klappe „Mehr" (nur schmal). ESC schließt sie.
@@ -71,7 +73,7 @@ export default function PlayerModeBar() {
 
   const current = audio.currentTrack;
   const duration = audio.duration || current?.duration || 0;
-  const progressPct = duration > 0 ? Math.min(100, (audio.currentTime / duration) * 100) : 0;
+  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   const seekToClientX = useCallback((clientX: number, el: HTMLElement) => {
     if (duration <= 0) return;
@@ -311,8 +313,8 @@ export default function PlayerModeBar() {
         aria-label={t('progress.label')}
         aria-valuemin={0}
         aria-valuemax={Math.round(duration)}
-        aria-valuenow={Math.round(audio.currentTime)}
-        aria-valuetext={`${formatTime(audio.currentTime)} / ${formatTime(duration)}`}
+        aria-valuenow={Math.round(currentTime)}
+        aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
         onKeyDown={onProgressKeyDown}
         onClick={(e) => seekToClientX(e.clientX, e.currentTarget)}
         style={{
@@ -422,7 +424,7 @@ export default function PlayerModeBar() {
             whiteSpace: 'nowrap',
           }}
         >
-          {formatTime(audio.currentTime)} / {formatTime(duration)}
+          {formatTime(currentTime)} / {formatTime(duration)}
         </div>
 
         {/* Transport */}

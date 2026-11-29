@@ -144,10 +144,19 @@ export default function ScheduleView({
     }
     load();
     // Alle 20s auffrischen — nah am Radio-Poll, ohne Last zu erzeugen.
-    const id = window.setInterval(load, 20000);
+    // Verdeckter Tab pollt nicht (Phase 5); beim Zurückkommen sofort einmal holen.
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      load();
+    }, 20000);
+    const onVis = () => {
+      if (!document.hidden) load();
+    };
+    document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelled = true;
       window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
     };
   }, [channels]);
 

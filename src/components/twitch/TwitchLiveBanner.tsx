@@ -11,13 +11,15 @@
  * Wenn der Channel offline ist oder kein Channel konfiguriert ist, rendert
  * der Banner nichts — bleibt komplett unsichtbar.
  *
- * Polling 30s. Server-API hat selbst 30s-Cache vor Helix, also 1 Helix-Call
- * pro Server pro Minute pro Browser.
+ * Polling 30s über den geteilten Poll (live-status-poll.ts, auch von der
+ * Artists-Karte genutzt; pausiert bei verdecktem Tab). Server-API hat selbst
+ * 30s-Cache vor Helix, also 1 Helix-Call pro Server pro Minute pro Browser.
  */
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { twitchLiveStatusPoller } from './live-status-poll';
 
 type LiveResponse = {
   configured: boolean;
@@ -28,31 +30,18 @@ type LiveResponse = {
   gameName?: string | null;
 };
 
-const POLL_MS = 30_000;
-
 export function TwitchLiveBanner() {
   const t = useTranslations('widgetsUi');
   const [data, setData] = useState<LiveResponse | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function poll() {
-      try {
-        const res = await fetch('/api/twitch/live-status');
-        if (!res.ok) return;
-        const json: LiveResponse = await res.json();
-        if (!cancelled) setData(json);
-      } catch {
-        /* silent — Banner verschwindet einfach bei Netzwerkfehler */
-      }
-    }
-    poll();
-    const id = setInterval(poll, POLL_MS);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, []);
+  useEffect(
+    () =>
+      twitchLiveStatusPoller.subscribe((result) => {
+        // Fehler still übergehen: der letzte Stand bleibt stehen.
+        if (result.ok) setData(result.data as LiveResponse);
+      }),
+    []
+  );
 
   if (!data?.configured || !data.live || !data.channel) return null;
 
