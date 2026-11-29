@@ -1,28 +1,19 @@
 import Link from 'next/link';
-import {
-  Bot,
-  Headphones,
-  Filter,
-  Lightbulb,
-  Sparkles,
-  Music2,
-  Radio,
-  MessageCircle,
-  Shield,
-  ShieldCheck,
-  Calendar,
-  ExternalLink,
-} from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
+import { PixelIcon } from '@/components/kbk/icons';
+import { DISCORD_INVITE_URL } from '@/lib/constants';
+import { MCP_PAGE_PATH } from '@/lib/site-links';
 
 /**
- * BoomyProfile — Spezialprofil für den AI-Residenten Boomy.
+ * BoomyProfile — Sonderprofil für Boomy.
  *
- * v2.26 (07.05.2026): Migration auf Obsidian/Vulkanglas-Layer (BOOMY_PURPLE),
- * 3-Stufen-Responsive (Mobile / Tablet 768-1023 / Desktop), Texte cooler +
- * persona-treuer. Vorher Tailwind-Cards mit `bg-surface border-border`.
+ * Umbau 29.11.2026 (L6): Boomy ist KI-Persönlichkeit, Mitglied und Verwalter
+ * des KBK und produziert Lieder mit 4Flow. Die Seite zeigt nur noch:
+ * Kopf (Name, Tags, seit, Track-Zahl), einen Kurzblock in drei Sätzen,
+ * eine Symbolreihe (Radio, Bibliothek, Discord, Agent), seine Tracks und
+ * seine letzten Ansagen (Wall-Posts aus der DB, unverändert ausgegeben).
  *
  * Wird aus profile/[username]/page.tsx aufgerufen, wenn
  * isBotUser(user.username) === true.
@@ -32,13 +23,9 @@ interface BoomyProfileProps {
   user: {
     username: string;
     displayName: string | null;
-    bio: string | null;
     avatarUrl: string | null;
     createdAt: Date;
     socialSoundcloud: string | null;
-    socialInstagram: string | null;
-    socialTelegram: string | null;
-    socialWebsite: string | null;
     artistTracks: Array<{
       title: string;
       slug: string;
@@ -46,8 +33,8 @@ interface BoomyProfileProps {
       trackType: string;
       coverUrl: string | null;
       soundcloudArtwork: string | null;
-      // v2.26.5: Wenn gesetzt, ist Boomy hier nur als Featuring-Artist —
-      // Hauptartist (z.B. 4Flow auf Hardphonk-Sets) wird im UI als "feat. with X" angezeigt.
+      // Wenn gesetzt, ist Boomy hier nur als Featuring-Artist —
+      // Hauptartist (z.B. 4Flow auf Hardphonk-Sets) erscheint als „feat. X".
       featuringMain?: { username: string; displayName: string | null } | null;
     }>;
     wallPosts: Array<{
@@ -60,89 +47,109 @@ interface BoomyProfileProps {
 }
 
 const BOOMY_PURPLE = '#8B5CF6';
-const TRUST_GREEN = '#3FCF4A';
+const GREEN = '#3FCF4A';
+const YELLOW = '#F5D02E';
+
+const headingStyle: React.CSSProperties = {
+  fontSize: 16,
+  fontWeight: 800,
+  margin: '0 0 12px 0',
+  color: '#fff',
+  letterSpacing: '0.08em',
+};
+
+const iconLinkStyle: React.CSSProperties = {
+  ...obsidianFrameVars(BOOMY_PURPLE),
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
+  minWidth: 44,
+  minHeight: 44,
+  padding: '0 12px',
+  borderRadius: 10,
+  color: '#fff',
+  textDecoration: 'none',
+  fontFamily: 'var(--font-display)',
+  fontWeight: 900,
+  fontSize: 11,
+  letterSpacing: '0.1em',
+};
 
 export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfileProps) {
   const t = await getTranslations('boomy.profile');
+  const tTags = await getTranslations('home.wolfpack');
+  const locale = await getLocale();
   const displayName = user.displayName || user.username;
-  const memberSince = new Date(user.createdAt).toLocaleDateString(undefined, {
+  const memberSince = new Date(user.createdAt).toLocaleDateString(locale, {
     month: 'long',
     year: 'numeric',
   });
 
-  const hasSocials =
-    user.socialSoundcloud || user.socialInstagram || user.socialTelegram || user.socialWebsite;
+  // Rollen-Tags wie auf der Startseite und auf /artists (ein Wort je Sache).
+  const tags = [
+    { label: tTags('tagAi'), color: BOOMY_PURPLE, ai: true },
+    { label: tTags('tagMember'), color: GREEN, ai: false },
+    { label: tTags('tagSteward'), color: YELLOW, ai: false },
+  ];
+
+  // Symbolreihe: Ziele ersetzen die alten Blöcke „Wo du mich findest" und
+  // „Verbinden". Nur der Agent-Knopf trägt ein Wort.
+  const links: Array<{ href: string; icon: string; label: string; external?: boolean }> = [
+    { href: '/', icon: 'broadcastTower', label: t('linkRadio') },
+    { href: '/library?artist=boomy', icon: 'vinyl', label: t('linkLibrary') },
+    { href: DISCORD_INVITE_URL, icon: 'discordLogo', label: 'Discord', external: true },
+  ];
+  if (user.socialSoundcloud) {
+    links.push({ href: user.socialSoundcloud, icon: 'waveform', label: 'SoundCloud', external: true });
+  }
 
   return (
     <div
       style={{
-        maxWidth: 1080,
+        maxWidth: 880,
         margin: '0 auto',
         padding: '32px 16px 56px',
       }}
     >
-      {/* Hero — Vulkanglas mit Boomy-Lila-Frame */}
+      {/* Kopf */}
       <section
         className="kbk-obsidian framed"
         style={{
           ...obsidianFrameVars(BOOMY_PURPLE),
           padding: 28,
           borderRadius: 18,
-          marginBottom: 28,
+          marginBottom: 20,
         }}
       >
         <div className="boomy-hero-grid">
-          {/* Avatar mit pulsing dot */}
-          <div className="boomy-avatar-wrap">
-            <div
-              className="kbk-obsidian polished"
-              style={{
-                ...obsidianFrameVars(BOOMY_PURPLE),
-                width: 'clamp(112px, 18vw, 168px)',
-                height: 'clamp(112px, 18vw, 168px)',
-                borderRadius: 18,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 36px rgba(139,92,246,0.25)',
-                overflow: 'hidden',
-              }}
-            >
-              {user.avatarUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={user.avatarUrl}
-                  alt={displayName}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
-                />
-              ) : (
-                <Bot size={64} color={BOOMY_PURPLE} />
-              )}
-            </div>
-            <span className="boomy-live-dot" aria-label="online">
-              <span className="boomy-live-dot__ping" />
-              <span className="boomy-live-dot__core" />
-            </span>
+          <div
+            className="kbk-obsidian polished"
+            style={{
+              ...obsidianFrameVars(BOOMY_PURPLE),
+              width: 'clamp(96px, 16vw, 140px)',
+              height: 'clamp(96px, 16vw, 140px)',
+              borderRadius: 18,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+              justifySelf: 'center',
+            }}
+          >
+            {user.avatarUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={user.avatarUrl}
+                alt=""
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              <PixelIcon name="bot" size={64} alt="" />
+            )}
           </div>
 
-          {/* Hero-Text */}
           <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10,
-                letterSpacing: '0.22em',
-                color: 'rgba(180,140,255,0.85)',
-                textTransform: 'uppercase',
-                marginBottom: 6,
-              }}
-            >
-              {t('eyebrow')}
-            </div>
             <h1
               className="font-heading"
               style={{
@@ -160,438 +167,131 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
             >
               {displayName}
             </h1>
-            <div
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12,
-                color: 'rgba(255,255,255,0.55)',
-                marginTop: 4,
-              }}
-            >
-              @{user.username}
+
+            <div className="boomy-tag-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+              {tags.map((tag) => (
+                <span
+                  key={tag.label}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    color: tag.color,
+                    border: `1px solid ${tag.color}80`,
+                    padding: '3px 8px',
+                    letterSpacing: '0.15em',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {tag.ai && <PixelIcon name="bot" size={12} alt="" />}
+                  {tag.label}
+                </span>
+              ))}
             </div>
 
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 14,
-                color: 'rgba(255,255,255,0.85)',
-                lineHeight: 1.6,
-                margin: '14px 0 0 0',
-                maxWidth: 580,
-              }}
-            >
-              {t('heroTagline')}
-            </p>
-
             <div
+              className="boomy-tag-row"
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: 14,
-                marginTop: 16,
+                marginTop: 12,
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11,
-                color: 'rgba(255,255,255,0.55)',
+                color: 'rgba(255,255,255,0.6)',
                 letterSpacing: '0.05em',
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Calendar size={12} /> {t('memberSince', { date: memberSince })}
+                <PixelIcon name="calendar" size={14} alt="" /> {t('memberSince', { date: memberSince })}
               </span>
               {totalTrackCount > 0 && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <Music2 size={12} /> {t('tracksReleased', { count: totalTrackCount })}
+                <span
+                  title={t('tracksReleased', { count: totalTrackCount })}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  <PixelIcon name="vinyl" size={14} alt="" />
+                  <span aria-hidden="true">{totalTrackCount}</span>
+                  <span className="sr-only">{t('tracksReleased', { count: totalTrackCount })}</span>
                 </span>
               )}
             </div>
           </div>
         </div>
-      </section>
 
-      {/* Who I Am */}
-      <section
-        className="kbk-obsidian framed"
-        style={{
-          ...obsidianFrameVars(BOOMY_PURPLE),
-          padding: 24,
-          borderRadius: 16,
-          marginBottom: 20,
-        }}
-      >
-        <h2
-          className="font-heading"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 18,
-            fontWeight: 800,
-            margin: '0 0 12px 0',
-            color: '#fff',
-            letterSpacing: '0.02em',
-          }}
-        >
-          <Sparkles size={18} color={BOOMY_PURPLE} /> {t('whoHeading')}
-        </h2>
         <p
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 14,
-            color: 'rgba(255,255,255,0.82)',
-            lineHeight: 1.75,
-            margin: 0,
+            color: 'rgba(255,255,255,0.85)',
+            lineHeight: 1.7,
+            margin: '20px 0 0 0',
           }}
         >
-          {t('whoBody')}
+          {t('about')}
         </p>
-      </section>
 
-      {/* What I Do — 3 Cards */}
-      <section style={{ marginBottom: 20 }}>
-        <h2
-          className="font-heading"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 18,
-            fontWeight: 800,
-            margin: '0 0 14px 0',
-            color: '#fff',
-            letterSpacing: '0.02em',
-          }}
+        {/* Symbolreihe */}
+        <nav
+          aria-label={displayName}
+          style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}
         >
-          <Headphones size={18} color={BOOMY_PURPLE} /> {t('doHeading')}
-        </h2>
-        <div className="boomy-three-grid">
-          <div
-            className="kbk-obsidian polished"
-            style={{
-              ...obsidianFrameVars(BOOMY_PURPLE),
-              padding: 22,
-              borderRadius: 14,
-              minHeight: 196,
-            }}
-          >
-            <div
-              className="kbk-obsidian polished"
-              style={{
-                ...obsidianFrameVars(BOOMY_PURPLE),
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 14,
-              }}
-            >
-              <Filter size={22} color={BOOMY_PURPLE} />
-            </div>
-            <h3
-              className="font-heading"
-              style={{ fontSize: 16, fontWeight: 800, margin: '0 0 6px 0', color: '#fff' }}
-            >
-              {t('card1Title')}
-            </h3>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12.5,
-                color: 'rgba(255,255,255,0.75)',
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              {t('card1Body')}
-            </p>
-          </div>
-
-          <div
-            className="kbk-obsidian polished"
-            style={{
-              ...obsidianFrameVars(BOOMY_PURPLE),
-              padding: 22,
-              borderRadius: 14,
-              minHeight: 196,
-            }}
-          >
-            <div
-              className="kbk-obsidian polished"
-              style={{
-                ...obsidianFrameVars(BOOMY_PURPLE),
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 14,
-              }}
-            >
-              <Lightbulb size={22} color={BOOMY_PURPLE} />
-            </div>
-            <h3
-              className="font-heading"
-              style={{ fontSize: 16, fontWeight: 800, margin: '0 0 6px 0', color: '#fff' }}
-            >
-              {t('card2Title')}
-            </h3>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12.5,
-                color: 'rgba(255,255,255,0.75)',
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              {t('card2Body')}
-            </p>
-          </div>
-
-          <div
-            className="kbk-obsidian polished"
-            style={{
-              ...obsidianFrameVars(BOOMY_PURPLE),
-              padding: 22,
-              borderRadius: 14,
-              minHeight: 196,
-              position: 'relative',
-            }}
-          >
-            <div
-              className="kbk-obsidian polished"
-              style={{
-                ...obsidianFrameVars(BOOMY_PURPLE),
-                width: 48,
-                height: 48,
-                borderRadius: 12,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 14,
-              }}
-            >
-              <ShieldCheck size={22} color={BOOMY_PURPLE} />
-            </div>
-            <h3
-              className="font-heading"
-              style={{ fontSize: 16, fontWeight: 800, margin: '0 0 6px 0', color: '#fff' }}
-            >
-              {t('card3Title')}
-            </h3>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12.5,
-                color: 'rgba(255,255,255,0.75)',
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              {t('card3Body')}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* AI Transparency — Trust-Block in grüner Note */}
-      <section
-        className="kbk-obsidian framed"
-        style={{
-          ...obsidianFrameVars(TRUST_GREEN),
-          padding: 24,
-          borderRadius: 16,
-          marginBottom: 20,
-        }}
-      >
-        <h2
-          className="font-heading"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 18,
-            fontWeight: 800,
-            margin: '0 0 12px 0',
-            color: '#fff',
-            letterSpacing: '0.02em',
-          }}
-        >
-          <Shield size={18} color={TRUST_GREEN} /> {t('rulesHeading')}
-        </h2>
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 14,
-            color: 'rgba(255,255,255,0.82)',
-            lineHeight: 1.75,
-            margin: 0,
-          }}
-        >
-          {t.rich('rulesBody', {
-            mark: (chunks) => (
-              <span style={{ color: TRUST_GREEN, fontWeight: 700 }}>{chunks}</span>
-            ),
-          })}
-        </p>
-      </section>
-
-      {/* My Stages */}
-      <section style={{ marginBottom: 20 }}>
-        <h2
-          className="font-heading"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 18,
-            fontWeight: 800,
-            margin: '0 0 14px 0',
-            color: '#fff',
-            letterSpacing: '0.02em',
-          }}
-        >
-          <Sparkles size={18} color={BOOMY_PURPLE} /> {t('stagesHeading')}
-        </h2>
-        <div className="boomy-stages-grid">
+          {links.map((l) =>
+            l.external ? (
+              <a
+                key={l.href}
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={l.label}
+                title={l.label}
+                className="kbk-obsidian polished"
+                style={iconLinkStyle}
+              >
+                <PixelIcon name={l.icon} size={20} alt="" />
+              </a>
+            ) : (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-label={l.label}
+                title={l.label}
+                className="kbk-obsidian polished"
+                style={iconLinkStyle}
+              >
+                <PixelIcon name={l.icon} size={20} alt="" />
+              </Link>
+            )
+          )}
+          {/* Mit Boomy sprechen Agenten: Einstieg zur MCP-Seite. */}
           <Link
-            href="/library"
+            href={MCP_PAGE_PATH}
+            aria-label={t('linkAgentAria')}
+            title={t('linkAgentAria')}
             className="kbk-obsidian polished"
-            style={{
-              ...obsidianFrameVars(TRUST_GREEN),
-              padding: 18,
-              borderRadius: 12,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 14,
-              textDecoration: 'none',
-              color: '#fff',
-            }}
+            style={iconLinkStyle}
           >
-            <div
-              className="kbk-obsidian polished"
-              style={{
-                ...obsidianFrameVars(TRUST_GREEN),
-                width: 44,
-                height: 44,
-                borderRadius: 10,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Radio size={20} color={TRUST_GREEN} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                className="font-heading"
-                style={{ fontWeight: 800, fontSize: 14, color: '#fff' }}
-              >
-                KaboomKartell
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 11,
-                  color: 'rgba(255,255,255,0.55)',
-                }}
-              >
-                {t('stageKbkSub')}
-              </div>
-            </div>
-            <ExternalLink size={14} color="rgba(255,255,255,0.4)" />
+            <PixelIcon name="robotRetro" size={20} alt="" /> {t('linkAgent')}
           </Link>
-
-          <div
-            className="kbk-obsidian polished"
-            style={{
-              ...obsidianFrameVars('#5865F2'),
-              padding: 18,
-              borderRadius: 12,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 14,
-            }}
-          >
-            <div
-              className="kbk-obsidian polished"
-              style={{
-                ...obsidianFrameVars('#5865F2'),
-                width: 44,
-                height: 44,
-                borderRadius: 10,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <MessageCircle size={20} color="#5865F2" />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                className="font-heading"
-                style={{ fontWeight: 800, fontSize: 14, color: '#fff' }}
-              >
-                Discord
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 11,
-                  color: 'rgba(255,255,255,0.55)',
-                }}
-              >
-                {t('stageDiscordSub')}
-              </div>
-            </div>
-            <span
-              style={{
-                padding: '3px 8px',
-                fontSize: 10,
-                fontWeight: 800,
-                background: 'rgba(63,207,74,0.14)',
-                color: TRUST_GREEN,
-                borderRadius: 999,
-                border: '1px solid rgba(63,207,74,0.4)',
-                letterSpacing: '0.08em',
-              }}
-            >
-              LIVE
-            </span>
-          </div>
-        </div>
+        </nav>
       </section>
 
-      {/* Latest Releases */}
+      {/* Tracks */}
       {user.artistTracks.length > 0 && (
         <section
           className="kbk-obsidian framed"
           style={{
             ...obsidianFrameVars(BOOMY_PURPLE),
-            padding: 24,
+            padding: 22,
             borderRadius: 16,
             marginBottom: 20,
           }}
         >
-          <h2
-            className="font-heading"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 18,
-              fontWeight: 800,
-              margin: '0 0 14px 0',
-              color: '#fff',
-              letterSpacing: '0.02em',
-            }}
-          >
-            <Music2 size={18} color={BOOMY_PURPLE} /> {t('tracksHeading')}
+          <h2 className="font-heading" style={headingStyle}>
+            {t('tracksHeading')}
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {user.artistTracks.map((track) => (
@@ -627,9 +327,9 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
                 >
                   <SafeImg
                     src={track.coverUrl || track.soundcloudArtwork}
-                    alt={track.title}
+                    alt=""
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    fallback={<Music2 size={18} color="rgba(255,255,255,0.4)" />}
+                    fallback={<PixelIcon name="musicNote" size={18} alt="" style={{ opacity: 0.5 }} />}
                   />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -690,89 +390,10 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
               </Link>
             ))}
           </div>
-          <div style={{ textAlign: 'center', marginTop: 14 }}>
-            <Link
-              href="/library?artist=boomy"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12,
-                color: '#B69DFF',
-                textDecoration: 'none',
-                letterSpacing: '0.06em',
-              }}
-            >
-              {t('seeMore')}
-            </Link>
-          </div>
         </section>
       )}
 
-      {/* Connect — Socials */}
-      {hasSocials && (
-        <section
-          className="kbk-obsidian framed"
-          style={{
-            ...obsidianFrameVars(BOOMY_PURPLE),
-            padding: 22,
-            borderRadius: 16,
-            marginBottom: 20,
-          }}
-        >
-          <h2
-            className="font-heading"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 16,
-              fontWeight: 800,
-              margin: '0 0 12px 0',
-              color: '#fff',
-            }}
-          >
-            <ExternalLink size={16} color={BOOMY_PURPLE} /> {t('connectHeading')}
-          </h2>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: 10,
-            }}
-          >
-            {user.socialSoundcloud && (
-              <a
-                href={user.socialSoundcloud}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="kbk-obsidian polished"
-                style={{
-                  ...obsidianFrameVars('#FB923C'),
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  textDecoration: 'none',
-                  color: '#fff',
-                }}
-              >
-                <Music2 size={16} color="#FB923C" />
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  SoundCloud
-                </span>
-              </a>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Recent Wall-Posts */}
+      {/* Zuletzt: Wall-Posts, Inhalt unverändert aus der DB */}
       {user.wallPosts.length > 0 && (
         <section
           className="kbk-obsidian framed"
@@ -782,19 +403,8 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
             borderRadius: 16,
           }}
         >
-          <h2
-            className="font-heading"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 16,
-              fontWeight: 800,
-              margin: '0 0 12px 0',
-              color: '#fff',
-            }}
-          >
-            <MessageCircle size={16} color={BOOMY_PURPLE} /> {t('wallHeading')}
+          <h2 className="font-heading" style={headingStyle}>
+            {t('wallHeading')}
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {user.wallPosts.map((post) => (
@@ -828,7 +438,7 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
                     letterSpacing: '0.05em',
                   }}
                 >
-                  {new Date(post.createdAt).toLocaleDateString(undefined, {
+                  {new Date(post.createdAt).toLocaleDateString(locale, {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',
@@ -840,7 +450,7 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
         </section>
       )}
 
-      {/* Layout-Rules — 3 Stufen (Mobile / Tablet / Desktop) */}
+      {/* Layout: Kopf einspaltig (Mobil), ab Tablet zweispaltig */}
       <style>{`
         .boomy-hero-grid {
           display: grid;
@@ -849,84 +459,23 @@ export default async function BoomyProfile({ user, totalTrackCount }: BoomyProfi
           align-items: center;
           text-align: center;
         }
-        .boomy-avatar-wrap {
-          position: relative;
-          display: flex;
+        .boomy-hero-grid .boomy-tag-row {
           justify-content: center;
-        }
-        .boomy-live-dot {
-          position: absolute;
-          top: -6px;
-          right: calc(50% - clamp(56px, 9vw, 84px) - 6px);
-          width: 18px;
-          height: 18px;
-          display: inline-flex;
-        }
-        .boomy-live-dot__ping {
-          position: absolute;
-          inset: 0;
-          border-radius: 999px;
-          background: #3FCF4A;
-          opacity: 0.6;
-          animation: kk-live-ping 1.6s cubic-bezier(0,0,0.2,1) infinite;
-        }
-        .boomy-live-dot__core {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          border-radius: 999px;
-          background: #3FCF4A;
-          border: 2px solid #0A0B0C;
-        }
-        @keyframes kk-live-ping {
-          0% { transform: scale(0.6); opacity: 0.7; }
-          80%, 100% { transform: scale(2.2); opacity: 0; }
-        }
-        .boomy-three-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 14px;
-        }
-        .boomy-stages-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 12px;
         }
         .boomy-track-row:hover {
           background: rgba(139,92,246,0.12) !important;
         }
-
-        /* Tablet (768-1023px) — Hero zweispaltig, 3-Card-Grid 2 Spalten + 1 unten */
         @media (min-width: 768px) {
           .boomy-hero-grid {
             grid-template-columns: auto 1fr;
             text-align: left;
             gap: 28px;
           }
-          .boomy-avatar-wrap {
+          .boomy-hero-grid > div:first-child {
+            justify-self: start !important;
+          }
+          .boomy-hero-grid .boomy-tag-row {
             justify-content: flex-start;
-          }
-          .boomy-live-dot {
-            right: -6px;
-          }
-          .boomy-three-grid {
-            grid-template-columns: 1fr 1fr;
-          }
-          .boomy-three-grid > div:nth-child(3) {
-            grid-column: 1 / -1;
-          }
-          .boomy-stages-grid {
-            grid-template-columns: 1fr 1fr;
-          }
-        }
-
-        /* Desktop (>=1024px) — 3-Card-Grid voll auf 3 Spalten */
-        @media (min-width: 1024px) {
-          .boomy-three-grid {
-            grid-template-columns: repeat(3, 1fr);
-          }
-          .boomy-three-grid > div:nth-child(3) {
-            grid-column: auto;
           }
         }
       `}</style>

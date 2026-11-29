@@ -20,6 +20,8 @@ export const VANITY_MIN = {
   aura24h: 25,
   /** „Artists on board" (LiveStats). */
   artists: 4,
+  /** Öffentliche Tracks gesamt (/about). */
+  tracks: 20,
   /** Crowd-Control: Gesamt-Stimmen im aktuellen Fenster („N cast" + Pro-Track-Zahlen). */
   votesCast: 5,
   /** Aura/Sus/Votes pro Track (VotingStats, Cockpit). */
