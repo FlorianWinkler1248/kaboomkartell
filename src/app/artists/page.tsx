@@ -347,13 +347,9 @@ export default async function PackPage() {
         </section>
       )}
 
-      {/* Live (Twitch-Live-Status). Der Anker ist das Ziel des Live-Banners:
-          seit die Leiste keinen LIVE-Tab mehr trägt, ist das hier die Stelle,
-          an der man den Stream tatsächlich sieht. */}
-      <section id="live" style={{ scrollMarginTop: 96 }}>
-        <SectionLabel label={t('liveStreamsLabel')} color={RED} />
-        <ArtistsLiveStreamCard />
-      </section>
+      {/* Live (Twitch-Live-Status). Die Karte rendert Abschnitt, Anker #live
+          (Ziel des Live-Banners) und Überschrift nur, solange jemand live ist. */}
+      <ArtistsLiveStreamCard header={<SectionLabel label={t('liveStreamsLabel')} color={RED} />} />
     </main>
   );
 }

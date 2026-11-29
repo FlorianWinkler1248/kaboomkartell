@@ -3,7 +3,7 @@
 /**
  * TrackDetailClient — Client-Component für die Track-Detail-Seite (Cockpit-Style v2.27).
  *
- * Zeigt Track-Artwork, Info, Play-Button (mit PlayerProvider-Integration),
+ * Zeigt Track-Artwork, Info, Play-Symbol (mit PlayerProvider-Integration),
  * SoundCloud-Embed für SC-Tracks, Beschreibung und verwandte Tracks.
  *
  * Visual-Drift-Migration: kompletter Switch von Tailwind-Utility-Klassen auf
@@ -18,16 +18,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { showVanity } from '@/lib/vanity';
 import {
-  Play,
-  Pause,
   Music2,
   Clock,
   Disc3,
   Activity,
-  BarChart3,
-  ArrowLeft,
-  Share2,
 } from 'lucide-react';
+import { PixelIcon } from '@/components/kbk/icons';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import SoundCloudEmbed from '@/components/player/SoundCloudEmbed';
@@ -143,40 +139,25 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
       }}
     >
       <div style={{ width: '100%', maxWidth: 960, margin: '0 auto' }}>
-        {/* Zurück-Link — Mono-Slug-Pattern */}
+        {/* Zurück zur Bibliothek: Pfeil-Symbol, das Wort steht in aria-label und title */}
         <Link
           href="/library"
+          aria-label={t('backToLibrary')}
+          title={t('backToLibrary')}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 8,
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: 'rgba(255,255,255,0.6)',
-            letterSpacing: '0.15em',
-            textTransform: 'uppercase',
-            textDecoration: 'none',
-            marginBottom: 24,
+            justifyContent: 'center',
+            width: 44,
+            height: 44,
+            marginBottom: 10,
           }}
         >
-          <ArrowLeft size={14} />
-          <span>{t('backToLibrary')}</span>
+          <PixelIcon name="arrowLeft" size={16} alt="" />
         </Link>
 
-        {/* Cockpit-Header — Slug + H1 + Mono-Sub */}
+        {/* Kopf: H1 + Artist */}
         <div style={{ marginBottom: 28 }}>
-          <p
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: '#3FCF4A',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              margin: '0 0 10px',
-            }}
-          >
-            {t('eyebrowTrack')}
-          </p>
           <h1
             style={{
               fontFamily: 'var(--font-display)',
@@ -408,6 +389,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                 {/* Vanity-Gate: Play-Count erst ab echtem Wert (sonst „0 plays"). */}
                 {showVanity(track.playCount, 'playCount') && (
                   <span
+                    title={t('playCount', { count: track.playCount })}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -422,8 +404,8 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                       textTransform: 'uppercase',
                     }}
                   >
-                    <BarChart3 size={12} />
-                    {t('playCount', { count: track.playCount })}
+                    <PixelIcon name="headphones" size={16} alt="" />
+                    {track.playCount}
                   </span>
                 )}
               </div>
@@ -432,17 +414,14 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <button
                   onClick={handlePlay}
+                  aria-label={showPause ? t('pause') : t('playTrack')}
+                  title={showPause ? t('pause') : t('playTrack')}
                   style={{
                     background: isSoundcloud ? '#F57C00' : '#3FCF4A',
                     color: '#0A0B0C',
                     border: 'none',
-                    padding: '12px 22px',
+                    padding: '12px 28px',
                     minHeight: 48,
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 900,
-                    fontSize: 13,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -454,32 +433,26 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                     clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
                   }}
                 >
-                  {showPause ? <Pause size={18} /> : <Play size={18} />}
-                  {showPause ? t('pause') : t('playTrack')}
+                  <PixelIcon name={showPause ? 'pause' : 'play'} size={24} alt="" />
                 </button>
 
                 <button
                   onClick={handleShare}
+                  aria-label={t('shareTitle')}
                   title={t('shareTitle')}
                   style={{
                     background: 'transparent',
-                    color: '#3FCF4A',
                     border: '1px solid rgba(63,207,74,0.4)',
-                    padding: '12px 18px',
-                    minHeight: 48,
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 900,
-                    fontSize: 12,
-                    letterSpacing: '0.15em',
-                    textTransform: 'uppercase',
+                    width: 48,
+                    height: 48,
+                    padding: 0,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 8,
+                    justifyContent: 'center',
                   }}
                 >
-                  <Share2 size={16} />
-                  {t('share')}
+                  <PixelIcon name="link" size={20} alt="" />
                 </button>
               </div>
             </div>
@@ -503,18 +476,6 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
         {/* Beschreibung */}
         {track.description && (
           <div style={{ marginBottom: 24 }}>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 11,
-                color: '#3FCF4A',
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                margin: '0 0 12px',
-              }}
-            >
-              {t('eyebrowAbout')}
-            </p>
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
@@ -551,18 +512,6 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
         {/* Verwandte Tracks */}
         {relatedTracks.length > 0 && (
           <div style={{ marginBottom: 28 }}>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 11,
-                color: '#3FCF4A',
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                margin: '0 0 12px',
-              }}
-            >
-              {t('eyebrowRelated')}
-            </p>
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
@@ -689,29 +638,6 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
           </div>
         )}
 
-        {/* Footer-Link */}
-        <div
-          style={{
-            textAlign: 'center',
-            paddingTop: 20,
-            borderTop: '1px solid rgba(255,255,255,0.08)',
-          }}
-        >
-          <Link
-            href="/library"
-            style={{
-              color: '#3FCF4A',
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
-              fontSize: 12,
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
-              textDecoration: 'none',
-            }}
-          >
-            {t('openFullPlayer')} &rarr;
-          </Link>
-        </div>
       </div>
     </section>
   );

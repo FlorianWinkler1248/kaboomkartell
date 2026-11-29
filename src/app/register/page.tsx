@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { IcoUser, IcoLoading } from '@/components/kbk/icons';
+import { IcoUser, IcoLoading, PixelIcon } from '@/components/kbk/icons';
 import { PasswordField } from '@/components/kbk/PasswordField';
 import { validatePasswordStrength } from '@/lib/password-policy';
 
@@ -112,17 +112,6 @@ export default function RegisterPage() {
     >
       <div style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <p
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: '#E63B2E',
-              letterSpacing: '0.2em',
-              margin: '0 0 10px',
-            }}
-          >
-            {t('kicker')}
-          </p>
           <h1
             style={{
               fontFamily: 'var(--font-display)',
@@ -135,9 +124,8 @@ export default function RegisterPage() {
               textTransform: 'uppercase',
             }}
           >
-            {t('headingLead')}{' '}
             <span style={{ color: '#E63B2E', textShadow: '0 0 24px #E63B2E' }}>
-              KARTELL
+              {t('heading')}
             </span>
           </h1>
         </div>
@@ -185,7 +173,6 @@ export default function RegisterPage() {
               type="text"
               value={formData.realName}
               onChange={(e) => updateField('realName', e.target.value)}
-              placeholder={t('realNamePlaceholder')}
               disabled={isLoading}
               error={getFieldError('realName')}
               autoComplete="name"
@@ -198,7 +185,6 @@ export default function RegisterPage() {
               type="email"
               value={formData.email}
               onChange={(e) => updateField('email', e.target.value)}
-              placeholder={t('emailPlaceholder')}
               disabled={isLoading}
               error={getFieldError('email')}
               autoComplete="email"
@@ -219,7 +205,6 @@ export default function RegisterPage() {
               label={t('confirmPasswordLabel')}
               value={formData.confirmPassword}
               onChange={(v) => updateField('confirmPassword', v)}
-              placeholder={t('confirmPasswordPlaceholder')}
               disabled={isLoading}
               error={getFieldError('confirmPassword')}
               autoComplete="new-password"
@@ -336,7 +321,8 @@ function RegisterSuccess({ email }: { email: string }) {
           padding: '14px 16px',
         }}
       >
-        <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 13, color: '#3FCF4A', letterSpacing: '0.1em', fontWeight: 900 }}>
+        <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 13, color: '#3FCF4A', letterSpacing: '0.1em', fontWeight: 900, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <PixelIcon name="success" size={16} alt="" />
           {t('successTitle')}
         </p>
         <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 1.5 }}>
@@ -380,7 +366,8 @@ function RegisterSuccess({ email }: { email: string }) {
           >
             ×
           </button>
-          <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 13, color: '#F5D02E', letterSpacing: '0.1em', fontWeight: 900, paddingRight: 24 }}>
+          <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 13, color: '#F5D02E', letterSpacing: '0.1em', fontWeight: 900, paddingRight: 24, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <PixelIcon name="shield" size={16} alt="" />
             {t('twoFaTitle')}
           </p>
           <p style={{ margin: '8px 0 0', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 1.5 }}>

@@ -164,32 +164,35 @@ export default function ConnectionsClient({
           {t('lead')}
         </p>
 
-        <ProviderCard meta={PROVIDERS.twitch} link={twitch} configured={twitchConfigured} />
-        <ProviderCard meta={PROVIDERS.discord} link={discord} configured={discordConfigured} />
+        {/* Nicht konfigurierte Anbieter erscheinen nicht; eine bestehende
+            Verknüpfung bleibt sichtbar, damit sie sich trennen lässt. */}
+        {(twitchConfigured || twitch) && (
+          <ProviderCard meta={PROVIDERS.twitch} link={twitch} />
+        )}
+        {(discordConfigured || discord) && (
+          <ProviderCard meta={PROVIDERS.discord} link={discord} />
+        )}
       </div>
     </section>
   );
 }
 
 /**
- * Eine Provider-Zeile (Twitch oder Discord). Drei Zustände:
+ * Eine Provider-Zeile (Twitch oder Discord). Zwei Zustände:
  *  - verbunden     → Handle + Verlinkungsdatum + DISCONNECT
  *  - konfiguriert  → Blurb + CONNECT
- *  - nicht konfig. → Hinweis + deaktivierter "COMING SOON"-Button
+ * Nicht konfigurierte Anbieter rendert die Seite gar nicht (Umbau 29.11.2026).
  */
 function ProviderCard({
   meta,
   link,
-  configured,
 }: {
   meta: ProviderMeta;
   link: LinkedAccount | null;
-  configured: boolean;
 }) {
   const { toast } = useToast();
   const router = useRouter();
   const t = useTranslations('connections');
-  const tp = useTranslations('pagesUi');
   const [busy, setBusy] = useState(false);
 
   const handleConnect = () => {
@@ -257,7 +260,7 @@ function ProviderCard({
                 {t('linkedOn', { date: new Date(link.linkedAt).toLocaleDateString() })}
               </p>
             </>
-          ) : configured ? (
+          ) : (
             <p
               style={{
                 margin: 0,
@@ -267,17 +270,6 @@ function ProviderCard({
               }}
             >
               {t(`blurb.${meta.key}`)}
-            </p>
-          ) : (
-            <p
-              style={{
-                margin: 0,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 13,
-                color: 'rgba(255,255,255,0.55)',
-              }}
-            >
-              {t('notLiveYet')}
             </p>
           )}
         </div>
@@ -303,9 +295,8 @@ function ProviderCard({
         ) : (
           <button
             onClick={handleConnect}
-            disabled={!configured}
             style={{
-              background: configured ? meta.brand : 'rgba(255,255,255,0.12)',
+              background: meta.brand,
               color: '#fff',
               border: 'none',
               padding: '12px 18px',
@@ -313,11 +304,11 @@ function ProviderCard({
               fontWeight: 900,
               fontSize: 12,
               letterSpacing: '0.15em',
-              cursor: configured ? 'pointer' : 'not-allowed',
+              cursor: 'pointer',
               clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)',
             }}
           >
-            {configured ? t('connect', { provider: meta.label }) : tp('comingSoon')}
+            {t('connect', { provider: meta.label })}
           </button>
         )}
       </div>

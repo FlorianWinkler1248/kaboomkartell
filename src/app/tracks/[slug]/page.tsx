@@ -68,17 +68,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = track.description || tMeta('fallbackDescription', { title: track.title, artist: artistName });
 
   return {
-    title: `${track.title} — ${artistName}`,
+    title: `${track.title} · ${artistName}`,
     description,
     openGraph: {
-      title: `${track.title} — ${artistName}`,
+      title: `${track.title} · ${artistName}`,
       description,
       type: 'music.song',
       images: [{ url: image }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${track.title} — ${artistName}`,
+      title: `${track.title} · ${artistName}`,
       description,
       images: [image],
     },

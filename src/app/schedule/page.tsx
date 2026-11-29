@@ -162,7 +162,7 @@ export default async function SchedulePage() {
   return (
     <div style={{ padding: '40px 24px 80px' }}>
       <MusicTabs />
-      <SectionTitle sub="00" level={1} label={t('pageLabel')} title={t('pageTitle')} accent="green" />
+      <SectionTitle level={1} title={t('pageTitle')} />
       {/* ORB + TREAD warten in der Leerstelle — neutral, ohne Rahmen/Linien
           (Design-Regel 12.07., Workflow kbk-dance-sprites). */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 18, marginTop: 4, paddingRight: 10 }}>

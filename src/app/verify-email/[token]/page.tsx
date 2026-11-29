@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { PixelIcon } from '@/components/kbk/icons';
 
 type Status = 'loading' | 'success' | 'already' | 'expired' | 'invalid';
 
@@ -67,9 +68,8 @@ export default function VerifyEmailPage() {
     <section style={pageStyle}>
       <div style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <p style={kickerStyle}>{t('kicker')}</p>
           <h1 style={headingStyle}>
-            {t('headingLead')} <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>{t('headingAccent')}</span>
+            <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>{t('heading')}</span>
           </h1>
         </div>
 
@@ -80,7 +80,8 @@ export default function VerifyEmailPage() {
 
           {status === 'success' && (
             <>
-              <p style={{ ...bodyStyle, color: '#3FCF4A' }}>
+              <p style={{ ...bodyStyle, color: '#3FCF4A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <PixelIcon name="success" size={16} alt="" />
                 {t('successBody')}
               </p>
               <p style={{ ...bodyStyle, marginTop: 12 }}>
@@ -111,7 +112,6 @@ export default function VerifyEmailPage() {
                   type="email"
                   value={resendEmail}
                   onChange={(e) => setResendEmail(e.target.value)}
-                  placeholder={t('emailPlaceholder')}
                   required
                   autoComplete="email"
                   inputMode="email"
@@ -136,17 +136,14 @@ export default function VerifyEmailPage() {
               <p style={{ ...bodyStyle, color: '#E63B2E' }}>
                 {t('invalidBody')}
               </p>
-              <p style={{ ...bodyStyle, marginTop: 12 }}>
-                {t('invalidHint')}
-              </p>
+              <p style={{ ...bodyStyle, marginTop: 12 }}>{t('expiredPrompt')}</p>
               {!resendDone && (
                 <form onSubmit={handleResend} style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <input
                     type="email"
                     value={resendEmail}
                     onChange={(e) => setResendEmail(e.target.value)}
-                    placeholder={t('emailPlaceholder')}
-                    required
+                      required
                     autoComplete="email"
                     inputMode="email"
                     autoCapitalize="none"
@@ -159,7 +156,7 @@ export default function VerifyEmailPage() {
               )}
               {resendDone && (
                 <p style={{ ...bodyStyle, color: '#3FCF4A', marginTop: 12 }}>
-                  {t('resendDoneShort')}
+                  {t('resendDone')}
                 </p>
               )}
             </>
@@ -172,9 +169,6 @@ export default function VerifyEmailPage() {
 
 const pageStyle: React.CSSProperties = {
   minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px',
-};
-const kickerStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-mono)', fontSize: 11, color: '#3FCF4A', letterSpacing: '0.2em', margin: '0 0 10px',
 };
 const headingStyle: React.CSSProperties = {
   fontFamily: 'var(--font-display)', fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 900,

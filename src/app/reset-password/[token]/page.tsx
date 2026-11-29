@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { IcoLoading } from '@/components/kbk/icons';
+import { IcoLoading, PixelIcon } from '@/components/kbk/icons';
 import { PasswordField } from '@/components/kbk/PasswordField';
 import { PASSWORD_POLICY } from '@/lib/password-policy';
 
@@ -87,17 +87,17 @@ export default function ResetPasswordPage() {
     <section style={pageStyle}>
       <div style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <p style={kickerStyle}>{t('kicker')}</p>
           <h1 style={headingStyle}>
-            {t('headingLead')} <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>{t('headingAccent')}</span>
+            <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>{t('heading')}</span>
           </h1>
         </div>
 
         <div className="kbk-obsidian framed" style={cardStyle}>
           {submitted ? (
             <>
-              <p style={{ ...bodyStyle, color: '#3FCF4A' }}>
-                ✓ {t('successUpdated')}
+              <p style={{ ...bodyStyle, color: '#3FCF4A', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <PixelIcon name="success" size={16} alt="" />
+                {t('successUpdated')}
               </p>
             </>
           ) : (
@@ -116,7 +116,6 @@ export default function ResetPasswordPage() {
                 label={t('confirmPasswordLabel')}
                 value={confirmPassword}
                 onChange={setConfirmPassword}
-                placeholder={t('confirmPasswordPlaceholder')}
                 disabled={isLoading}
                 autoComplete="new-password"
                 withStrengthMeter={false}
@@ -125,8 +124,15 @@ export default function ResetPasswordPage() {
                 {isLoading && <IcoLoading size={16} />}
                 {isLoading ? t('updating') : t('updatePassword')}
               </button>
-              <p style={{ marginTop: 4, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>
-                <Link href="/login" style={{ color: '#3FCF4A', textDecoration: 'none' }}>{t('backToSignIn')}</Link>
+              <p style={{ marginTop: 4, textAlign: 'center' }}>
+                <Link
+                  href="/login"
+                  aria-label={t('backToSignIn')}
+                  title={t('backToSignIn')}
+                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44 }}
+                >
+                  <PixelIcon name="arrowLeft" size={16} alt="" />
+                </Link>
               </p>
             </form>
           )}
@@ -138,9 +144,6 @@ export default function ResetPasswordPage() {
 
 const pageStyle: React.CSSProperties = {
   minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px',
-};
-const kickerStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-mono)', fontSize: 11, color: '#3FCF4A', letterSpacing: '0.2em', margin: '0 0 10px',
 };
 const headingStyle: React.CSSProperties = {
   fontFamily: 'var(--font-display)', fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: 900,

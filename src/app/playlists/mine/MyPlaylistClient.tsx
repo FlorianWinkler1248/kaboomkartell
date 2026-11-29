@@ -11,7 +11,7 @@
  *
  * LOCAL-Likes spielen über die eigene Audio-Pipeline (Play All / Zeilen-Play,
  * gleiche Naht wie PlaylistDetailClient). SOUNDCLOUD-Likes leben in einer
- * eigenen „FROM SOUNDCLOUD"-Sektion als Lazy-Embeds — sie laufen nicht im
+ * eigenen SoundCloud-Sektion als Lazy-Embeds — sie laufen nicht im
  * MINE-Channel (kein Auto-Advance durch fremde Player).
  */
 
@@ -19,7 +19,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { Play, Music2, Headphones, X } from 'lucide-react';
+import { Music2, Headphones, X } from 'lucide-react';
+import { PixelIcon } from '@/components/kbk/icons';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { useMyPlaylist, type LikedTrack, type LikeInput } from '@/components/providers/LikesProvider';
 import SoundCloudEmbedLazy from '@/components/player/SoundCloudEmbedLazy';
@@ -100,18 +101,6 @@ export default function MyPlaylistClient() {
     >
       <div style={{ width: '100%', maxWidth: 960 }}>
         {/* Header */}
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: MINE_GREY,
-            letterSpacing: '0.2em',
-            margin: '0 0 10px',
-            textTransform: 'uppercase',
-          }}
-        >
-          /M/ {t('kicker')}
-        </p>
         <h1
           style={{
             fontFamily: 'var(--font-display)',
@@ -130,16 +119,20 @@ export default function MyPlaylistClient() {
         </h1>
         {!isEmpty && (
           <p
+            title={t('likedCount', { count: likes.likedTracks.length })}
             style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
               fontFamily: 'var(--font-mono)',
               fontSize: 12,
               color: 'rgba(255,255,255,0.6)',
               letterSpacing: '0.05em',
               margin: '0 0 24px',
-              textTransform: 'uppercase',
             }}
           >
-            {t('likedCount', { count: likes.likedTracks.length })}
+            <PixelIcon name="auraPulse" size={16} alt="AURA+" />
+            {likes.likedTracks.length}
           </p>
         )}
 
@@ -170,9 +163,13 @@ export default function MyPlaylistClient() {
                 letterSpacing: '0.15em',
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
               }}
             >
-              {t('emptyAnonCta')} →
+              <PixelIcon name="userPlus" size={16} alt="" />
+              {t('emptyAnonCta')}
             </Link>
           </div>
         )}
@@ -198,7 +195,7 @@ export default function MyPlaylistClient() {
                 marginBottom: 8,
               }}
             >
-              {likes.isAnon ? t('emptyAnonTitle') : t('emptyUserTitle')}
+              {t('emptyTitle')}
             </div>
             <p
               style={{
@@ -210,7 +207,7 @@ export default function MyPlaylistClient() {
                 margin: '0 auto',
               }}
             >
-              {likes.isAnon ? t('emptyAnonBody') : t('emptyUserBody')}
+              {t('emptyBody')}
             </p>
             {likes.isAnon && (
               <Link
@@ -233,6 +230,7 @@ export default function MyPlaylistClient() {
                   clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
                 }}
               >
+                <PixelIcon name="userPlus" size={16} alt="" />
                 {t('emptyAnonCta')}
               </Link>
             )}
@@ -244,6 +242,8 @@ export default function MyPlaylistClient() {
           <>
             <button
               onClick={() => playFrom(0)}
+              aria-label={`${t('playAll')} (${localTracks.length})`}
+              title={t('playAll')}
               style={{
                 marginBottom: 14,
                 background: MINE_GREY,
@@ -260,11 +260,10 @@ export default function MyPlaylistClient() {
                 alignItems: 'center',
                 gap: 8,
                 clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
-                textTransform: 'uppercase',
               }}
             >
-              <Play size={16} fill="currentColor" />
-              {t('playAll', { count: localTracks.length })}
+              <PixelIcon name="play" size={16} alt="" />
+              {localTracks.length}
             </button>
 
             <div
@@ -381,7 +380,7 @@ export default function MyPlaylistClient() {
                         }}
                       >
                         {track.artistLabel}
-                        {track.genre ? ` — ${track.genre}` : ''}
+                        {track.genre ? ` · ${track.genre}` : ''}
                       </p>
                     </div>
 
@@ -424,28 +423,21 @@ export default function MyPlaylistClient() {
           <div style={{ marginTop: 28 }}>
             <div
               style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11,
                 color: '#FF5500',
                 letterSpacing: '0.2em',
                 fontWeight: 700,
-                marginBottom: 4,
+                marginBottom: 14,
                 textTransform: 'uppercase',
               }}
             >
-              /SC/ {t('fromSoundcloud')}
+              <PixelIcon name="waveform" size={16} alt="" />
+              SoundCloud
             </div>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: 11,
-                color: 'rgba(255,255,255,0.5)',
-                margin: '0 0 14px',
-                letterSpacing: '0.05em',
-              }}
-            >
-              {t('fromSoundcloudHint')}
-            </p>
             <div
               className="kbk-subpage-grid-3"
               style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}

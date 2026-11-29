@@ -14,6 +14,7 @@
 
 import { createContext, useContext } from 'react';
 import { usePlayer } from '@/components/providers/PlayerProvider';
+import { PixelIcon } from '@/components/kbk/icons';
 import type { PlayerTrack } from '@/types';
 
 const QueueCtx = createContext<PlayerTrack[]>([]);
@@ -98,7 +99,7 @@ export function LibraryRowPlay({
   );
 }
 
-/** „Play All"-CTA über der Liste — spielt die sichtbare (gefilterte) Seite. */
+/** „Alle abspielen" über der Liste: Symbol plus Anzahl, das Wort steht in aria-label und title. */
 export function LibraryPlayAll({ label }: { label: string }) {
   const queue = useContext(QueueCtx);
   const { playTracks } = usePlayer();
@@ -107,6 +108,8 @@ export function LibraryPlayAll({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => playTracks(queue, 0)}
+      aria-label={`${label} (${queue.length})`}
+      title={label}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -122,20 +125,10 @@ export function LibraryPlayAll({ label }: { label: string }) {
         letterSpacing: '0.15em',
         cursor: 'pointer',
         clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
-        textTransform: 'uppercase',
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          width: 0,
-          height: 0,
-          borderLeft: '10px solid #0A0B0C',
-          borderTop: '6px solid transparent',
-          borderBottom: '6px solid transparent',
-        }}
-      />
-      {label} ({queue.length})
+      <PixelIcon name="play" size={16} alt="" />
+      {queue.length}
     </button>
   );
 }

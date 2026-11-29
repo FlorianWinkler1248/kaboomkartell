@@ -326,6 +326,17 @@ export const PLAYLIST_TYPE_LABELS: Record<string, string> = {
   'human-only': 'Human Only',
 };
 
+/**
+ * Öffentliche Typ-Etiketten der Rotations-Playlists: Schlüssel im Namensraum
+ * `playlists.types`. Manuelle und Showcase-Playlists tragen kein Typ-Etikett,
+ * die Mensch-Playlist trägt das Mensch-Tag (Umbau 29.11.2026).
+ */
+export const PLAYLIST_TYPE_KEYS: Record<string, 'weekly' | 'monthly' | 'genre'> = {
+  'weekly-rotation': 'weekly',
+  'monthly-rotation': 'monthly',
+  'genre-rotation': 'genre',
+};
+
 // SoundCloud-Signalfarbe — nur für Showcase-/Embed-Flächen (externe Inhalte),
 // nicht Teil der KBK-Genre-Palette.
 export const SOUNDCLOUD_ORANGE = '#FF5500';

@@ -3,28 +3,28 @@
 /**
  * <ArtistsLiveStreamCard /> (v2.30, ADR-005 Sektion E)
  *
- * /artists-Page-Modul für den Twitch-Live-Slot. Drei Zustände:
- *   - "live": LIVE-Marke, Kanal, Zuschauer, Laufzeit, Titel und Embed
- *   - "offline" (configured): Channel-Login + "OFFLINE · poll every 30s"
- *   - "coming-soon" (unconfigured): bisheriger Coming-Soon-Block
+ * /artists-Page-Modul für den Twitch-Live-Slot. Gerendert wird nur, solange
+ * jemand live ist: LIVE-Marke, Kanal, Zuschauer, Laufzeit, Titel und Embed.
+ * Ohne konfigurierten Kanal, offline, beim Laden oder bei einem Fehler
+ * erscheint nichts, auch nicht die Abschnitts-Überschrift (`header`), die die
+ * Seite hereingibt (Umbau 29.11.2026; vorher „coming soon" und Abfrage-Hinweis).
  *
  * Polling läuft alle 30s gegen /api/twitch/live-status. Server-side hängt
  * dort ein 30s-Cache vor Helix, also kostet das Polling pro Browser
  * effektiv 1 Helix-Request/Minute pro Server.
  */
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { PixelIcon } from '@/components/kbk/icons';
 import { TwitchEmbed } from './TwitchEmbed';
 
 const RED = '#E63B2E';
 const POLL_MS = 30_000;
 
 type Status =
-  | { state: 'loading' }
-  | { state: 'coming-soon'; channel: null }
-  | { state: 'offline'; channel: string }
+  | { state: 'hidden' }
   | {
       state: 'live';
       channel: string;
@@ -42,25 +42,26 @@ type ApiResponse = {
   startedAt?: string;
 };
 
-export function ArtistsLiveStreamCard() {
+export function ArtistsLiveStreamCard({ header }: { header?: ReactNode }) {
   const t = useTranslations('widgetsUi');
-  const [status, setStatus] = useState<Status>({ state: 'loading' });
+  const [status, setStatus] = useState<Status>({ state: 'hidden' });
 
   const fetchStatus = useCallback(async () => {
     try {
       const res = await fetch('/api/twitch/live-status');
       if (!res.ok) {
-        // Bei API-Crash zeigen wir die Coming-Soon-Fallback-UI statt
-        // einen leeren Block; User merkt nicht direkt dass Helix down ist.
-        setStatus({ state: 'coming-soon', channel: null });
+        setStatus({ state: 'hidden' });
         return;
       }
       const data: ApiResponse = await res.json();
-      if (!data.configured || !data.channel) {
-        setStatus({ state: 'coming-soon', channel: null });
-        return;
-      }
-      if (data.live && data.title && typeof data.viewerCount === 'number' && data.startedAt) {
+      if (
+        data.configured &&
+        data.channel &&
+        data.live &&
+        data.title &&
+        typeof data.viewerCount === 'number' &&
+        data.startedAt
+      ) {
         setStatus({
           state: 'live',
           channel: data.channel,
@@ -69,11 +70,11 @@ export function ArtistsLiveStreamCard() {
           startedAt: data.startedAt,
         });
       } else {
-        setStatus({ state: 'offline', channel: data.channel });
+        setStatus({ state: 'hidden' });
       }
     } catch (err) {
       console.warn('[ArtistsLiveStreamCard] poll failed:', err);
-      setStatus({ state: 'coming-soon', channel: null });
+      setStatus({ state: 'hidden' });
     }
   }, []);
 
@@ -83,8 +84,13 @@ export function ArtistsLiveStreamCard() {
     return () => clearInterval(id);
   }, [fetchStatus]);
 
-  if (status.state === 'live') {
-    return (
+  if (status.state !== 'live') return null;
+
+  // Der Anker #live ist das Ziel des Live-Banners; es zeigt nur bei laufendem
+  // Stream, also reicht der Anker genau dann.
+  return (
+    <section id="live" style={{ scrollMarginTop: 96 }}>
+      {header}
       <div
         // Rahmen steht still, solange der Stream läuft (kbk-frame-still).
         className="kbk-obsidian framed kbk-frame-red kbk-frame-still"
@@ -99,7 +105,14 @@ export function ArtistsLiveStreamCard() {
             Twitch <span>/</span> {status.channel}
           </span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 16 }}>
-            <span className="kbk-live-zahl">{t('watching', { count: status.viewerCount })}</span>
+            <span
+              className="kbk-live-zahl"
+              title={t('watching', { count: status.viewerCount })}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <PixelIcon name="eye" size={16} alt="" />
+              {status.viewerCount}
+            </span>
             <LiveSince startedAt={status.startedAt} />
           </div>
         </div>
@@ -120,184 +133,22 @@ export function ArtistsLiveStreamCard() {
           <TwitchEmbed channel={status.channel} muted autoplay />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <span className="kbk-live-zahl">{t('liveSoundHint')}</span>
+          <span className="kbk-live-zahl" title={t('liveSoundHint')} style={{ display: 'inline-flex' }}>
+            <PixelIcon name="mute" size={16} alt={t('liveSoundHint')} />
+          </span>
           <a
             className="kbk-live-knopf"
             href={`https://www.twitch.tv/${status.channel}`}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={t('watchLiveStreamAria', { channel: status.channel })}
+            title={t('watchLiveStreamAria', { channel: status.channel })}
           >
             {t('openOnTwitch')}
           </a>
         </div>
       </div>
-    );
-  }
-
-  if (status.state === 'offline') {
-    return (
-      <div
-        className="kbk-obsidian framed kbk-frame-red"
-        style={{
-          ...obsidianFrameVars(RED),
-          padding: 28,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          textAlign: 'center',
-          gap: 12,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            color: RED,
-            letterSpacing: '0.22em',
-          }}
-        >
-          ⌂ TWITCH · {status.channel}
-        </div>
-        <h3
-          className="font-heading"
-          style={{
-            fontSize: 'clamp(20px, 3.5vw, 30px)',
-            fontWeight: 900,
-            margin: 0,
-            color: '#fff',
-            letterSpacing: '0.02em',
-          }}
-        >
-          {t('streamingSlot')}
-        </h3>
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 13,
-            color: 'rgba(255,255,255,0.7)',
-            lineHeight: 1.6,
-            margin: 0,
-            maxWidth: 540,
-          }}
-        >
-          {t('streamingSlotOfflineHint')}
-        </p>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10.5,
-            color: 'rgba(255,255,255,0.45)',
-            marginTop: 4,
-            letterSpacing: '0.08em',
-          }}
-        >
-          <span
-            style={{
-              display: 'inline-block',
-              width: 8,
-              height: 8,
-              borderRadius: 999,
-              background: RED,
-              opacity: 0.45,
-            }}
-          />
-          {t('offlinePoll')}
-        </div>
-        <a
-          href={`https://www.twitch.tv/${status.channel}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: RED,
-            letterSpacing: '0.1em',
-            textDecoration: 'none',
-            marginTop: 4,
-          }}
-        >
-          {t('openOnTwitch')}
-        </a>
-      </div>
-    );
-  }
-
-  // 'loading' und 'coming-soon' zeigen denselben Placeholder.
-  return (
-    <div
-      className="kbk-obsidian framed kbk-frame-red"
-      style={{
-        ...obsidianFrameVars(RED),
-        padding: 28,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        textAlign: 'center',
-        gap: 12,
-      }}
-    >
-      <div
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10,
-          color: RED,
-          letterSpacing: '0.22em',
-        }}
-      >
-        ⌂ TWITCH · {t('comingSoon')}
-      </div>
-      <h3
-        className="font-heading"
-        style={{
-          fontSize: 'clamp(20px, 3.5vw, 30px)',
-          fontWeight: 900,
-          margin: 0,
-          color: '#fff',
-          letterSpacing: '0.02em',
-        }}
-      >
-        {t('streamingSlot')}
-      </h3>
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 13,
-          color: 'rgba(255,255,255,0.7)',
-          lineHeight: 1.6,
-          margin: 0,
-          maxWidth: 540,
-        }}
-      >
-        {t('streamingSlotComingSoonHint')}
-      </p>
-      <div
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10.5,
-          color: 'rgba(255,255,255,0.45)',
-          marginTop: 4,
-          letterSpacing: '0.08em',
-        }}
-      >
-        <span
-          style={{
-            display: 'inline-block',
-            width: 8,
-            height: 8,
-            borderRadius: 999,
-            background: RED,
-            opacity: 0.5,
-          }}
-        />
-        {t('offlinePoll')}
-      </div>
-    </div>
+    </section>
   );
 }
 

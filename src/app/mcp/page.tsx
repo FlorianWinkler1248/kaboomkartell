@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import CopyPill from '@/components/kbk/CopyPill';
 import DanceSprite from '@/components/kbk/DanceSprite';
@@ -13,10 +12,10 @@ import {
 } from '@/lib/mcp-info';
 
 /**
- * /mcp — „For AI Agents": die menschenlesbare Discovery-Seite.
+ * /mcp — die menschenlesbare Discovery-Seite des MCP-Servers.
  *
  * Endpoint + Connect-Snippets (Claude / Claude Code / ChatGPT / Mistral /
- * generisch) + Tool-Übersicht + Transparenz-Box. Statisch, kein DB-Zugriff —
+ * generisch) + Tool-Übersicht (Beschreibungen übersetzt in `mcpPage.tools`) + Regeln. Statisch, kein DB-Zugriff —
  * funktioniert auch, wenn der MCP-Server selbst down ist.
  *
  * i18n: erklärende Texte über next-intl (Namespace `mcpPage`, Metadata `meta.mcp`).
@@ -97,18 +96,6 @@ export default async function McpPage() {
     <div style={{ padding: '40px 24px 64px' }}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         {/* Header */}
-        <div
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            letterSpacing: '0.22em',
-            color: 'rgba(180, 140, 255, 0.85)',
-            textTransform: 'uppercase',
-            marginBottom: 8,
-          }}
-        >
-          ↳ {t('kicker')}
-        </div>
         <h1
           className="font-heading"
           style={{
@@ -193,7 +180,7 @@ export default async function McpPage() {
         <div className="kbk-mcp-grid">
           {MCP_TOOL_GROUPS.map((group) => (
             <div
-              key={group.title}
+              key={group.key}
               className="kbk-obsidian"
               style={{ padding: 18, borderRadius: 12 }}
             >
@@ -207,11 +194,11 @@ export default async function McpPage() {
                   marginBottom: 10,
                 }}
               >
-                {group.title}
+                {t(`groups.${group.key}`)}
               </div>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {group.tools.map((tool) => (
-                  <li key={tool.name} style={{ marginBottom: 8 }}>
+                  <li key={tool} style={{ marginBottom: 8 }}>
                     <code
                       style={{
                         fontFamily: 'var(--font-mono)',
@@ -219,7 +206,7 @@ export default async function McpPage() {
                         color: 'rgba(255,255,255,0.9)',
                       }}
                     >
-                      {tool.name}
+                      {tool}
                     </code>
                     <div
                       style={{
@@ -229,7 +216,7 @@ export default async function McpPage() {
                         lineHeight: 1.45,
                       }}
                     >
-                      {tool.desc}
+                      {t(`tools.${tool}`)}
                     </div>
                   </li>
                 ))}
@@ -279,7 +266,7 @@ export default async function McpPage() {
           ))}
         </div>
 
-        {/* Transparenz / House Rules */}
+        {/* Regeln: nur die nötigen Fakten */}
         <div
           className="kbk-obsidian framed"
           style={{
@@ -314,9 +301,8 @@ export default async function McpPage() {
           >
             <li>→ {t('rule1')}</li>
             <li>→ {t('rule2')}</li>
-            <li>→ {t('rule3')}</li>
-            <li>→ {t('rule4', { rate: MCP_RATE_LIMIT })}</li>
-            <li>→ {t('rule5')}</li>
+            <li>→ {t('rule3', { rate: MCP_RATE_LIMIT })}</li>
+            <li>→ {t('rule4')}</li>
           </ul>
         </div>
 
@@ -347,11 +333,6 @@ export default async function McpPage() {
               <a href={MCP_HEALTH_URL} style={{ color: '#B69DFF' }}>
                 {MCP_HEALTH_URL}
               </a>
-            ),
-            party: (chunks) => (
-              <Link href="/" style={{ color: '#B69DFF' }}>
-                {chunks}
-              </Link>
             ),
           })}
         </p>

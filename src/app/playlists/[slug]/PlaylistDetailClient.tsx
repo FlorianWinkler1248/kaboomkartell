@@ -3,7 +3,7 @@
 /**
  * Playlist-Detail Client-Component (Cockpit-Style)
  *
- * Zeigt Playlist-Header (Slug + H1 + Mono-Subline), Cover und Track-Liste
+ * Zeigt Playlist-Header (Zurück-Symbol + H1), Cover und Track-Liste
  * mit Play-Buttons. „Play All" lädt alle Tracks in den globalen
  * PlayerProvider. Visuell auf den KBK-Cockpit-Look migriert (Inline-Styles,
  * Vulkanglas-Card, Hex-Farben). Funktional unverändert.
@@ -17,14 +17,14 @@ import {
   Play,
   Music2,
   Clock,
-  RotateCw,
-  ArrowLeft,
   Headphones,
 } from 'lucide-react';
 import { formatTime } from '@/lib/utils';
 import { formatArtistDisplay } from '@/lib/track-display';
 import { usePlayer } from '@/components/providers/PlayerProvider';
-import { SOUNDCLOUD_ORANGE } from '@/lib/constants';
+import { PLAYLIST_TYPE_KEYS, SOUNDCLOUD_ORANGE } from '@/lib/constants';
+import { TRACK_TAGS } from '@/lib/track-display';
+import { PixelIcon } from '@/components/kbk/icons';
 import type { PlayerTrack } from '@/types';
 import { SafeImg } from '@/components/ui/SafeImg';
 import SoundCloudEmbed from '@/components/player/SoundCloudEmbed';
@@ -64,7 +64,6 @@ interface PlaylistData {
   description: string | null;
   coverUrl: string | null;
   type: string;
-  typeLabel: string;
   genre: string | null;
   isFeatured: boolean;
   trackCount: number;
@@ -103,6 +102,7 @@ function typeBadgeColors(type: string): { bg: string; fg: string } {
 
 export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistData }) {
   const t = useTranslations('pagesUi');
+  const tl = useTranslations('playlists');
   const router = useRouter();
   const { playTracks, audio, radioMode, exitRadioMode } = usePlayer();
   const currentTrack = audio.currentTrack;
@@ -145,6 +145,16 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
   };
 
   const badgeColors = typeBadgeColors(playlist.type);
+  // Typ-Etikett wie auf der Übersicht: Mensch-Tag, Showcase, ein Wort je Rotation.
+  const typeKey = PLAYLIST_TYPE_KEYS[playlist.type];
+  const typeLabel =
+    playlist.type === 'human-only'
+      ? TRACK_TAGS.human.label
+      : playlist.type === 'showcase'
+        ? tl('showcaseZone')
+        : typeKey
+          ? tl(`types.${typeKey}`)
+          : null;
 
   return (
     <section
@@ -157,42 +167,27 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
       }}
     >
       <div style={{ width: '100%', maxWidth: 960 }}>
-        {/* Zurück-Link (Mono, dezent) */}
+        {/* Zurück: Pfeil-Symbol, das Wort steht in aria-label und title */}
         <button
           onClick={() => router.back()}
+          aria-label={t('back')}
+          title={t('back')}
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'rgba(255,255,255,0.6)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            letterSpacing: '0.15em',
-            textTransform: 'uppercase',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            justifyContent: 'center',
+            width: 44,
+            height: 44,
             padding: 0,
-            marginBottom: 18,
+            marginBottom: 10,
             cursor: 'pointer',
           }}
         >
-          <ArrowLeft size={14} />
-          {t('back')}
+          <PixelIcon name="arrowLeft" size={16} alt="" />
         </button>
 
-        {/* Header — Slug + H1 + Mono-Subline */}
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: '#3FCF4A',
-            letterSpacing: '0.2em',
-            margin: '0 0 10px',
-            textTransform: 'uppercase',
-          }}
-        >
-          /P/ {t('playlistSlugLabel')}
-        </p>
         <h1
           style={{
             fontFamily: 'var(--font-display)',
@@ -201,7 +196,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             color: '#fff',
             letterSpacing: '-0.01em',
             lineHeight: 0.95,
-            margin: '0 0 8px',
+            margin: '0 0 24px',
             textTransform: 'uppercase',
           }}
         >
@@ -209,20 +204,6 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             {playlist.name}
           </span>
         </h1>
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.6)',
-            letterSpacing: '0.05em',
-            margin: '0 0 24px',
-            textTransform: 'uppercase',
-          }}
-        >
-          {t('trackCount', { count: playlist.trackCount })}
-          {totalDuration > 0 ? `  ·  ${formatTime(totalDuration)}` : ''}
-          {playlist.genre ? `  ·  ${playlist.genre}` : ''}
-        </p>
 
         {/* Hero-Card: Cover + Info + Play-All */}
         <div
@@ -271,25 +252,27 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             }}
           >
             {/* Type-Badge */}
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                width: 'fit-content',
-                padding: '4px 10px',
-                background: badgeColors.bg,
-                color: badgeColors.fg,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10,
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
-                border: `1px solid ${badgeColors.fg}33`,
-              }}
-            >
-              {playlist.type !== 'manual' && <RotateCw size={9} />}
-              {playlist.typeLabel}
-            </span>
+            {typeLabel && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  width: 'fit-content',
+                  padding: '4px 10px',
+                  background: badgeColors.bg,
+                  color: badgeColors.fg,
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 10,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  border: `1px solid ${badgeColors.fg}33`,
+                }}
+              >
+                {typeKey && <PixelIcon name="refresh" size={10} alt="" />}
+                {typeLabel}
+              </span>
+            )}
 
             {playlist.description && (
               <p
@@ -333,6 +316,8 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             {playableTracks.length > 0 && (
               <button
                 onClick={handlePlayAll}
+                aria-label={`${t('playAll')} (${playableTracks.length})`}
+                title={t('playAll')}
                 style={{
                   marginTop: 6,
                   background: '#3FCF4A',
@@ -351,11 +336,10 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                   gap: 8,
                   boxShadow: '0 0 20px rgba(63,207,74,0.5), inset 0 0 0 2px #0A0B0C',
                   clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)',
-                  textTransform: 'uppercase',
                 }}
               >
-                <Play size={16} fill="currentColor" />
-                {t('playAll', { count: playableTracks.length })}
+                <PixelIcon name="play" size={16} alt="" />
+                {playableTracks.length}
               </button>
             )}
           </div>
@@ -435,6 +419,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                   <button
                     onClick={() => (isSC ? handleToggleSc(track) : handlePlayTrack(track))}
                     title={isSC ? t('soundcloudPlayHint') : undefined}
+                    aria-label={isSC ? t('soundcloudPlayHint') : undefined}
                     aria-expanded={isSC ? isExpandedSc : undefined}
                     style={{
                       width: 32,
@@ -526,7 +511,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                       }}
                     >
                       {formatArtistDisplay(track)}
-                      {track.genre ? ` — ${track.genre}` : ''}
+                      {track.genre ? ` · ${track.genre}` : ''}
                     </p>
                   </div>
 

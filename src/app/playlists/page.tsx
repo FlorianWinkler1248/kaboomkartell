@@ -2,13 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { PLAYLIST_TYPE_LABELS, SOUNDCLOUD_ORANGE } from '@/lib/constants';
+import { PLAYLIST_TYPE_KEYS, SOUNDCLOUD_ORANGE } from '@/lib/constants';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
-import {
-  IcoTrack,
-  IcoStar,
-  IcoRefresh,
-} from '@/components/kbk/icons';
+import { IcoTrack, PixelIcon } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { HUMAN_ONLY_PLAYLIST, publicPlaylistWhere } from '@/lib/human-tracks';
 import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
@@ -98,6 +94,14 @@ function typeColor(type: string): string {
 // Einzelne Playlist-Karte — von Showcase-Zone UND regulärem Grid genutzt (DRY).
 function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: PlaylistsT }) {
   const c = typeColor(playlist.type);
+  // Typ-Etikett: Mensch-Tag, ein Wort je Rotation, sonst keins.
+  const typeKey = PLAYLIST_TYPE_KEYS[playlist.type];
+  const typeLabel =
+    playlist.type === HUMAN_ONLY_PLAYLIST.type
+      ? TRACK_TAGS.human.label
+      : typeKey
+        ? t(`types.${typeKey}`)
+        : null;
   return (
     <Link
       href={`/playlists/${playlist.slug}`}
@@ -186,50 +190,51 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
           </div>
         )}
 
-        {/* Featured Badge */}
+        {/* Featured: nur das Stern-Symbol, das Wort steht in aria-label und title */}
         {playlist.isFeatured && (
           <div
+            role="img"
+            aria-label={t('featured')}
+            title={t('featured')}
             style={{
               position: 'absolute',
               top: 10,
               left: 10,
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 4,
+              justifyContent: 'center',
               background: '#F5D02E',
+              padding: 4,
+            }}
+          >
+            <PixelIcon name="starFilled" size={16} alt="" />
+          </div>
+        )}
+
+        {/* Typ-Badge (Rotationen mit Symbol, weil sie sich selbst erneuern) */}
+        {typeLabel && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 10,
+              right: 10,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              background: c,
               color: '#0A0B0C',
               padding: '4px 8px',
               fontFamily: 'var(--font-display)',
               fontSize: 9,
               fontWeight: 900,
               letterSpacing: '0.15em',
+              textTransform: 'uppercase',
             }}
           >
-            <IcoStar size={10} /> {t('featured')}
+            {typeKey && <PixelIcon name="refresh" size={10} alt="" />}
+            {typeLabel}
           </div>
         )}
-
-        {/* Type-Badge */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 10,
-            right: 10,
-            background: c,
-            color: '#0A0B0C',
-            padding: '4px 8px',
-            fontFamily: 'var(--font-display)',
-            fontSize: 9,
-            fontWeight: 900,
-            letterSpacing: '0.15em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {/* Mensch-Playlist trägt das Mensch-Tag statt des Typ-Namens */}
-          {playlist.type === HUMAN_ONLY_PLAYLIST.type
-            ? TRACK_TAGS.human.label
-            : (PLAYLIST_TYPE_LABELS[playlist.type] || playlist.type).toUpperCase()}
-        </div>
       </div>
 
       {/* Info */}
@@ -281,11 +286,6 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
         >
           <span>{t('trackCount', { count: playlist.trackCount })}</span>
           {playlist.genre && <span>{playlist.genre.toUpperCase()}</span>}
-          {playlist.type !== 'manual' && playlist.type !== 'showcase' && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <IcoRefresh size={10} /> {t('auto')}
-            </span>
-          )}
         </div>
       </div>
     </Link>
@@ -303,42 +303,25 @@ export default async function PlaylistsPage() {
   return (
     <section style={{ padding: '40px 24px' }}>
       <MusicTabs />
-      <SectionTitle sub="P" level={1} label={t('sectionLabel')} title={t('sectionTitle')} accent="yellow" />
+      <SectionTitle level={1} title={t('sectionTitle')} />
 
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 13,
-          color: 'rgba(255,255,255,0.7)',
-          marginTop: 18,
-          maxWidth: 640,
-          lineHeight: 1.6,
-        }}
-      >
-        {t('tagline')}
-      </p>
-
-      {/* Permanenter Einstieg zur persönlichen Playlist (ADR-041) */}
+      {/* Permanenter Einstieg zur persönlichen Playlist (ADR-041): Herz-Symbol */}
       <Link
         href="/playlists/mine"
+        aria-label={t('minePlaylistLink')}
+        title={t('minePlaylistLink')}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 8,
+          justifyContent: 'center',
           marginTop: 10,
-          padding: '8px 14px',
-          minHeight: 40,
+          width: 44,
+          height: 44,
           border: '1px solid rgba(154,160,168,0.5)',
-          color: '#9AA0A8',
-          fontFamily: 'var(--font-display)',
-          fontSize: 11,
-          fontWeight: 900,
-          letterSpacing: '0.15em',
           textDecoration: 'none',
-          textTransform: 'uppercase',
         }}
       >
-        {t('minePlaylistLink')} →
+        <PixelIcon name="heart" size={20} alt="" />
       </Link>
 
       {/* cactus + wormy wippen in der Leerstelle zwischen Tagline und Grid —
@@ -360,7 +343,7 @@ export default async function PlaylistsPage() {
               display: 'flex',
               alignItems: 'baseline',
               gap: 14,
-              marginBottom: 6,
+              marginBottom: 14,
             }}
           >
             <span
@@ -374,7 +357,7 @@ export default async function PlaylistsPage() {
                 textTransform: 'uppercase',
               }}
             >
-              /S/ {t('showcaseZone')}
+              {t('showcaseZone')}
             </span>
             <div
               style={{
@@ -384,19 +367,6 @@ export default async function PlaylistsPage() {
               }}
             />
           </div>
-          <p
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.55)',
-              letterSpacing: '0.05em',
-              margin: '0 0 14px',
-              maxWidth: 640,
-              lineHeight: 1.6,
-            }}
-          >
-            {t('showcaseHint')}
-          </p>
           <div
             className="kbk-subpage-grid-3"
             style={{
@@ -437,21 +407,10 @@ export default async function PlaylistsPage() {
               fontWeight: 900,
               color: '#F5D02E',
               letterSpacing: '0.1em',
-              marginBottom: 10,
               textShadow: '0 0 18px rgba(245,208,46,0.5)',
             }}
           >
             {t('emptyTitle')}
-          </div>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.5)',
-              letterSpacing: '0.15em',
-            }}
-          >
-            {t('emptyHint')}
           </div>
         </div>
       ) : (

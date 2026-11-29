@@ -16,14 +16,25 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { GITHUB_REPO_URL, CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/site-links';
+import { PixelIcon } from './icons';
 
-// Kanonische Marken-Schreibweise für den Footer (SOCIAL_LINKS.label ist für die
-// Karten-Optik durchgängig Großbuchstaben; hier lesbarer).
-const SOCIAL_DISPLAY: Record<string, string> = {
-  soundcloud: 'SoundCloud',
-  instagram: 'Instagram',
-  tiktok: 'TikTok',
-  discord: 'Discord',
+// Kanonische Marken-Schreibweise (aria-label und title der Symbole) und das
+// Pixel-Symbol je Profil; SoundCloud hat kein eigenes Logo, dafür steht die
+// Wellenform wie in der Bibliothek.
+const SOCIAL_DISPLAY: Record<string, { name: string; icon: string }> = {
+  soundcloud: { name: 'SoundCloud', icon: 'waveform' },
+  instagram: { name: 'Instagram', icon: 'instagramLogo' },
+  tiktok: { name: 'TikTok', icon: 'tiktokLogo' },
+  discord: { name: 'Discord', icon: 'discordLogo' },
+};
+
+// Symbol-Link: 44px Finger-Ziel.
+const ICON_LINK_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 44,
+  height: 44,
 };
 
 export default function SiteFooter() {
@@ -39,7 +50,7 @@ export default function SiteFooter() {
       <div className="kbk-footer-inner">
         <div className="kbk-footer-brand">
           <div className="kbk-footer-logo">KABOOMKARTELL</div>
-          <p className="kbk-footer-tagline">{t('tagline')}</p>
+          <Link href="/plan" className="kbk-footer-link">{t('linkPlan')}</Link>
           <p className="kbk-footer-copy">{t('copyright', { year })}</p>
         </div>
 
@@ -64,20 +75,34 @@ export default function SiteFooter() {
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="kbk-footer-link">
             GitHub
           </a>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="kbk-footer-link">
-            {t('linkEmail')}
-          </a>
-          {SOCIAL_LINKS.map((s) => (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginLeft: -10 }}>
             <a
-              key={s.id}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`mailto:${CONTACT_EMAIL}`}
               className="kbk-footer-link"
+              aria-label={t('linkEmail')}
+              title={t('linkEmail')}
+              style={ICON_LINK_STYLE}
             >
-              {SOCIAL_DISPLAY[s.id] ?? s.label}
+              <PixelIcon name="mail" size={24} alt="" />
             </a>
-          ))}
+            {SOCIAL_LINKS.map((s) => {
+              const display = SOCIAL_DISPLAY[s.id];
+              return (
+                <a
+                  key={s.id}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="kbk-footer-link"
+                  aria-label={display?.name ?? s.label}
+                  title={display?.name ?? s.label}
+                  style={ICON_LINK_STYLE}
+                >
+                  {display ? <PixelIcon name={display.icon} size={24} alt="" /> : s.label}
+                </a>
+              );
+            })}
+          </div>
           <Link href="/mcp" className="kbk-footer-link">MCP</Link>
         </nav>
       </div>
