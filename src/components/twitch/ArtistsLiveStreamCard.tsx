@@ -9,19 +9,20 @@
  * erscheint nichts, auch nicht die Abschnitts-Überschrift (`header`), die die
  * Seite hereingibt (Umbau 29.11.2026; vorher „coming soon" und Abfrage-Hinweis).
  *
- * Polling läuft alle 30s gegen /api/twitch/live-status. Server-side hängt
+ * Polling läuft alle 30s gegen /api/twitch/live-status, geteilt mit dem
+ * Live-Banner (live-status-poll.ts, pausiert bei verdecktem Tab). Server-side hängt
  * dort ein 30s-Cache vor Helix, also kostet das Polling pro Browser
  * effektiv 1 Helix-Request/Minute pro Server.
  */
 
-import { useEffect, useState, useCallback, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { PixelIcon } from '@/components/kbk/icons';
 import { TwitchEmbed } from './TwitchEmbed';
+import { twitchLiveStatusPoller, type LiveStatusResult } from './live-status-poll';
 
 const RED = '#E63B2E';
-const POLL_MS = 30_000;
 
 type Status =
   | { state: 'hidden' }
@@ -46,14 +47,16 @@ export function ArtistsLiveStreamCard({ header }: { header?: ReactNode }) {
   const t = useTranslations('widgetsUi');
   const [status, setStatus] = useState<Status>({ state: 'hidden' });
 
-  const fetchStatus = useCallback(async () => {
-    try {
-      const res = await fetch('/api/twitch/live-status');
-      if (!res.ok) {
+  useEffect(() => {
+    const apply = (result: LiveStatusResult) => {
+      if (!result.ok) {
+        if (result.error !== undefined) {
+          console.warn('[ArtistsLiveStreamCard] poll failed:', result.error);
+        }
         setStatus({ state: 'hidden' });
         return;
       }
-      const data: ApiResponse = await res.json();
+      const data = (result.data ?? {}) as ApiResponse;
       if (
         data.configured &&
         data.channel &&
@@ -72,17 +75,9 @@ export function ArtistsLiveStreamCard({ header }: { header?: ReactNode }) {
       } else {
         setStatus({ state: 'hidden' });
       }
-    } catch (err) {
-      console.warn('[ArtistsLiveStreamCard] poll failed:', err);
-      setStatus({ state: 'hidden' });
-    }
+    };
+    return twitchLiveStatusPoller.subscribe(apply);
   }, []);
-
-  useEffect(() => {
-    fetchStatus();
-    const id = setInterval(fetchStatus, POLL_MS);
-    return () => clearInterval(id);
-  }, [fetchStatus]);
 
   if (status.state !== 'live') return null;
 

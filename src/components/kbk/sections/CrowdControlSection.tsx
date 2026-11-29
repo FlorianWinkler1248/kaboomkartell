@@ -212,10 +212,21 @@ export default function CrowdControlSection() {
     return null;
   }, []);
 
+  // Verdeckter Tab pollt nicht (Phase 5); beim Zurückkommen sofort einmal holen.
   useEffect(() => {
     fetchState();
-    const id = setInterval(fetchState, RADIO_CONFIG.crowdControlPollMs);
-    return () => clearInterval(id);
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      fetchState();
+    }, RADIO_CONFIG.crowdControlPollMs);
+    const onVis = () => {
+      if (!document.hidden) fetchState();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [fetchState, selectedChannel]);
 
   // --- Fenstergrenzen: genau ein Zeitgeber bis zur nächsten Grenze ---

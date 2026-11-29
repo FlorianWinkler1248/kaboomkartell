@@ -14,7 +14,7 @@
  * - MediaSession API (OS-Media-Controls, Lockscreen)
  */
 
-import { createContext, useContext, useCallback, useRef, useMemo, useState, useEffect } from 'react';
+import { createContext, useContext, useCallback, useRef, useMemo, useState, useEffect, useLayoutEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useAudioPlayer, type UseAudioPlayerReturn } from '@/hooks/useAudioPlayer';
 import { usePlaylist, type UsePlaylistReturn } from '@/hooks/usePlaylist';
@@ -25,6 +25,7 @@ import { useAudioAnalyser, type UseAudioAnalyserReturn } from '@/hooks/useAudioA
 import { VOTING_CONFIG } from '@/lib/constants';
 import { pickAutoSwitchTarget, computeSwitchAtMs } from '@/lib/channel-autoswitch';
 import type { SyncStatus } from '@/lib/radio-sync-control';
+import { shallowEqualObject } from '@/lib/stable-state';
 import type { PlayerTrack } from '@/types';
 
 /**
@@ -110,12 +111,38 @@ const QUEUE_STORAGE_MAX = 200;
 
 const PlayerContext = createContext<PlayerContextType | null>(null);
 
+/**
+ * Abspielzeit in eigenem Context (Phase 5, Rendern). Sie ändert sich einmal je
+ * Sekunde; im Haupt-Context ließ sie jede Sekunde alle Abnehmer von
+ * `usePlayer()` neu rendern, obwohl nur die Fortschrittsanzeige sie zeigt.
+ * `usePlayer().audio.currentTime` bleibt lesbar (liefert den letzten Stand),
+ * löst aber kein Neurendern mehr aus. Wer die Zeit ANZEIGT, nimmt diesen Hook.
+ */
+const PlayerTimeContext = createContext<number>(0);
+
 export function usePlayer() {
   const context = useContext(PlayerContext);
   if (!context) {
     throw new Error('usePlayer must be used within PlayerProvider');
   }
   return context;
+}
+
+/** Aktuelle Abspielzeit in Sekunden; rendert den Aufrufer bei jedem Sekundenwechsel. */
+export function usePlayerCurrentTime(): number {
+  return useContext(PlayerTimeContext);
+}
+
+/**
+ * Hält den Bezug eines Hook-Rückgabeobjekts, solange alle Felder dieselben
+ * sind. Die Hooks (useAudioPlayer, usePlaylist, useRadioSync, useAudioAnalyser)
+ * liefern bei jedem Render ein neues Literal; ohne diese Klammer wäre jeder
+ * Context-Wert bei jedem Render neu.
+ */
+function useShallowStable<T extends object>(value: T): T {
+  const ref = useRef(value);
+  if (!shallowEqualObject(ref.current, value)) ref.current = value;
+  return ref.current;
 }
 
 export default function PlayerProvider({ children }: { children: React.ReactNode }) {
@@ -147,20 +174,36 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
 
   // === Audio-Analyser (Echtzeit-Frequenzdaten) ===
   const analyser = useAudioAnalyser();
+  // Für Context und Callbacks. Die Wake-Effekte unten hängen bewusst weiter am
+  // Roh-Objekt, damit ihr Laufverhalten (AudioContext-Resume) gleich bleibt.
+  const analyserStable = useShallowStable(analyser);
 
   // === Channel-Auswahl ===
-  // Default 'phonk' bei brandneuen Besuchern. Wert wird beim ersten Render
-  // synchron aus localStorage geladen, damit kein Render-Flash entsteht.
-  const [selectedChannel, setSelectedChannelState] = useState<string>(() => {
-    if (typeof window === 'undefined') return DEFAULT_CHANNEL;
-    const stored = window.localStorage.getItem(CHANNEL_STORAGE_KEY);
-    // Whitelist statt Blacklist (05.08.2026): Es gibt genau zwei Sender. Alles
-    // andere im Speicher ist eine Altlast — 'mine' (der frühere persönliche
-    // Channel, heute der Player-Modus), 'live' (Event-Tab), 'raggatek' aus der
-    // Zeit vor der Subgenre-Logik. Ein solcher Wert würde den Radio-Boot mit
-    // einem Channel füttern, den der Server gar nicht sendet.
-    return RADIO_CHANNELS.includes(stored ?? '') ? (stored as string) : DEFAULT_CHANNEL;
-  });
+  // Default 'phonk' bei brandneuen Besuchern. Der erste Client-Render muss dem
+  // Server-Render gleichen (Phase 5): früher las schon der Initialwert den
+  // localStorage, und bei gespeichertem 'hardtek' wich der MiniPlayer vom
+  // Server-HTML ab (Hydration-Mismatch, React verwirft dann das Server-HTML
+  // und rendert den Baum neu). Jetzt kommt der gespeicherte Wert im
+  // Layout-Effekt: der läuft nach dem Hydrieren, aber vor dem ersten Paint,
+  // es springt also nichts sichtbar.
+  const [selectedChannel, setSelectedChannelState] = useState<string>(DEFAULT_CHANNEL);
+  // Erst wenn der gespeicherte Channel übernommen ist, darf der Radio-Boot
+  // laufen; sonst fragte sein erster Abruf den falschen Sender.
+  const [channelRestored, setChannelRestored] = useState(false);
+  useLayoutEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(CHANNEL_STORAGE_KEY);
+      // Whitelist statt Blacklist (05.08.2026): Es gibt genau zwei Sender. Alles
+      // andere im Speicher ist eine Altlast: 'mine' (der frühere persönliche
+      // Channel, heute der Player-Modus), 'live' (Event-Tab), 'raggatek' aus der
+      // Zeit vor der Subgenre-Logik. Ein solcher Wert würde den Radio-Boot mit
+      // einem Channel füttern, den der Server gar nicht sendet.
+      if (stored && RADIO_CHANNELS.includes(stored)) setSelectedChannelState(stored);
+    } catch {
+      // Speicher gesperrt (Privat-Modus): beim Standard bleiben.
+    }
+    setChannelRestored(true);
+  }, []);
 
   const setSelectedChannel = useCallback((c: string) => {
     setSelectedChannelState(c);
@@ -195,6 +238,26 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   // Radio-Refs synchronisieren (werden im onTrackEnd-Callback gelesen)
   radioModeRef.current = radio.radioMode;
   radioHandleEndedRef.current = radio.handleTrackEnded;
+
+  // === Stabile Bezüge für den Context (Phase 5, Rendern) ===
+  // Die Abspielzeit wandert in einen eigenen Context; im `audio`-Objekt des
+  // Haupt-Contexts liest ein Getter den letzten Stand aus dem Ref. So bleibt
+  // `audio` über Sekundenwechsel derselbe Bezug.
+  const currentTimeRef = useRef(audio.currentTime);
+  currentTimeRef.current = audio.currentTime;
+  const { currentTime: _currentTime, ...audioOhneZeit } = audio;
+  const audioOhneZeitStable = useShallowStable(audioOhneZeit);
+  const audioStable = useMemo<UseAudioPlayerReturn>(
+    () => ({
+      ...audioOhneZeitStable,
+      get currentTime() {
+        return currentTimeRef.current;
+      },
+    }),
+    [audioOhneZeitStable]
+  );
+  const playlistStable = useShallowStable(playlist);
+  const radioStable = useShallowStable(radio);
 
   // === Auto-Switch (09.10.2026) ===
   // Endet das Set im gewählten Channel, während der andere sendet, wird der Wechsel
@@ -272,6 +335,10 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   // springt sofort an, sobald ein Slot startet (z.B. 20:00 Phonk-Set).
   const didBootRef = useRef(false);
   useEffect(() => {
+    // Wartet auf den gespeicherten Channel (siehe Channel-Auswahl). In diesem
+    // Durchgang hat useRadioSync seinen channelRef schon nachgezogen, weil seine
+    // Effekte vor diesem laufen.
+    if (!channelRestored) return;
     if (didBootRef.current) return;
     if (typeof window === 'undefined') return;
     didBootRef.current = true;
@@ -287,7 +354,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       console.error('Auto-Start Radio fehlgeschlagen:', err);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [channelRestored]);
 
   // === Warteschlangen-Persistenz (05.08.2026) ===
   // Ohne sie wäre nach jedem Reload die eigene Auswahl weg und „ZURÜCK ZUM
@@ -472,7 +539,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   // Track abspielen per Index
   const playTrackAtIndex = useCallback(
     (index: number) => {
-      const track = playlist.tracks[index];
+      const track = playlistStable.tracks[index];
       if (!track) return;
 
       // Wenn der User explizit einen Track wählt (z.B. von der Track-Detail-Page),
@@ -480,12 +547,12 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       // von 30s den User-Track wieder mit dem Radio-Track. Bei Off-Air ruft der
       // Sync-Loop zusätzlich audioPause() und stoppt den Track komplett.
       // User kann via Channel-Tab im MiniPlayer wieder ins Radio.
-      if (radio.radioMode) {
-        radio.exitRadioMode();
+      if (radioStable.radioMode) {
+        radioStable.exitRadioMode();
       }
 
-      playlist.setCurrentIndex(index);
-      playlist.markAsPlayed(track.id);
+      playlistStable.setCurrentIndex(index);
+      playlistStable.markAsPlayed(track.id);
 
       // Increment play count (fire-and-forget, debounced 30s)
       if (!track.isLocal) {
@@ -499,18 +566,18 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
 
       if (track.isSoundcloud) {
         // SoundCloud-Tracks: HTML5 Audio stoppen, Embed übernimmt
-        audio.pause();
+        audioStable.pause();
       } else {
-        audio.play(track);
+        audioStable.play(track);
         // v2.14: AudioContext für Equalizer initialisieren (Direct-Play-Pfad).
         // initAnalyser ist idempotent + resumed bei zweitem Call den AudioContext.
         // Klick auf Play Track ist eine User-Geste — Browser erlaubt AudioContext-Init.
-        if (audio.audioRef.current) {
-          analyser.initAnalyser(audio.audioRef.current);
+        if (audioStable.audioRef.current) {
+          analyserStable.initAnalyser(audioStable.audioRef.current);
         }
       }
     },
-    [playlist, audio, radio, analyser]
+    [playlistStable, audioStable, radioStable, analyserStable]
   );
 
   // ADR-041: Playlist ersetzen + sofort abspielen — ohne Stale-Closure-Falle.
@@ -523,13 +590,13 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       const track = tracks[index];
       if (!track) return;
 
-      if (radio.radioMode) {
-        radio.exitRadioMode();
+      if (radioStable.radioMode) {
+        radioStable.exitRadioMode();
       }
 
-      playlist.setTracks(tracks);
-      playlist.setCurrentIndex(index);
-      playlist.markAsPlayed(track.id);
+      playlistStable.setTracks(tracks);
+      playlistStable.setCurrentIndex(index);
+      playlistStable.markAsPlayed(track.id);
 
       // Increment play count (fire-and-forget, debounced 30s — wie playTrackAtIndex)
       if (!track.isLocal) {
@@ -542,45 +609,47 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       }
 
       if (track.isSoundcloud) {
-        audio.pause();
+        audioStable.pause();
       } else {
-        audio.play(track);
-        if (audio.audioRef.current) {
-          analyser.initAnalyser(audio.audioRef.current);
+        audioStable.play(track);
+        if (audioStable.audioRef.current) {
+          analyserStable.initAnalyser(audioStable.audioRef.current);
         }
       }
     },
-    [playlist, audio, radio, analyser]
+    [playlistStable, audioStable, radioStable, analyserStable]
   );
 
   // Toggle Play/Pause
   const handleTogglePlay = useCallback(() => {
-    if (!audio.currentTrack && playlist.tracks.length > 0) {
+    if (!audioStable.currentTrack && playlistStable.tracks.length > 0) {
       playTrackAtIndex(0);
     } else {
-      audio.togglePlay();
+      audioStable.togglePlay();
     }
-  }, [audio, playlist.tracks.length, playTrackAtIndex]);
+  }, [audioStable, playlistStable.tracks.length, playTrackAtIndex]);
 
   // Next
   const handleNext = useCallback(() => {
-    const nextIndex = playlist.getNextIndex();
+    const nextIndex = playlistStable.getNextIndex();
     if (nextIndex !== null) {
       playTrackAtIndex(nextIndex);
     }
-  }, [playlist, playTrackAtIndex]);
+  }, [playlistStable, playTrackAtIndex]);
 
   // Prev
+  // Liest die Abspielzeit beim Aufruf über den Getter (letzter Stand), statt
+  // sich bei jedem Sekundenwechsel neu zu bilden.
   const handlePrev = useCallback(() => {
-    if (audio.currentTime > 3) {
-      audio.seek(0);
+    if (audioStable.currentTime > 3) {
+      audioStable.seek(0);
       return;
     }
-    const prevIndex = playlist.getPrevIndex();
+    const prevIndex = playlistStable.getPrevIndex();
     if (prevIndex !== null) {
       playTrackAtIndex(prevIndex);
     }
-  }, [audio, playlist, playTrackAtIndex]);
+  }, [audioStable, playlistStable, playTrackAtIndex]);
 
   // === Wiedergabe-Modus ===
   // Der Player zeigt sich nur, wenn es wirklich etwas Eigenes zu bedienen gibt:
@@ -603,16 +672,16 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   // Wiedergabe sofort auf den Nachfolger um — sonst spielte das entfernte Stück
   // zu Ende und die Warteschlangen-Anzeige widerspräche dem, was zu hören ist.
   const removeFromQueue = useCallback((trackId: string) => {
-    const { removedWasCurrent, nowPlaying } = playlist.removeTrack(trackId);
+    const { removedWasCurrent, nowPlaying } = playlistStable.removeTrack(trackId);
     if (!removedWasCurrent) return;
     if (nowPlaying) {
-      playlist.markAsPlayed(nowPlaying.id);
-      audio.play(nowPlaying);
+      playlistStable.markAsPlayed(nowPlaying.id);
+      audioStable.play(nowPlaying);
     } else {
       // Letzter Titel raus — nichts mehr zu spielen.
-      audio.pause();
+      audioStable.pause();
     }
-  }, [playlist, audio]);
+  }, [playlistStable, audioStable]);
 
   // Zurück in die Hausparty. Der Channel wird dabei geradegestellt: der
   // Sync-Loop darf nie einen Nicht-Radio-Channel pollen.
@@ -620,11 +689,19 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     if (!RADIO_CHANNELS.includes(selectedChannel)) {
       setSelectedChannel(DEFAULT_CHANNEL);
     }
-    if (!analyser.isReady && audio.audioRef.current) {
-      analyser.initAnalyser(audio.audioRef.current);
+    if (!analyserStable.isReady && audio.audioRef.current) {
+      analyserStable.initAnalyser(audio.audioRef.current);
     }
-    await radio.enterRadioMode();
-  }, [selectedChannel, setSelectedChannel, analyser, audio.audioRef, radio]);
+    await radioStable.enterRadioMode();
+  }, [selectedChannel, setSelectedChannel, analyserStable, audio.audioRef, radioStable]);
+
+  // Radio-Einstieg für den Context; Analyser beim ersten User-Geste-Click initialisieren.
+  const enterRadioModeWithAnalyser = useCallback(async () => {
+    if (!analyserStable.isReady && audio.audioRef.current) {
+      analyserStable.initAnalyser(audio.audioRef.current);
+    }
+    await radioStable.enterRadioMode();
+  }, [analyserStable, audio.audioRef, radioStable]);
 
   // === Keyboard-Shortcuts ===
   // Leertaste ist modus-abhängig: im Player pausiert sie, im Radio wirft sie die
@@ -670,56 +747,61 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     { transportEnabled: playbackMode === 'player' }
   );
 
+  // Context-Wert nur neu, wenn sich ein enthaltener Wert wirklich ändert
+  // (Phase 5, Rendern). Vorher entstand bei jedem Render des Providers ein
+  // neues Objekt, und jede Zustandsänderung renderte alle Abnehmer neu.
+  const value = useMemo<PlayerContextType>(() => ({
+    audio: audioStable,
+    playlist: playlistStable,
+    playbackMode,
+    returnToRadio,
+    hasQueue,
+    removeFromQueue,
+    playTrackAtIndex,
+    playTracks,
+    handleTogglePlay,
+    handleNext,
+    handlePrev,
+    activeSoundcloudTrack,
+    listenedSeconds,
+    showVotingDialog,
+    dismissVotingDialog,
+    onVoteSubmitted,
+    // Radio-Modus
+    radioMode: radioStable.radioMode,
+    radioSlot: radioStable.radioSlot,
+    radioNextTrack: radioStable.radioNextTrack,
+    radioLoading: radioStable.radioLoading,
+    isLiveEvent: radioStable.isLiveEvent,
+    liveStreamUrl: radioStable.liveStreamUrl,
+    radioCurrentSource: radioStable.radioCurrentSource,
+    radioCurrentDecisionSeq: radioStable.radioCurrentDecisionSeq,
+    syncStatus: radioStable.syncStatus,
+    getServerNow: radioStable.getServerNow,
+    enterRadioMode: enterRadioModeWithAnalyser,
+    exitRadioMode: radioStable.exitRadioMode,
+    // Channel-Steuerung
+    selectedChannel,
+    setSelectedChannel,
+    activeChannels: radioStable.activeChannels,
+    autoSwitch,
+    cancelAutoSwitch,
+    confirmAutoSwitch,
+    // Audio-Analyser
+    analyser: analyserStable,
+  }), [
+    audioStable, playlistStable, playbackMode, returnToRadio, hasQueue, removeFromQueue,
+    playTrackAtIndex, playTracks, handleTogglePlay, handleNext, handlePrev,
+    activeSoundcloudTrack, listenedSeconds, showVotingDialog, dismissVotingDialog,
+    onVoteSubmitted, radioStable, enterRadioModeWithAnalyser, selectedChannel,
+    setSelectedChannel, autoSwitch, cancelAutoSwitch, confirmAutoSwitch, analyserStable,
+  ]);
+
   return (
-    <PlayerContext.Provider
-      value={{
-        audio,
-        playlist,
-        playbackMode,
-        returnToRadio,
-        hasQueue,
-        removeFromQueue,
-        playTrackAtIndex,
-        playTracks,
-        handleTogglePlay,
-        handleNext,
-        handlePrev,
-        activeSoundcloudTrack,
-        listenedSeconds,
-        showVotingDialog,
-        dismissVotingDialog,
-        onVoteSubmitted,
-        // Radio-Modus
-        radioMode: radio.radioMode,
-        radioSlot: radio.radioSlot,
-        radioNextTrack: radio.radioNextTrack,
-        radioLoading: radio.radioLoading,
-        isLiveEvent: radio.isLiveEvent,
-        liveStreamUrl: radio.liveStreamUrl,
-        radioCurrentSource: radio.radioCurrentSource,
-        radioCurrentDecisionSeq: radio.radioCurrentDecisionSeq,
-        syncStatus: radio.syncStatus,
-        getServerNow: radio.getServerNow,
-        enterRadioMode: async () => {
-          // Analyser beim ersten User-Geste-Click initialisieren
-          if (!analyser.isReady && audio.audioRef.current) {
-            analyser.initAnalyser(audio.audioRef.current);
-          }
-          await radio.enterRadioMode();
-        },
-        exitRadioMode: radio.exitRadioMode,
-        // Channel-Steuerung
-        selectedChannel,
-        setSelectedChannel,
-        activeChannels: radio.activeChannels,
-        autoSwitch,
-        cancelAutoSwitch,
-        confirmAutoSwitch,
-        // Audio-Analyser
-        analyser,
-      }}
-    >
-      {children}
+    <PlayerContext.Provider value={value}>
+      <PlayerTimeContext.Provider value={audio.currentTime}>
+        {children}
+      </PlayerTimeContext.Provider>
     </PlayerContext.Provider>
   );
 }
