@@ -48,6 +48,24 @@ const MODULE_RULES = [
   { match: /^boomy\//, module: "boomy" },
 ];
 
+// Öffentlich (Hilfe-Center für Gäste) ist eine Anleitung nur, wenn ihr
+// Frontmatter sie AUSSCHLIESSLICH für Nutzer bestimmt: `audiences` nicht leer und
+// nur aus PUBLIC_AUDIENCES, `status: live` und keine `related_code`-Verweise
+// (die kennzeichnen eine Entwickler-Anleitung). Im Zweifel bleibt sie intern.
+// Dieselbe Regel steht in src/lib/processes-bundle.ts (isPublicFrontmatter) und
+// wird beim Ausliefern noch einmal geprüft; ein Test hält beide gleich.
+const PUBLIC_AUDIENCES = ["end-user"];
+
+function isPublicFrontmatter(fm) {
+  const audiences = Array.isArray(fm.audiences) ? fm.audiences : [];
+  if (audiences.length === 0) return false;
+  if (!audiences.every((a) => PUBLIC_AUDIENCES.includes(a))) return false;
+  if (fm.status !== "live") return false;
+  const relatedCode = Array.isArray(fm.related_code) ? fm.related_code : fm.related_code ? [fm.related_code] : [];
+  if (relatedCode.length > 0) return false;
+  return true;
+}
+
 function classifyModule(idWithDir) {
   for (const rule of MODULE_RULES) {
     if (rule.match.test(idWithDir)) return rule.module;
@@ -180,6 +198,9 @@ function build() {
       frontmatter: mergedFrontmatter,
       bodyDe: body.trim(),
       bodyEn: enSister.body,
+      // Freigabe schon beim Bauen; die öffentliche Route verlangt dieses Feld
+      // UND prüft die Regel erneut. Ein altes Bündel ohne Feld zeigt nichts.
+      public: isPublicFrontmatter(mergedFrontmatter),
     });
   }
 
@@ -190,13 +211,14 @@ function build() {
     sourcePath: path.relative(path.resolve(__dirname, ".."), SOURCE),
     count: processes.length,
     countWithEn: processes.filter((p) => p.bodyEn).length,
+    countPublic: processes.filter((p) => p.public).length,
     processes,
   };
 
   fs.mkdirSync(path.dirname(TARGET), { recursive: true });
   fs.writeFileSync(TARGET, JSON.stringify(bundle, null, 2), "utf8");
   console.log(
-    `[processes-bundle] OK: ${bundle.count} Workflows geschrieben (${bundle.countWithEn} mit EN-Volltext, ${skipped} ausserhalb Tool-Scope ${[...MODULES_INCLUDE].join("/")} skipped) → ${path.relative(process.cwd(), TARGET)}`,
+    `[processes-bundle] OK: ${bundle.count} Workflows geschrieben (${bundle.countPublic} öffentlich, ${bundle.countWithEn} mit EN-Volltext,${skipped} ausserhalb Tool-Scope ${[...MODULES_INCLUDE].join("/")} skipped) → ${path.relative(process.cwd(), TARGET)}`,
   );
 }
 
@@ -206,4 +228,4 @@ if (require.main === module) {
   build();
 }
 
-module.exports = { parseFrontmatter };
+module.exports = { parseFrontmatter, isPublicFrontmatter, PUBLIC_AUDIENCES };

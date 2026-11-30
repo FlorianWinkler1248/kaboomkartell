@@ -6,7 +6,7 @@ import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import {
   MCP_SERVER_URL,
   MCP_HEALTH_URL,
-  MCP_RATE_LIMIT,
+  MCP_RATE_LIMIT_PER_MIN,
   MCP_TOOL_COUNT,
   MCP_TOOL_GROUPS,
 } from '@/lib/mcp-info';
@@ -82,19 +82,20 @@ const CONNECT_STEPS: ReadonlyArray<{ titleKey: string; bodyKey: string; snippet?
 export default async function McpPage() {
   const t = await getTranslations('mcpPage');
 
-  // Badges: erklärende Labels übersetzt, technische Werte (Tool-Count,
-  // Rate-Limit, Health-Pfad) bleiben unverändert.
+  // Marken so, wie der Server es tut (lib/mcp-info, ADR-035): Lesen ohne
+  // Anmeldung, Abstimmen (vote_track) nur mit persönlichem Token. Vorher
+  // standen „Ohne Anmeldung" und „Vote" widersprüchlich nebeneinander (Fund 65).
+  const rate = t('rate', { count: MCP_RATE_LIMIT_PER_MIN });
   const badges: ReadonlyArray<string> = [
-    t('badgeReadOnly'),
-    t('badgeNoAuth'),
+    t('badgeRead'),
+    t('badgeVote'),
     t('badgeToolCount', { count: MCP_TOOL_COUNT }),
-    MCP_RATE_LIMIT,
-    'Health: /health',
+    rate,
   ];
 
   return (
-    <div style={{ padding: '40px 24px 64px' }}>
-      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+    <div className="kbk-seitenraster">
+      <div>
         {/* Header */}
         <h1
           className="font-heading"
@@ -145,7 +146,8 @@ export default async function McpPage() {
             {t('endpointLabel')}
           </div>
           <div style={{ maxWidth: 520 }}>
-            <CopyPill value={MCP_SERVER_URL} />
+            {/* Bricht am Handy um, statt die Endung zu verstecken (Fund 66). */}
+            <CopyPill value={MCP_SERVER_URL} display={MCP_SERVER_URL.replace(/\/(?=[^/]*$)/, '/\u200B')} wrap />
           </div>
           <div
             style={{
@@ -301,7 +303,7 @@ export default async function McpPage() {
           >
             <li>→ {t('rule1')}</li>
             <li>→ {t('rule2')}</li>
-            <li>→ {t('rule3', { rate: MCP_RATE_LIMIT })}</li>
+            <li>→ {t('rule3', { rate })}</li>
             <li>→ {t('rule4')}</li>
           </ul>
         </div>

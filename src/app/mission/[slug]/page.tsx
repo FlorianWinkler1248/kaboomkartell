@@ -159,14 +159,9 @@ export default async function MissionDetailPage({ params }: PageProps) {
   const bodyHtml = renderMarkdown(text.body, mermaidBlocks);
 
   return (
-    <section
-      style={{
-        padding: '40px 24px',
-        maxWidth: 860,
-        marginLeft: 'auto',
-        marginRight: 'auto',
-      }}
-    >
+    // Seitenraster wie /plan; die Textspalte bleibt lesbar schmal (linksbündig).
+    <section className="kbk-seitenraster">
+      <div style={{ maxWidth: 860 }}>
       <Link
         href="/plan"
         style={{
@@ -353,7 +348,7 @@ export default async function MissionDetailPage({ params }: PageProps) {
           {t('detail.briefing')}
         </h2>
         <article
-          className="prose prose-invert max-w-none text-sm"
+          className="prose prose-invert max-w-none text-sm kbk-hausschrift"
           dangerouslySetInnerHTML={{ __html: bodyHtml }}
         />
       </div>
@@ -368,6 +363,7 @@ export default async function MissionDetailPage({ params }: PageProps) {
           acceptanceStatus={acceptanceStatus}
         />
       )}
+      </div>
     </section>
   );
 }

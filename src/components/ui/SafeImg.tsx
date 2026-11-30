@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { getImageProps } from "next/image";
 
 interface SafeImgProps {
@@ -40,9 +40,15 @@ export function bildQuelle(
 // damit nicht der nackte Alt-Text vom Browser sichtbar wird.
 export function SafeImg({ src, alt = "", className, style, fallback, px, eager = false }: SafeImgProps) {
   const [errored, setErrored] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     setErrored(false);
+    // Bilder im ersten Sichtfeld laden schon vor der Hydration. Schlägt eines
+    // dann fehl, kommt onError nie an und es bliebe ein leeres Quadrat
+    // (Fund 36). Deshalb nach dem Einhängen nachsehen.
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setErrored(true);
   }, [src]);
 
   if (!src || errored) return <>{fallback}</>;
@@ -52,6 +58,7 @@ export function SafeImg({ src, alt = "", className, style, fallback, px, eager =
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imgRef}
       src={quelle.src}
       srcSet={quelle.srcSet}
       alt={alt}

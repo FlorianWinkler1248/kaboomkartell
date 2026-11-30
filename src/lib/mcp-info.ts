@@ -18,7 +18,9 @@ export const MCP_SERVER_URL = 'https://mcp.kaboomkartell.com/mcp';
 export const MCP_HEALTH_URL = 'https://mcp.kaboomkartell.com/health';
 export const MCP_SERVER_NAME = 'KaboomKartell Radio';
 export const MCP_TRANSPORT = 'streamable-http';
-export const MCP_RATE_LIMIT = '60 requests/min per IP';
+export const MCP_RATE_LIMIT_PER_MIN = 60;
+/** Technische Schreibweise für Maschinen-Dateien; die Seite /mcp übersetzt. */
+export const MCP_RATE_LIMIT = `${MCP_RATE_LIMIT_PER_MIN} requests/min per IP`;
 export const MCP_DOCS_PATH = '/mcp';
 
 /**

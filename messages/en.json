@@ -18,40 +18,36 @@
   "privacy": {
     "kicker": "DATA & PRIVACY",
     "title": "Privacy Policy",
-    "intro": "Plain and honest — here is exactly what data KaboomKartell stores, why it stores it, and what it deliberately does not do. No tracking, no data trade, no dark patterns.",
+    "intro": "This is exactly what data KaboomKartell stores, why, and what it deliberately does not do: no tracking, no data trade, no dark patterns.",
     "responsibleHeading": "Who runs this",
     "responsibleBody": "KaboomKartell is a private, non-commercial hobby project run by {name} (4Flow). There is no company behind it, and your data is never sold or shared for advertising.",
     "contactLabel": "Privacy questions:",
     "dataHeading": "What we store about you",
-    "dataBody": "If you create an account: your email address, username and display name, plus anything you choose to add (bio, avatar, optional links to your own social profiles). Your password is never stored in plain text — only a bcrypt hash of it. That's it: no location, no device fingerprinting, no purchase history.",
+    "dataBody": "If you create an account: your email address, username and display name, plus anything you choose to add (bio, avatar, optional links to your own social profiles). Your password is never stored in plain text, only a bcrypt hash of it. That's it: no location, no device fingerprinting, no purchase history.",
     "securityHeading": "How we protect it",
-    "securityBody": "Two-factor secrets are strongly encrypted before they touch the database, never stored in plain text. For security-relevant events (logins, password changes, 2FA changes) we keep a short audit log with the IP address and browser user-agent — strictly to detect abuse and help you recover a hijacked account, never for profiling.",
+    "securityBody": "Two-factor secrets are strongly encrypted before they touch the database, never stored in plain text. For security-relevant events (logins, password changes, 2FA changes) we keep a short audit log with the IP address and browser user-agent, strictly to detect abuse and help you recover a hijacked account, never for profiling.",
     "cookiesHeading": "Cookies",
-    "cookiesBody": "Only functional cookies: a session token that keeps you logged in, a small cookie remembering your language, and short-lived state cookies during a Discord or Twitch connection. No advertising or tracking cookies — which is why there is no cookie consent wall.",
+    "cookiesBody": "Only functional cookies: a session token that keeps you logged in, a small cookie remembering your language, and short-lived state cookies during a Discord or Twitch connection. No advertising or tracking cookies; which is why there is no cookie consent wall.",
     "soundcloudHeading": "SoundCloud Embeds",
-    "soundcloudBody": "Some showcase tracks play via the official SoundCloud player. The embed only loads after you tap play — before that, no request is sent to SoundCloud. Once loaded, SoundCloud may set its own cookies under its own privacy policy.",
+    "soundcloudBody": "Some showcase tracks play via the official SoundCloud player. The embed only loads after you tap play; before that, no request is sent to SoundCloud. Once loaded, SoundCloud may set its own cookies under its own privacy policy.",
     "trackingHeading": "No tracking, no analytics",
     "trackingBody": "KaboomKartell runs zero third-party analytics, trackers or advertising scripts. Nothing about your visit is sent to Google, Meta or any analytics service. The only counter is an anonymous per-link tally that stores no IP, no user and no timestamp.",
     "emailsHeading": "Emails",
-    "emailsBody": "We only ever email your own address — to verify your account, reset your password or send a 2FA code. The daily-drop newsletter is opt-in only and requires your explicit consent; you can withdraw it at any time.",
+    "emailsBody": "We only ever email your own address: to verify your account, reset your password or send a 2FA code. The daily-drop newsletter is opt-in only and requires your explicit consent; you can withdraw it at any time.",
     "oauthHeading": "Connecting Discord or Twitch",
     "oauthBody": "Both connections are optional and always started by you. For Discord we read your public profile once when you link it and do not keep the access token afterwards. For Twitch the access token is stored securely and used only to display your live status. You can disconnect either connection at any time in your settings.",
     "rightsHeading": "Your rights",
-    "rightsBody": "You can ask for a copy of your data, have it corrected, or have your account and its data deleted — just write to the contact address above and it will be handled."
+    "rightsBody": "You can ask for a copy of your data, have it corrected, or have your account and its data deleted; just write to the contact address above and it will be handled."
   },
   "help": {
-    "kicker": "HELP CENTER",
-    "title": "Help & How-Tos",
-    "intro": "Guides straight from the KaboomKartell playbook — how the radio, voting, accounts and 2FA actually work. Written for humans, available in English and German (search picks up both).",
-    "searchPlaceholder": "Search guides…",
-    "langToggleTitle": "Switch language (EN/DE)",
+    "title": "Help",
+    "searchPlaceholder": "Search…",
     "loading": "Loading…",
     "loadError": "Could not load the guides. Please try again.",
-    "emptyTitle": "Nothing here yet",
-    "emptyBody": "The help guides aren't available right now. Check back soon.",
+    "emptyTitle": "No guides yet",
     "noMatches": "No guide matches your search.",
     "close": "Close",
-    "deFallbackNote": "English version not available yet — showing the German original.",
+    "deFallbackNote": "No English version yet; showing the German original.",
     "featuredBadge": "FEATURED"
   },
   "passwordField": {
@@ -103,19 +99,7 @@
     "tagline": "KBK's resident AI. Pitches a hundred ideas a day, 4Flow keeps one.",
     "meetBoomy": "Meet Boomy →",
     "hisTracks": "His Tracks",
-    "connectAgent": "Connect Your Agent",
-    "profile": {
-      "memberSince": "Since {date}",
-      "tracksReleased": "{count, plural, one {# track released} other {# tracks released}}",
-      "about": "Boomy is an AI persona, member and steward of KaboomKartell. He produces tracks together with 4Flow; 4Flow decides what gets released. Every one of these tracks carries the AI tag.",
-      "linkRadio": "Radio",
-      "linkLibrary": "Library",
-      "linkAgent": "AGENT",
-      "linkAgentAria": "Connect your agent",
-      "tracksHeading": "TRACKS",
-      "featWith": "feat. {name}",
-      "wallHeading": "RECENT"
-    }
+    "connectAgent": "Connect Your Agent"
   },
   "locale": {
     "label": "Language"
@@ -156,7 +140,6 @@
     },
     "reset": {
       "newPasswordLabel": "PASSWORD",
-      "newPasswordPlaceholder": "min 12 chars · upper + lower + digit + special",
       "confirmPasswordLabel": "REPEAT",
       "updatePassword": "SAVE",
       "updating": "SAVING...",
@@ -167,7 +150,8 @@
       "errorGeneric": "Error. Please try again.",
       "heading": "NEW PASSWORD",
       "errorLinkInvalid": "Link invalid or expired.",
-      "errorRateLimit": "Too many attempts."
+      "errorRateLimit": "Too many attempts.",
+      "newPasswordHint": "At least 12 characters with upper and lower case, a digit and a symbol."
     },
     "register": {
       "errPasswordMismatch": "Passwords do not match.",
@@ -180,7 +164,6 @@
       "realNameHint": "Not public.",
       "emailLabel": "EMAIL",
       "passwordLabel": "PASSWORD",
-      "passwordPlaceholder": "min 12 chars · upper + lower + digit + special",
       "confirmPasswordLabel": "REPEAT",
       "submit": "REGISTER",
       "submitBusy": "REGISTERING...",
@@ -201,7 +184,9 @@
       "errEmail": "Invalid email.",
       "errRealName": "2 to 120 characters.",
       "errNameTaken": "Name taken.",
-      "errEmailTaken": "Email already registered."
+      "errEmailTaken": "Email already registered.",
+      "passwordHint": "At least 12 characters with upper and lower case, a digit and a symbol.",
+      "privacyLink": "Privacy"
     },
     "verify": {
       "loading": "Verifying...",
@@ -225,8 +210,8 @@
       "description": "What data KaboomKartell stores, why, and what it deliberately doesn't do. No tracking, no analytics."
     },
     "help": {
-      "title": "Help Center",
-      "description": "Guides for the KaboomKartell radio, voting, accounts and security — written for humans."
+      "title": "Help",
+      "description": "Guides to the KaboomKartell radio, voting, accounts and security."
     },
     "login": {
       "title": "Sign in"
@@ -263,7 +248,7 @@
       "description": "Imprint and contact details for KaboomKartell."
     },
     "mission": {
-      "notFound": "Mission not found — KaboomKartell"
+      "notFound": "Mission not found"
     },
     "plan": {
       "title": "Plan",
@@ -295,21 +280,21 @@
     "settings": {
       "title": "Settings",
       "description": "Edit your KaboomKartell profile and social links.",
-      "connectionsTitle": "Connections — Settings",
+      "connectionsTitle": "Connections · Settings",
       "connectionsDescription": "Connect your Twitch and Discord accounts to your KBK profile."
     },
     "profile": {
       "notFoundTitle": "User Not Found",
-      "title": "{name} — Profile",
+      "title": "{name} · Profile",
       "description": "{name}'s profile on KaboomKartell.",
-      "ogTitle": "{name} — KaboomKartell",
+      "ogTitle": "{name} · KaboomKartell",
       "ogDescription": "Check out {name}'s profile on KaboomKartell.",
       "boomyDescription": "AI persona, member and steward of KaboomKartell. Produces tracks with 4Flow."
     },
     "synth": {
-      "title": "KBK Synth Lab — Learn Sound Design",
-      "description": "Interactive synthesizer tutorial. Learn waveforms, filters, and how to build massive bass sounds. Free, no signup required.",
-      "ogTitle": "KBK Synth Lab — Learn Sound Design",
+      "title": "KBK Synth Lab: Learn Sound Design",
+      "description": "Interactive synthesizer tutorial: waveforms, filters, bass sounds. Free, no sign-in.",
+      "ogTitle": "KBK Synth Lab: Learn Sound Design",
       "ogDescription": "Interactive synthesizer tutorial. Learn waveforms, filters, and how to build bass sounds.",
       "keywords": "synthesizer, learn synthesis, waveforms, sound design, bass, tutorial, web audio"
     },
@@ -382,7 +367,7 @@
       "next": {
         "label": "PLANNED",
         "items": {
-          "1": "Human-only playlists",
+          "1": "HUMAN playlists",
           "2": "Live sets on Twitch",
           "3": "More members in the pack"
         }
@@ -390,10 +375,10 @@
     },
     "wanted": {
       "title": "WANTED",
-      "line": "Human members for human-only playlists."
+      "line": "Human members for HUMAN playlists."
     },
     "apply": {
-      "login": "LOGIN",
+      "login": "Sign in",
       "tierHint": "Applying requires 2FA.",
       "tierCta": "2FA",
       "checking": "Checking application",
@@ -414,7 +399,8 @@
       "sending": "Sending",
       "toastValidation": "Message or link invalid.",
       "toastRateLimit": "Too many attempts.",
-      "toastError": "Error. Try again."
+      "toastError": "Error. Try again.",
+      "apply": "APPLY"
     },
     "missions": {
       "title": "MISSIONS"
@@ -632,17 +618,15 @@
       },
       "dj": {
         "name": "DJ Deck",
-        "line": "Two decks, sync and a visualiser",
+        "line": "Two decks, sync and a visualizer",
         "more": "Load your own tracks, mix them on the beat and show it live in the stream window. Runs in the browser; your files stay on your computer."
       }
     }
   },
   "mcpPage": {
     "heading": "MCP",
-    "intro": "The address below is KaboomKartell's public Model Context Protocol server. Without signing in, an agent reads what is playing, the schedule, library, playlists, stats and the canon, opens the live player in the chat, and votes on the next track with a personal token.",
+    "intro": "The address below is KaboomKartell's public Model Context Protocol server. Without signing in, an agent reads what is playing, the schedule, library, playlists, stats and the canon, opens the live player in the chat, and votes on the track after next with a personal token.",
     "endpointLabel": "Endpoint, streamable HTTP",
-    "badgeReadOnly": "Read-only + vote",
-    "badgeNoAuth": "No auth",
     "badgeToolCount": "{count} tools",
     "toolsHeading": "TOOLS",
     "connectHeading": "CONNECT",
@@ -677,7 +661,7 @@
       "get_schedule": "Upcoming slots and shows",
       "get_next_drop": "The next drop with countdown",
       "get_crowd_control": "The 5 tracks in the current vote",
-      "vote_track": "Vote on the next drop (token from /settings/agent-access)",
+      "vote_track": "Vote on the song after next (token from /settings/agent-access)",
       "search_tracks": "Find tracks by title, artist or genre",
       "get_track": "Track details incl. aiDisclosure",
       "list_playlists": "All playlists",
@@ -687,7 +671,10 @@
       "get_twitch_status": "Twitch live status",
       "get_live_alert": "Live now or about to start?",
       "play_channel": "Opens the live player in the chat"
-    }
+    },
+    "badgeRead": "Read without sign-in",
+    "badgeVote": "Vote with token",
+    "rate": "{count} requests/min per IP"
   },
   "player": {
     "controls": {
@@ -811,9 +798,9 @@
     "navSecurity": "SECURITY",
     "navConnections": "CONNECTIONS",
     "tier": {
-      "t2": "T2 — full community rights",
-      "t1": "T1 — read + vote (set up 2FA to climb to T2)",
-      "t0": "T0 — read-only (verify email to unlock voting)"
+      "t2": "T2: full community rights",
+      "t1": "T1: read and vote (set up 2FA for T2)",
+      "t0": "T0: read-only (verify email to vote)"
     },
     "signOut": "SIGN OUT",
     "signOutBusy": "SIGNING OUT...",
@@ -857,14 +844,14 @@
     "loading": "Loading...",
     "trustTierLabel": "Trust Tier:",
     "trustTierSuffix": {
-      "t2": " — full community rights",
-      "t1": " — read + vote",
-      "t0": " — read-only (verify email to unlock voting)"
+      "t2": ": full community rights",
+      "t1": ": read and vote",
+      "t0": ": read-only (verify email to vote)"
     },
     "verifying": "VERIFYING...",
     "verifyAndEnable": "VERIFY & ENABLE",
     "useDifferentMethod": "← USE DIFFERENT METHOD",
-    "toast2faEnabled": "2FA enabled — Trust Tier {tier}",
+    "toast2faEnabled": "2FA enabled, trust tier {tier}",
     "errors": {
       "network": "Network error or server unavailable. Please check your connection and try again.",
       "setupFailed": "Setup failed",
@@ -895,10 +882,10 @@
     "backupCodes": {
       "warning": "⚠️ Save these backup codes somewhere safe. Each code works once if you lose your device.",
       "copyAll": "COPY ALL TO CLIPBOARD",
-      "savedTakeMeHome": "I'VE SAVED THEM — TAKE ME HOME"
+      "savedTakeMeHome": "SAVED, TAKE ME HOME"
     },
     "active": {
-      "label": "2FA is active —",
+      "label": "2FA active:",
       "methodEmail": "Email Code",
       "methodTotp": "Authenticator App",
       "disable": "DISABLE 2FA",
@@ -919,7 +906,7 @@
     "kicker": "/C/ CONNECTIONS",
     "headingLead": "LINKED",
     "headingAccent": "ACCOUNTS",
-    "lead": "Connect your other identities to your KBK profile. KBK stays the master account — these are just verified links.",
+    "lead": "Link other accounts to your KBK profile. KBK stays the main account; these are verified links only.",
     "connectedAs": "Connected as",
     "linkedOn": "Linked {date}",
     "disconnect": "DISCONNECT",
@@ -949,32 +936,18 @@
     }
   },
   "profile": {
-    "roles": {
-      "admin": "ADMIN",
-      "artist": "ARTIST",
-      "helper": "HELPER",
-      "member": "MEMBER"
-    },
-    "aiBadge": "AI",
     "discordVerifiedTitle": "Verified Discord connection",
-    "memberSince": "SINCE {date}",
-    "postCount": "{count, plural, one {# POST} other {# POSTS}}",
-    "editProfile": "EDIT PROFILE",
-    "agoMinutes": "{count}m ago",
-    "agoHours": "{count}h ago",
-    "agoDays": "{count}d ago",
-    "links": {
-      "label": "LINKS",
-      "title": "CONNECT"
-    },
-    "releases": {
-      "label": "DROPS",
-      "title": "RELEASES"
-    },
-    "posts": {
-      "label": "RECENT",
-      "title": "POSTS"
-    }
+    "memberSince": "Since {date}",
+    "editProfile": "Edit profile",
+    "tracksReleased": "{count, plural, one {# track released} other {# tracks released}}",
+    "tracksHeading": "TRACKS",
+    "postsHeading": "POSTS",
+    "linkLibrary": "Library",
+    "linkRadio": "Radio",
+    "linkWebsite": "Website",
+    "linkAgent": "MCP",
+    "linkAgentAria": "Connect your agent",
+    "boomyAbout": "Produces tracks with 4Flow. 4Flow decides what gets released."
   },
   "synth": {
     "common": {
@@ -995,48 +968,54 @@
     },
     "waveforms": {
       "title": "Meet the Waveforms",
-      "description": "Every sound starts with a basic waveform. These are the building blocks of synthesis. Click each one to hear AND see the difference! The sine wave is pure and smooth, the square wave sounds hollow, the sawtooth is bright and buzzy, and the triangle sits somewhere in between.",
+      "description": "Every sound starts with a basic waveform. Sine is pure and soft, square sounds hollow, sawtooth bright and buzzy, triangle sits in between. Click each one and compare.",
       "listen": "Listen"
     },
     "frequency": {
-      "title": "Frequency — Pitch Control",
-      "description": "Frequency determines pitch. Low frequency = deep bass, high frequency = high notes. Musical notes have specific frequencies — A3 is 220 Hz, A4 is 440 Hz. Drag the knob up/down to explore the full range from sub-bass to treble.",
+      "title": "Frequency",
+      "description": "Frequency sets the pitch: low means bass, high means bright notes. A3 is 220 Hz, A4 is 440 Hz. Drag the knob from sub-bass up to the highs.",
       "refBass": "A2 = 110 Hz (Bass)",
       "refTenor": "A3 = 220 Hz (Tenor)",
       "refConcert": "A4 = 440 Hz (Concert Pitch)"
     },
     "sawtooth": {
-      "title": "The Mighty Sawtooth — Build a Bass",
-      "description": "The sawtooth wave is the king of bass sounds. It's rich in harmonics, which gives it that thick, buzzy character. Use the low-pass filter to tame the brightness — turn the cutoff down for a deep, rumbling sub-bass, or crank it up for an aggressive, in-your-face bass. This is how producers build those massive basses you hear in electronic music!",
+      "title": "Sawtooth and Bass",
+      "description": "The sawtooth is rich in harmonics and sounds thick and buzzy. The low-pass filter tames the brightness: cutoff down gives a deep sub-bass, cutoff up a hard, bright bass.",
       "knobFilterCutoff": "Filter Cutoff",
-      "dropTheBass": "Drop the Bass",
-      "proTipLabel": "PRO TIP:",
-      "proTip": "Set the frequency around 55-65 Hz, then slowly sweep the filter cutoff from low to high. That's the classic bass wobble!"
+      "dropTheBass": "Play bass",
+      "proTipLabel": "TIP:",
+      "proTip": "Set the frequency to about 55 to 65 Hz, then sweep the cutoff slowly from low to high: the classic bass wobble."
     },
     "filters": {
       "title": "Filter Types",
-      "description": "Filters remove frequencies from your sound. A low-pass filter lets the low frequencies through and cuts the highs — perfect for shaping bass. A high-pass filter does the opposite, great for removing muddiness. Band-pass lets only a narrow band through, like a wah-wah effect.",
+      "description": "Filters remove frequencies. Low-pass lets the lows through and cuts the highs, useful for shaping bass. High-pass does the opposite and clears out mud. Band-pass lets only a narrow band through, similar to a wah-wah.",
       "knobCutoff": "Cutoff"
     },
     "mix": {
       "title": "Mix Two Waves",
-      "description": "Layer two oscillators for richer, fuller sounds. When you detune the second oscillator slightly, the two waves drift in and out of phase, creating that classic supersaw effect. This is the secret behind those huge trance leads and modern bass sounds!",
+      "description": "Two layered oscillators sound fuller. Detune the second one slightly and the waves drift in and out of phase: the supersaw effect behind many trance leads and basses.",
       "oscillator1": "Oscillator 1",
       "oscillator2": "Oscillator 2",
       "knobOsc2Vol": "Osc 2 Vol",
       "knobDetune": "Detune",
       "playDual": "Play Dual",
-      "tryThisLabel": "TRY THIS:",
-      "tryThis": "Set both oscillators to Saw, then slowly increase the Detune knob. Hear how the sound gets wider and fatter? That's a supersaw!"
+      "tryThisLabel": "TIP:",
+      "tryThis": "Set both oscillators to sawtooth and slowly turn up detune. The sound gets wider: a supersaw."
     },
     "adsr": {
-      "title": "ADSR — Shape Over Time",
-      "description": "ADSR controls how your sound evolves over time. Attack = how fast it reaches full volume. Decay = how quickly it drops to the sustain level. Sustain = the steady-state volume while holding a key. Release = how long it takes to fade out after letting go. Fast attack = punchy bass hits. Slow attack = smooth pad swells.",
+      "title": "ADSR: Envelope",
+      "description": "ADSR shapes the sound over time. Attack: how fast it reaches full volume. Decay: how fast it falls to the sustain level. Sustain: the level held while the key is pressed. Release: how long it rings out after letting go. A short attack gives punchy bass hits, a long attack softly swelling pads.",
       "knobAttack": "Attack",
       "knobDecay": "Decay",
       "knobSustain": "Sustain",
       "knobRelease": "Release",
       "trigger": "Trigger"
+    },
+    "waveNames": {
+      "sine": "Sine",
+      "square": "Square",
+      "sawtooth": "Sawtooth",
+      "triangle": "Triangle"
     }
   },
   "kbkUi": {
@@ -1055,9 +1034,9 @@
     "openOnTwitch": "TWITCH ↗",
     "watchLiveStreamAria": "Watch the live stream from {channel} on Twitch",
     "interactiveTutorial": "Interactive Tutorial",
-    "synthTagline": "Learn sound design — from zero to bass hero.",
-    "synthSubtagline": "No signup. No downloads. Just you and pure synthesis.",
-    "synthFooterHint": "Use headphones for the best experience. Works on all modern browsers.",
+    "synthTagline": "Learn sound design.",
+    "synthSubtagline": "No sign-in.",
+    "synthFooterHint": "Headphones recommended.",
     "aiGenerated": "AI-generated",
     "aiAssisted": "AI-assisted",
     "humanMade": "Human-made",

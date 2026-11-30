@@ -1018,7 +1018,7 @@ img[src*="/icons/pixel/"],
     display: none !important;
   }
   .kbk-library-row {
-    grid-template-columns: 1fr 5rem !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
   }
   /* „Keep digging"-Zeile: auf schmalen Viewports bekommt die Beschriftung
      eine eigene Zeile, damit die drei Genre-Ausgaenge zusammen bleiben. */
@@ -1718,4 +1718,95 @@ a:hover > .kbk-live-knopf {
     content-visibility: auto;
     contain-intrinsic-size: auto 720px;
   }
+}
+
+/* === Filterkasten der Bibliothek (30.11.2026) ===
+   Am Handy zwei gleich breite Spalten statt ungleich breiter Felder (Fund 35);
+   die beiden Schmuck-Symbole fallen dort weg. */
+@media (max-width: 768px) {
+  .kbk-library-filters {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kbk-library-filter select {
+    min-width: 0 !important;
+    letter-spacing: 0 !important;
+    padding-left: 10px !important;
+    padding-right: 24px !important;
+    background-position: right 8px center !important;
+  }
+}
+
+/* === Seitenraster der Unterseiten (30.11.2026) ===
+   Höchstbreite 1400px Inhalt plus 24px Rand, linke Kante wie die Bibliothek.
+   Am Handy 16px Rand (wie .kbk-page-section). */
+.kbk-seitenraster {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1448px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 40px 24px;
+}
+@media (max-width: 768px) {
+  .kbk-seitenraster {
+    padding: 28px 16px;
+  }
+}
+
+/* Kartenraster: Karten gleicher Breite von links, nie eine einzelne
+   bildschirmbreite Karte; am Handy zwei Spalten. */
+.kbk-karten-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .kbk-karten-raster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Track-Seite: Kasten so breit wie sein Inhalt, daneben ÄHNLICH (Fund 38). */
+.kbk-track-raster {
+  display: grid;
+  grid-template-columns: fit-content(860px) minmax(280px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .kbk-track-raster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kbk-track-hero {
+  display: grid;
+  grid-template-columns: 320px minmax(240px, auto);
+  gap: 28px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .kbk-track-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Profil: Tracks und Beiträge nebeneinander ab Desktop. */
+.kbk-profil-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* Hausschrift für Markdown-Texte (Missions-Briefing, Hilfe): Mono für den
+   Text, Display-Schrift für Überschriften, statt der Grotesk aus prose. */
+.kbk-hausschrift,
+.kbk-hausschrift :where(p, li, td, th, blockquote, a, strong, em, code) {
+  font-family: var(--font-mono);
+}
+.kbk-hausschrift :where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
 }

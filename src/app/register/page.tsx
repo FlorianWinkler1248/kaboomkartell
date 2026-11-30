@@ -224,7 +224,7 @@ export default function RegisterPage() {
               label={t('passwordLabel')}
               value={formData.password}
               onChange={(v) => updateField('password', v)}
-              placeholder={t('passwordPlaceholder')}
+              hint={t('passwordHint')}
               disabled={isLoading}
               error={getFieldError('password')}
               autoComplete="new-password"
@@ -239,6 +239,55 @@ export default function RegisterPage() {
               autoComplete="new-password"
               withStrengthMeter={false}
             />
+
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 10,
+                cursor: 'pointer',
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11,
+                color: 'rgba(255,255,255,0.65)',
+                letterSpacing: '0.02em',
+                lineHeight: 1.5,
+                marginTop: 0,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={formData.newsletterOptIn}
+                onChange={(e) => updateField('newsletterOptIn', e.target.checked)}
+                disabled={isLoading}
+                style={{
+                  marginTop: 2,
+                  accentColor: '#3FCF4A',
+                  width: 16,
+                  height: 16,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              />
+              <span>{t('newsletterOptIn')}</span>
+            </label>
+            {/* Datenschutz vor dem Absenden (Fund 60) */}
+            <p
+              style={{
+                margin: '-6px 0 0',
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11,
+                color: 'rgba(255,255,255,0.55)',
+                letterSpacing: '0.02em',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <PixelIcon name="shield" size={14} alt="" />
+              <Link href="/privacy" style={{ color: '#3FCF4A', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                {t('privacyLink')}
+              </Link>
+            </p>
 
             <button
               type="submit"
@@ -268,36 +317,6 @@ export default function RegisterPage() {
               {isLoading ? t('submitBusy') : t('submit')}
             </button>
 
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 10,
-                cursor: 'pointer',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 11,
-                color: 'rgba(255,255,255,0.65)',
-                letterSpacing: '0.02em',
-                lineHeight: 1.5,
-                marginTop: -4,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={formData.newsletterOptIn}
-                onChange={(e) => updateField('newsletterOptIn', e.target.checked)}
-                disabled={isLoading}
-                style={{
-                  marginTop: 2,
-                  accentColor: '#3FCF4A',
-                  width: 16,
-                  height: 16,
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              />
-              <span>{t('newsletterOptIn')}</span>
-            </label>
           </form>
           )}
 

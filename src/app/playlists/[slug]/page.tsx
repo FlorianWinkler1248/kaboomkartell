@@ -59,6 +59,8 @@ const getPlaylistData = cache(async (slug: string) => {
             include: {
               artist: { select: { id: true, username: true, displayName: true } },
               featuringArtist: { select: { id: true, username: true, displayName: true } },
+              // ADR-041: Profil-Name externer Künstler (formatArtistDisplay)
+              artistProfile: { select: { slug: true, name: true } },
             },
           },
         },
@@ -95,6 +97,8 @@ const getPlaylistData = cache(async (slug: string) => {
       susPercentage: pt.track.susPercentage,
       artist: pt.track.artist,
       featuringArtist: pt.track.featuringArtist,
+      artistProfile: pt.track.artistProfile,
+      soundcloudArtwork: pt.track.trackType === 'SOUNDCLOUD' ? pt.track.soundcloudArtwork : null,
       streamUrl: pt.track.trackType === 'LOCAL' ? `/api/tracks/${pt.track.id}/stream` : '',
       soundcloudUrl: pt.track.trackType === 'SOUNDCLOUD' ? pt.track.soundcloudUrl : undefined,
       soundcloudEmbedUrl: pt.track.trackType === 'SOUNDCLOUD' ? pt.track.soundcloudEmbedUrl : undefined,

@@ -23,6 +23,8 @@ export interface ProcessEntry {
   frontmatter: Record<string, unknown>;
   bodyDe: string;
   bodyEn: string | null;
+  /** Freigabe für das öffentliche Hilfe-Center, beim Bauen gesetzt. */
+  public?: boolean;
 }
 
 export interface ProcessesBundle {
@@ -50,15 +52,35 @@ export function loadProcessesBundle(): ProcessesBundle {
 // Sichtbarkeit + Mapper (geteilt von Admin- und Public-Prozess-Routen)
 // ----------------------------------------------------------------------------
 
-/** Audiences, die ein Workflow tragen muss, um im ÖFFENTLICHEN Hilfe-Center zu
- *  erscheinen. Der Admin sieht alles; die public `/api/processes`-Route filtert
- *  server-seitig hierauf (nie nur im Frontend — sonst leaken interne Workflows). */
+/** Audiences, aus denen ein Workflow AUSSCHLIESSLICH bestehen darf, um im
+ *  öffentlichen Hilfe-Center zu erscheinen. Der Admin sieht alles; die öffentlichen
+ *  Routen filtern serverseitig (nie nur im Frontend, sonst gelangen interne
+ *  Anleitungen nach draußen). */
 export const PUBLIC_PROCESS_AUDIENCES = ['end-user'] as const;
 
-/** Ist dieser Workflow für das öffentliche Hilfe-Center freigegeben? */
+/** Regel auf dem Frontmatter, gleichlautend mit `isPublicFrontmatter` in
+ *  scripts/build-processes-bundle.cjs: nur Nutzer-Audiences, `status: live`,
+ *  keine `related_code`-Verweise. Im Zweifel intern. */
+export function isPublicFrontmatter(fm: Record<string, unknown>): boolean {
+  const audiences = Array.isArray(fm.audiences) ? (fm.audiences as unknown[]) : [];
+  if (audiences.length === 0) return false;
+  if (!audiences.every((a) => (PUBLIC_PROCESS_AUDIENCES as readonly unknown[]).includes(a))) return false;
+  if (fm.status !== 'live') return false;
+  const relatedCode = Array.isArray(fm.related_code) ? fm.related_code : fm.related_code ? [fm.related_code] : [];
+  if (relatedCode.length > 0) return false;
+  return true;
+}
+
+/** Ist dieser Workflow für das öffentliche Hilfe-Center freigegeben? Verlangt die
+ *  Freigabe aus dem Bau (`public: true`) UND die Regel zur Laufzeit. */
 export function isPublicProcess(entry: ProcessEntry): boolean {
-  const audiences = (entry.frontmatter.audiences as string[] | undefined) ?? [];
-  return audiences.some((a) => (PUBLIC_PROCESS_AUDIENCES as readonly string[]).includes(a));
+  return entry.public === true && isPublicFrontmatter(entry.frontmatter);
+}
+
+/** Öffentliche Sicht für eine Seitensprache: de liest den deutschen Text, alle
+ *  anderen Sprachen den englischen (mit deutschem Rückfall, falls er fehlt). */
+export function processLangFor(locale: string): 'en' | 'de' {
+  return locale === 'de' ? 'de' : 'en';
 }
 
 export interface ProcessListItem {

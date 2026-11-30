@@ -39,15 +39,14 @@ export async function GET(
 
   const detail = toProcessDetail(entry, requested);
 
+  // Titel und Kurztext in derselben Sprache wie der Text.
+  const de = detail.actualLang !== 'en';
   return NextResponse.json({
     success: true,
     process: {
       id: detail.id,
-      title: detail.title,
-      titleDe: detail.titleDe,
-      summary: detail.summary,
-      summaryDe: detail.summaryDe,
-      hasEn: detail.hasEn,
+      title: de ? detail.titleDe : detail.title,
+      summary: de ? detail.summaryDe : detail.summary,
       requestedLang: detail.requestedLang,
       actualLang: detail.actualLang,
       body: detail.body,

@@ -101,7 +101,7 @@ export default function ResetPasswordPage() {
                 label={t('newPasswordLabel')}
                 value={newPassword}
                 onChange={setNewPassword}
-                placeholder={t('newPasswordPlaceholder')}
+                hint={t('newPasswordHint')}
                 disabled={isLoading}
                 autoComplete="new-password"
                 withGenerator

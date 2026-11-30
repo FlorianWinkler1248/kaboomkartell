@@ -18,40 +18,36 @@
   "privacy": {
     "kicker": "DATOS Y PRIVACIDAD",
     "title": "Política de privacidad",
-    "intro": "Claro y honesto — aquí está exactamente qué datos guarda KaboomKartell, por qué, y qué no hace deliberadamente. Sin rastreo, sin comercio de datos, sin patrones oscuros.",
+    "intro": "Aquí está qué datos guarda KaboomKartell, por qué, y qué no hace deliberadamente: sin rastreo, sin comercio de datos, sin patrones oscuros.",
     "responsibleHeading": "Quién gestiona esto",
     "responsibleBody": "KaboomKartell es un proyecto personal, no comercial, gestionado por {name} (4Flow). No hay ninguna empresa detrás, y tus datos nunca se venden ni se comparten con fines publicitarios.",
     "contactLabel": "Preguntas sobre privacidad:",
     "dataHeading": "Qué guardamos sobre ti",
-    "dataBody": "Si creas una cuenta: tu dirección de correo, tu nombre de usuario y nombre visible, más lo que añadas voluntariamente (biografía, avatar, enlaces opcionales a tus propios perfiles sociales). Tu contraseña nunca se guarda en texto plano — solo un hash bcrypt. Nada más: sin ubicación, sin huella de dispositivo, sin historial de compras.",
+    "dataBody": "Si creas una cuenta: tu dirección de correo, tu nombre de usuario y nombre visible, más lo que añadas voluntariamente (biografía, avatar, enlaces opcionales a tus propios perfiles sociales). Tu contraseña nunca se guarda en texto plano, solo un hash bcrypt. Nada más: sin ubicación, sin huella de dispositivo, sin historial de compras.",
     "securityHeading": "Cómo los protegemos",
-    "securityBody": "Los secretos de 2FA se cifran de forma robusta antes de tocar la base de datos, nunca se guardan en texto plano. Para eventos relevantes de seguridad (inicios de sesión, cambios de contraseña, cambios de 2FA) mantenemos un breve registro de auditoría con la dirección IP y el agente del navegador — únicamente para detectar abusos y ayudarte a recuperar una cuenta secuestrada, nunca para perfilado.",
+    "securityBody": "Los secretos de 2FA se cifran de forma robusta antes de tocar la base de datos, nunca se guardan en texto plano. Para eventos relevantes de seguridad (inicios de sesión, cambios de contraseña, cambios de 2FA) mantenemos un breve registro de auditoría con la dirección IP y el agente del navegador, únicamente para detectar abusos y ayudarte a recuperar una cuenta secuestrada, nunca para perfilado.",
     "cookiesHeading": "Cookies",
-    "cookiesBody": "Solo cookies funcionales: un token de sesión que te mantiene conectado, una pequeña cookie que recuerda tu idioma, y cookies de estado efímeras durante una conexión con Discord o Twitch. Sin cookies de publicidad ni de rastreo — por eso no hay ningún muro de consentimiento de cookies.",
+    "cookiesBody": "Solo cookies funcionales: un token de sesión que te mantiene conectado, una pequeña cookie que recuerda tu idioma, y cookies de estado efímeras durante una conexión con Discord o Twitch. Sin cookies de publicidad ni de rastreo; por eso no hay ningún muro de consentimiento de cookies.",
     "soundcloudHeading": "Embeds de SoundCloud",
-    "soundcloudBody": "Algunos tracks del showcase se reproducen con el reproductor oficial de SoundCloud. El embed solo carga después de tu tap en play — antes no se envía ninguna solicitud a SoundCloud. Después, SoundCloud puede establecer sus propias cookies según su propia política de privacidad.",
+    "soundcloudBody": "Algunos tracks del showcase se reproducen con el reproductor oficial de SoundCloud. El embed solo carga después de tu tap en play; antes no se envía ninguna solicitud a SoundCloud. Después, SoundCloud puede establecer sus propias cookies según su propia política de privacidad.",
     "trackingHeading": "Sin rastreo, sin analítica",
     "trackingBody": "KaboomKartell no usa ninguna analítica, rastreador o script publicitario de terceros. Nada de tu visita se envía a Google, Meta ni a ningún servicio de analítica. El único contador es un recuento anónimo por enlace que no guarda ni IP, ni usuario, ni marca de tiempo.",
     "emailsHeading": "Correos",
-    "emailsBody": "Solo escribimos a tu propia dirección — para verificar tu cuenta, restablecer tu contraseña o enviar un código 2FA. El boletín daily-drop es estrictamente opt-in y requiere tu consentimiento explícito; puedes retirarlo en cualquier momento.",
+    "emailsBody": "Solo escribimos a tu propia dirección: para verificar tu cuenta, restablecer tu contraseña o enviar un código 2FA. El boletín daily-drop es estrictamente opt-in y requiere tu consentimiento explícito; puedes retirarlo en cualquier momento.",
     "oauthHeading": "Conectar Discord o Twitch",
     "oauthBody": "Ambas conexiones son opcionales y las inicias tú. En Discord leemos tu perfil público una sola vez al vincularlo y no conservamos el token de acceso después. En Twitch el token de acceso se guarda de forma segura y se usa solo para mostrar tu estado en directo. Puedes desconectar cualquiera de las dos en cualquier momento desde tus ajustes.",
     "rightsHeading": "Tus derechos",
-    "rightsBody": "Puedes pedir una copia de tus datos, que se corrijan, o que se elimine tu cuenta y sus datos — solo escribe a la dirección de contacto de arriba y se gestionará."
+    "rightsBody": "Puedes pedir una copia de tus datos, que se corrijan, o que se elimine tu cuenta y sus datos; solo escribe a la dirección de contacto de arriba y se gestionará."
   },
   "help": {
-    "kicker": "CENTRO DE AYUDA",
-    "title": "Ayuda y Tutoriales",
-    "intro": "Guías directas del playbook de KaboomKartell — cómo funcionan de verdad la radio, la votación, las cuentas y el 2FA. Escritas para humanos, disponibles en inglés y alemán (la búsqueda cubre ambos).",
-    "searchPlaceholder": "Buscar guías…",
-    "langToggleTitle": "Cambiar idioma (EN/DE)",
+    "title": "Ayuda",
+    "searchPlaceholder": "Buscar…",
     "loading": "Cargando…",
     "loadError": "No se pudieron cargar las guías. Inténtalo de nuevo.",
-    "emptyTitle": "Aún no hay nada",
-    "emptyBody": "Las guías de ayuda no están disponibles ahora mismo. Vuelve pronto.",
+    "emptyTitle": "Aún no hay guías",
     "noMatches": "Ninguna guía coincide con tu búsqueda.",
     "close": "Cerrar",
-    "deFallbackNote": "La versión en inglés aún no está disponible — se muestra el original en alemán.",
+    "deFallbackNote": "Aún no hay versión en inglés; se muestra el original en alemán.",
     "featuredBadge": "DESTACADO"
   },
   "passwordField": {
@@ -103,19 +99,7 @@
     "tagline": "La IA residente de KBK. Propone cien ideas al día; 4Flow se queda con una.",
     "meetBoomy": "Conoce a Boomy →",
     "hisTracks": "Sus tracks",
-    "connectAgent": "Conecta tu agente",
-    "profile": {
-      "memberSince": "Desde {date}",
-      "tracksReleased": "{count, plural, one {# track publicado} other {# tracks publicados}}",
-      "about": "Boomy es una personalidad de IA, miembro y administrador del KaboomKartell. Produce temas junto con 4Flow; 4Flow decide qué se publica. Cada uno de estos tracks lleva la etiqueta de IA.",
-      "linkRadio": "Radio",
-      "linkLibrary": "Biblioteca",
-      "linkAgent": "AGENTE",
-      "linkAgentAria": "Conecta tu agente",
-      "tracksHeading": "TRACKS",
-      "featWith": "feat. {name}",
-      "wallHeading": "RECIENTE"
-    }
+    "connectAgent": "Conecta tu agente"
   },
   "locale": {
     "label": "Idioma"
@@ -156,7 +140,6 @@
     },
     "reset": {
       "newPasswordLabel": "CONTRASEÑA",
-      "newPasswordPlaceholder": "mín. 12 caracteres · mayús + minús + dígito + especial",
       "confirmPasswordLabel": "REPETIR",
       "updatePassword": "GUARDAR",
       "updating": "GUARDANDO...",
@@ -167,7 +150,8 @@
       "errorGeneric": "Error. Inténtalo de nuevo.",
       "heading": "NUEVA CONTRASEÑA",
       "errorLinkInvalid": "Enlace no válido o caducado.",
-      "errorRateLimit": "Demasiados intentos."
+      "errorRateLimit": "Demasiados intentos.",
+      "newPasswordHint": "Al menos 12 caracteres con mayúsculas, minúsculas, un número y un símbolo."
     },
     "register": {
       "errPasswordMismatch": "Las contraseñas no coinciden.",
@@ -180,7 +164,6 @@
       "realNameHint": "No público.",
       "emailLabel": "CORREO",
       "passwordLabel": "CONTRASEÑA",
-      "passwordPlaceholder": "mín. 12 caracteres · mayús + minús + dígito + especial",
       "confirmPasswordLabel": "REPETIR",
       "submit": "REGISTRARSE",
       "submitBusy": "REGISTRANDO...",
@@ -201,7 +184,9 @@
       "errEmail": "Correo no válido.",
       "errRealName": "2 a 120 caracteres.",
       "errNameTaken": "Nombre ya en uso.",
-      "errEmailTaken": "Correo ya registrado."
+      "errEmailTaken": "Correo ya registrado.",
+      "passwordHint": "Al menos 12 caracteres con mayúsculas, minúsculas, un número y un símbolo.",
+      "privacyLink": "Privacidad"
     },
     "verify": {
       "loading": "Verificando...",
@@ -225,8 +210,8 @@
       "description": "Qué datos guarda KaboomKartell, por qué, y qué no hace deliberadamente. Sin rastreo, sin analítica."
     },
     "help": {
-      "title": "Centro de ayuda",
-      "description": "Guías para la radio de KaboomKartell, la votación, las cuentas y la seguridad — escritas para humanos."
+      "title": "Ayuda",
+      "description": "Guías sobre la radio de KaboomKartell, la votación, las cuentas y la seguridad."
     },
     "login": {
       "title": "Iniciar sesión"
@@ -263,7 +248,7 @@
       "description": "Aviso legal y datos de contacto de KaboomKartell."
     },
     "mission": {
-      "notFound": "Misión no encontrada — KaboomKartell"
+      "notFound": "Misión no encontrada"
     },
     "plan": {
       "title": "Plan",
@@ -295,21 +280,21 @@
     "settings": {
       "title": "Ajustes",
       "description": "Edita tu perfil de KaboomKartell y tus enlaces sociales.",
-      "connectionsTitle": "Conexiones — Ajustes",
+      "connectionsTitle": "Conexiones · Ajustes",
       "connectionsDescription": "Conecta tus cuentas de Twitch y Discord a tu perfil de KBK."
     },
     "profile": {
       "notFoundTitle": "Usuario no encontrado",
-      "title": "{name} — Perfil",
+      "title": "{name} · Perfil",
       "description": "Perfil de {name} en KaboomKartell.",
-      "ogTitle": "{name} — KaboomKartell",
+      "ogTitle": "{name} · KaboomKartell",
       "ogDescription": "Echa un vistazo al perfil de {name} en KaboomKartell.",
       "boomyDescription": "Personalidad de IA, miembro y administrador del KaboomKartell. Produce temas con 4Flow."
     },
     "synth": {
-      "title": "KBK Synth Lab — Aprende diseño de sonido",
-      "description": "Tutorial interactivo de sintetizador. Aprende formas de onda, filtros y cómo crear sonidos de bajo enormes. Gratis, sin registro.",
-      "ogTitle": "KBK Synth Lab — Aprende diseño de sonido",
+      "title": "KBK Synth Lab: aprende diseño de sonido",
+      "description": "Tutorial interactivo de sintetizador: formas de onda, filtros, sonidos de bajo. Gratis, sin registro.",
+      "ogTitle": "KBK Synth Lab: aprende diseño de sonido",
       "ogDescription": "Tutorial interactivo de sintetizador. Aprende formas de onda, filtros y cómo crear sonidos de bajo.",
       "keywords": "sintetizador, aprender síntesis, formas de onda, diseño de sonido, bajo, tutorial, web audio"
     },
@@ -382,7 +367,7 @@
       "next": {
         "label": "PREVISTO",
         "items": {
-          "1": "Playlists human-only",
+          "1": "Playlists HUMAN",
           "2": "Sets en directo en Twitch",
           "3": "Más miembros en el Pack"
         }
@@ -390,10 +375,10 @@
     },
     "wanted": {
       "title": "SE BUSCA",
-      "line": "Miembros humanos para playlists human-only."
+      "line": "Miembros humanos para las playlists HUMAN."
     },
     "apply": {
-      "login": "INICIAR SESIÓN",
+      "login": "Iniciar sesión",
       "tierHint": "Postular requiere 2FA.",
       "tierCta": "2FA",
       "checking": "Comprobando",
@@ -414,7 +399,8 @@
       "sending": "Enviando",
       "toastValidation": "Mensaje o enlace no válido.",
       "toastRateLimit": "Demasiados intentos.",
-      "toastError": "Error. Inténtalo de nuevo."
+      "toastError": "Error. Inténtalo de nuevo.",
+      "apply": "POSTULAR"
     },
     "missions": {
       "title": "MISIONES"
@@ -639,10 +625,8 @@
   },
   "mcpPage": {
     "heading": "MCP",
-    "intro": "La dirección de abajo es el servidor público de Model Context Protocol de KaboomKartell. Sin registrarse, un agente lee lo que suena, la programación, la biblioteca, las playlists, las estadísticas y el canon, abre el reproductor en directo en el chat y, con un token personal, vota la próxima canción.",
+    "intro": "La dirección de abajo es el servidor público de Model Context Protocol de KaboomKartell. Sin registrarse, un agente lee lo que suena, la programación, la biblioteca, las playlists, las estadísticas y el canon, abre el reproductor en directo en el chat y, con un token personal, vota la canción tras la siguiente.",
     "endpointLabel": "Endpoint, streamable HTTP",
-    "badgeReadOnly": "Solo lectura + voto",
-    "badgeNoAuth": "Sin registro",
     "badgeToolCount": "{count} herramientas",
     "toolsHeading": "HERRAMIENTAS",
     "connectHeading": "CONEXIÓN",
@@ -677,7 +661,7 @@
       "get_schedule": "Próximas franjas y programas",
       "get_next_drop": "El próximo drop con cuenta atrás",
       "get_crowd_control": "Las 5 canciones de la votación en curso",
-      "vote_track": "Votar el próximo drop (token desde /settings/agent-access)",
+      "vote_track": "Votar la canción tras la siguiente (token desde /settings/agent-access)",
       "search_tracks": "Buscar canciones por título, artista o género",
       "get_track": "Detalles de una canción, con aiDisclosure",
       "list_playlists": "Todas las playlists",
@@ -687,7 +671,10 @@
       "get_twitch_status": "Estado en directo de Twitch",
       "get_live_alert": "¿En directo o a punto de empezar?",
       "play_channel": "Abre el reproductor en directo en el chat"
-    }
+    },
+    "badgeRead": "Lectura sin registro",
+    "badgeVote": "Votar con token",
+    "rate": "{count} solicitudes/min por IP"
   },
   "player": {
     "controls": {
@@ -811,9 +798,9 @@
     "navSecurity": "SEGURIDAD",
     "navConnections": "CONEXIONES",
     "tier": {
-      "t2": "T2 — derechos completos de comunidad",
-      "t1": "T1 — leer + votar (configura 2FA para subir a T2)",
-      "t0": "T0 — solo lectura (verifica tu correo para poder votar)"
+      "t2": "T2: derechos completos de comunidad",
+      "t1": "T1: leer y votar (configura 2FA para T2)",
+      "t0": "T0: solo lectura (verifica tu correo para votar)"
     },
     "signOut": "CERRAR SESIÓN",
     "signOutBusy": "CERRANDO SESIÓN...",
@@ -857,14 +844,14 @@
     "loading": "Cargando...",
     "trustTierLabel": "Trust Tier:",
     "trustTierSuffix": {
-      "t2": " — derechos completos de comunidad",
-      "t1": " — leer + votar",
-      "t0": " — solo lectura (verifica tu correo para poder votar)"
+      "t2": ": derechos completos de comunidad",
+      "t1": ": leer y votar",
+      "t0": ": solo lectura (verifica tu correo para votar)"
     },
     "verifying": "VERIFICANDO...",
     "verifyAndEnable": "VERIFICAR Y ACTIVAR",
     "useDifferentMethod": "← USAR OTRO MÉTODO",
-    "toast2faEnabled": "2FA activado — Trust Tier {tier}",
+    "toast2faEnabled": "2FA activado, Trust Tier {tier}",
     "errors": {
       "network": "Error de red o servidor no disponible. Comprueba tu conexión e inténtalo de nuevo.",
       "setupFailed": "Falló la configuración",
@@ -895,10 +882,10 @@
     "backupCodes": {
       "warning": "⚠️ Guarda estos códigos de respaldo en un lugar seguro. Cada código funciona una vez si pierdes tu dispositivo.",
       "copyAll": "COPIAR TODO AL PORTAPAPELES",
-      "savedTakeMeHome": "YA LOS GUARDÉ — LLÉVAME AL INICIO"
+      "savedTakeMeHome": "GUARDADOS, IR AL INICIO"
     },
     "active": {
-      "label": "2FA está activo —",
+      "label": "2FA activo:",
       "methodEmail": "Código por correo",
       "methodTotp": "App de autenticación",
       "disable": "DESACTIVAR 2FA",
@@ -919,7 +906,7 @@
     "kicker": "/C/ CONEXIONES",
     "headingLead": "CUENTAS",
     "headingAccent": "VINCULADAS",
-    "lead": "Vincula tus otras identidades a tu perfil de KBK. KBK sigue siendo la cuenta principal — esto son solo enlaces verificados.",
+    "lead": "Vincula otras cuentas a tu perfil de KBK. KBK sigue siendo la cuenta principal; son solo enlaces verificados.",
     "connectedAs": "Conectado como",
     "linkedOn": "Vinculado el {date}",
     "disconnect": "DESCONECTAR",
@@ -949,32 +936,18 @@
     }
   },
   "profile": {
-    "roles": {
-      "admin": "ADMIN",
-      "artist": "ARTISTA",
-      "helper": "AYUDANTE",
-      "member": "MIEMBRO"
-    },
-    "aiBadge": "IA",
     "discordVerifiedTitle": "Conexión de Discord verificada",
-    "memberSince": "DESDE {date}",
-    "postCount": "{count, plural, one {# PUBLICACIÓN} other {# PUBLICACIONES}}",
-    "editProfile": "EDITAR PERFIL",
-    "agoMinutes": "hace {count}m",
-    "agoHours": "hace {count}h",
-    "agoDays": "hace {count}d",
-    "links": {
-      "label": "ENLACES",
-      "title": "CONECTAR"
-    },
-    "releases": {
-      "label": "DROPS",
-      "title": "LANZAMIENTOS"
-    },
-    "posts": {
-      "label": "RECIENTE",
-      "title": "PUBLICACIONES"
-    }
+    "memberSince": "Desde {date}",
+    "editProfile": "Editar perfil",
+    "tracksReleased": "{count, plural, one {# track publicado} other {# tracks publicados}}",
+    "tracksHeading": "TRACKS",
+    "postsHeading": "PUBLICACIONES",
+    "linkLibrary": "Biblioteca",
+    "linkRadio": "Radio",
+    "linkWebsite": "Sitio web",
+    "linkAgent": "MCP",
+    "linkAgentAria": "Conecta tu agente",
+    "boomyAbout": "Produce tracks con 4Flow. 4Flow decide qué se publica."
   },
   "synth": {
     "common": {
@@ -995,48 +968,54 @@
     },
     "waveforms": {
       "title": "Conoce las formas de onda",
-      "description": "Todo sonido empieza con una forma de onda básica. Son los bloques de construcción de la síntesis. ¡Haz clic en cada una para OÍR y VER la diferencia! La onda senoidal es pura y suave, la cuadrada suena hueca, la de diente de sierra es brillante y zumbante, y la triangular se queda a medio camino entre todas.",
+      "description": "Todo sonido empieza con una onda básica. La senoidal es pura y suave, la cuadrada suena hueca, la de diente de sierra brillante y zumbante, la triangular queda en medio. Haz clic en cada una y compara.",
       "listen": "Escuchar"
     },
     "frequency": {
-      "title": "Frecuencia — control del tono",
-      "description": "La frecuencia determina el tono. Frecuencia baja = bajo profundo, frecuencia alta = notas agudas. Las notas musicales tienen frecuencias concretas — La3 son 220 Hz, La4 son 440 Hz. Arrastra el mando arriba y abajo para recorrer todo el rango, del sub-grave a los agudos.",
+      "title": "Frecuencia",
+      "description": "La frecuencia fija el tono: baja para el bajo, alta para notas agudas. La3 son 220 Hz, La4 son 440 Hz. Arrastra el mando desde el subgrave hasta los agudos.",
       "refBass": "La2 = 110 Hz (Grave)",
       "refTenor": "La3 = 220 Hz (Tenor)",
       "refConcert": "La4 = 440 Hz (Diapasón)"
     },
     "sawtooth": {
-      "title": "El poderoso diente de sierra — crea un bajo",
-      "description": "La onda de diente de sierra es la reina de los sonidos graves. Es rica en armónicos, lo que le da ese carácter grueso y zumbante. Usa el filtro paso bajo para domar el brillo — baja el cutoff para un sub-grave profundo y retumbante, o súbelo a tope para un bajo agresivo que te golpea en la cara. ¡Así es como los productores construyen esos bajos enormes que oyes en la música electrónica!",
+      "title": "Diente de sierra y bajo",
+      "description": "El diente de sierra es rico en armónicos y suena grueso y zumbante. El filtro paso bajo suaviza el brillo: cutoff bajo para un subgrave profundo, cutoff alto para un bajo duro y brillante.",
       "knobFilterCutoff": "Filter Cutoff",
-      "dropTheBass": "Drop the Bass",
-      "proTipLabel": "CONSEJO PRO:",
-      "proTip": "Pon la frecuencia en torno a 55-65 Hz y luego barre el cutoff del filtro lentamente de grave a agudo. ¡Ese es el wobble de bajo clásico!"
+      "dropTheBass": "Tocar el bajo",
+      "proTipLabel": "CONSEJO:",
+      "proTip": "Pon la frecuencia en unos 55 a 65 Hz y sube despacio el cutoff: el wobble de bajo clásico."
     },
     "filters": {
       "title": "Tipos de filtro",
-      "description": "Los filtros quitan frecuencias de tu sonido. Un filtro paso bajo deja pasar las frecuencias graves y recorta las agudas — perfecto para dar forma al bajo. Un filtro paso alto hace lo contrario, ideal para quitar el barro. El paso banda solo deja pasar una banda estrecha, como un efecto wah-wah.",
+      "description": "Los filtros quitan frecuencias. El paso bajo deja pasar los graves y recorta los agudos, útil para dar forma al bajo. El paso alto hace lo contrario y limpia el barro. El paso banda solo deja pasar una banda estrecha, parecido a un wah-wah.",
       "knobCutoff": "Cutoff"
     },
     "mix": {
       "title": "Mezcla dos ondas",
-      "description": "Superpón dos osciladores para conseguir sonidos más ricos y llenos. Cuando desafinas un poco el segundo oscilador, las dos ondas entran y salen de fase y crean ese clásico efecto supersaw. ¡Ese es el secreto detrás de esos enormes leads de trance y los sonidos de bajo modernos!",
+      "description": "Dos osciladores superpuestos suenan más llenos. Desafina un poco el segundo y las ondas entran y salen de fase: el efecto supersaw de muchos leads de trance y bajos.",
       "oscillator1": "Oscilador 1",
       "oscillator2": "Oscilador 2",
       "knobOsc2Vol": "Osc 2 Vol",
       "knobDetune": "Detune",
       "playDual": "Reproducir dúo",
-      "tryThisLabel": "PRUEBA ESTO:",
-      "tryThis": "Pon los dos osciladores en Saw y luego sube el mando de Detune poco a poco. ¿Oyes cómo el sonido se vuelve más ancho y gordo? ¡Eso es un supersaw!"
+      "tryThisLabel": "CONSEJO:",
+      "tryThis": "Pon ambos osciladores en diente de sierra y sube despacio el detune. El sonido se ensancha: un supersaw."
     },
     "adsr": {
-      "title": "ADSR — la forma a lo largo del tiempo",
-      "description": "El ADSR controla cómo evoluciona tu sonido en el tiempo. Attack = lo rápido que alcanza el volumen máximo. Decay = lo rápido que cae al nivel de sustain. Sustain = el volumen estable mientras mantienes una tecla pulsada. Release = lo que tarda en desvanecerse al soltar. Attack rápido = golpes de bajo contundentes. Attack lento = pads que crecen suavemente.",
+      "title": "ADSR: envolvente",
+      "description": "El ADSR da forma al sonido en el tiempo. Attack: rapidez para llegar al volumen máximo. Decay: rapidez para bajar al nivel de sustain. Sustain: nivel mantenido mientras la tecla está pulsada. Release: cuánto tarda en apagarse al soltar. Un attack corto da golpes de bajo secos, uno largo pads que crecen suavemente.",
       "knobAttack": "Attack",
       "knobDecay": "Decay",
       "knobSustain": "Sustain",
       "knobRelease": "Release",
       "trigger": "Disparar"
+    },
+    "waveNames": {
+      "sine": "Senoidal",
+      "square": "Cuadrada",
+      "sawtooth": "Diente de sierra",
+      "triangle": "Triangular"
     }
   },
   "kbkUi": {
@@ -1055,9 +1034,9 @@
     "openOnTwitch": "TWITCH ↗",
     "watchLiveStreamAria": "Ver el directo de {channel} en Twitch",
     "interactiveTutorial": "Tutorial interactivo",
-    "synthTagline": "Aprende diseño de sonido — de cero a héroe del bajo.",
-    "synthSubtagline": "Sin registro. Sin descargas. Solo tú y la síntesis pura.",
-    "synthFooterHint": "Usa auriculares para la mejor experiencia. Funciona en todos los navegadores modernos.",
+    "synthTagline": "Aprende diseño de sonido.",
+    "synthSubtagline": "Sin registro.",
+    "synthFooterHint": "Se recomiendan auriculares.",
     "aiGenerated": "Generado por IA",
     "aiAssisted": "Asistido por IA",
     "humanMade": "Hecho por humanos",
