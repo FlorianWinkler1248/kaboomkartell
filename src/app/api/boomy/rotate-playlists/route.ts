@@ -14,7 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { BOOMY_CONFIG, PLAYLIST_TYPES, TRACK_TYPES, validateBoomySecret, genreDbValues } from '@/lib/constants';
+import { PLAYLIST_TYPES, TRACK_TYPES, validateBoomySecret, genreDbValues } from '@/lib/constants';
 import { applyRateLimit, boomyLimit } from '@/lib/rate-limit';
 import { syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 
@@ -184,28 +184,8 @@ export async function POST(request: NextRequest) {
       results.push({ name: playlist.name, tracksAdded: newTracks.length });
     }
 
-    // WallPost für jede rotierte Playlist (von Boomy)
-    if (results.length > 0) {
-      const boomyUser = await prisma.user.findUnique({
-        where: { username: BOOMY_CONFIG.username },
-      });
-
-      if (boomyUser) {
-        for (const result of results) {
-          try {
-            await prisma.wallPost.create({
-              data: {
-                content: `Fresh rotation! "${result.name}" just got ${result.tracksAdded} new tracks. Go check it out!`,
-                type: 'SHOUTOUT',
-                authorId: boomyUser.id,
-              },
-            });
-          } catch (e) {
-            console.error('WallPost-Fehler bei Playlist-Rotation:', e);
-          }
-        }
-      }
-    }
+    // Keine Wall-Einträge für Rotationen: die Wall trägt nur nüchterne
+    // Release-Einträge (Titel eines neuen Tracks).
 
     return NextResponse.json({
       success: true,

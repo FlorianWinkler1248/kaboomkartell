@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { RELEASE_CONFIG, BOOMY_CONFIG } from '@/lib/constants';
+import { releaseWallContent } from '@/lib/boomy';
 
 export async function POST(request: NextRequest) {
   try {
@@ -86,12 +87,12 @@ export async function POST(request: NextRequest) {
             data: { status: 'PUBLISHED' },
           });
 
-          // WallPost erstellen (Ankündigung der Veröffentlichung)
+          // Nüchterner Release-Eintrag auf der Wall: nur der Titel.
           const artistName = trackToPublish.artist.displayName || trackToPublish.artist.username;
           try {
             await prisma.wallPost.create({
               data: {
-                content: `\u{1F3B5} New release: ${trackToPublish.title} by ${artistName}!`,
+                content: releaseWallContent(trackToPublish.title),
                 type: 'SHOUTOUT',
                 authorId: trackToPublish.artist.id,
               },

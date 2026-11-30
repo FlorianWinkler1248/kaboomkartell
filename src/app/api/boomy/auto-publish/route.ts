@@ -3,8 +3,8 @@
  *
  * POST /api/boomy/auto-publish
  *   Wählt zufällig einen wartenden KI-Track (aiDisclosure='ai_generated',
- *   isPublic=false), setzt isPublic=true und postet eine organisch
- *   wirkende Wall-Ankündigung.
+ *   isPublic=false), setzt isPublic=true und legt einen nüchternen
+ *   Wall-Eintrag an (Inhalt: nur der Track-Titel).
  *
  * GET /api/boomy/auto-publish (Dry-Run, gleicher Auth-Header)
  *   Liefert Pool-Stats ohne etwas zu releasen — für Status-Widget
@@ -21,10 +21,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { BOOMY_CONFIG, BOOMY_PURPLE, validateBoomySecret } from '@/lib/constants';
 import {
-  composeReleaseAnnouncement,
   getReleaseQueueStats,
   pickReleaseCandidate,
   releaseAnnouncementAuthorId,
+  releaseWallContent,
   resolveReleaseCover,
 } from '@/lib/boomy';
 import {
@@ -120,15 +120,11 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Organisch wirkenden Drop-Announce auf die KBK-Wall
+    // Nüchterner Release-Eintrag auf der KBK-Wall: nur der Titel.
     try {
-      const content = composeReleaseAnnouncement({
-        title: publishedTrack.title,
-        genre: candidate.genre,
-      });
       await prisma.wallPost.create({
         data: {
-          content,
+          content: releaseWallContent(publishedTrack.title),
           type: 'SHOUTOUT',
           authorId: await releaseAnnouncementAuthorId({
             aiDisclosure: publishedTrack.aiDisclosure,
@@ -152,7 +148,7 @@ export async function POST(request: NextRequest) {
             title: publishedTrack.title,
             // Titel führt zur Track-Seite.
             url: `${siteBaseUrl()}/tracks/${publishedTrack.slug}`,
-            description: content,
+            // Nüchtern: Titel als Überschrift, sonst nur die feste Fußzeile.
             color: hexToDiscordColor(BOOMY_PURPLE),
             thumbnail: discordCover ? { url: discordCover } : undefined,
             footer: {

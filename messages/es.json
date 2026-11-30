@@ -947,6 +947,7 @@
     "tracksReleased": "{count, plural, one {# track publicado} other {# tracks publicados}}",
     "tracksHeading": "TRACKS",
     "postsHeading": "PUBLICACIONES",
+    "postNewTrack": "Nuevo tema",
     "linkLibrary": "Biblioteca",
     "linkRadio": "Radio",
     "linkWebsite": "Sitio web",

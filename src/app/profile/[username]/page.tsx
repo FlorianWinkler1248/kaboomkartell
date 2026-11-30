@@ -13,6 +13,7 @@ import { SafeImg } from '@/components/ui/SafeImg';
 import { formatArtistDisplay, trackTag } from '@/lib/track-display';
 import { packGenres, packRoleKeys } from '@/lib/pack';
 import { getPackMembers } from '@/lib/home-data';
+import { RELEASE_POST_TYPE, releasePostHref, releasePostTitles, releaseSlugsByTitle } from '@/lib/wall-release';
 import { cache } from 'react';
 
 /**
@@ -24,7 +25,9 @@ import { cache } from 'react';
  * Pack-Karten (lib/pack.ts, getPackMembers), Genres aus den Pools der öffentlichen Tracks
  * (wie /artists), eine Symbolreihe mit aria-label und title, darunter Tracks
  * (Hauptkünstler oder feat., gezählt wie der Künstler-Filter der Bibliothek)
- * und Beiträge. Bio und Beiträge kommen unverändert aus der Datenbank.
+ * und Beiträge. Bio und Beiträge kommen unverändert aus der Datenbank; ein
+ * Release-Eintrag (SHOUTOUT, Inhalt nur der Titel) erscheint als eine Zeile mit
+ * Symbol, Titel und Datum, verlinkt auf den Track, wenn es ihn öffentlich gibt.
  */
 
 interface PageProps {
@@ -56,7 +59,7 @@ const ladeNutzer = cache(async (username: string) =>
       wallPosts: {
         orderBy: { createdAt: 'desc' },
         take: 5,
-        select: { id: true, content: true, createdAt: true },
+        select: { id: true, content: true, type: true, createdAt: true },
       },
       // Verifiziertes Discord-Linking (ADR-005 F): nur der Anzeigename.
       linkedAccounts: {
@@ -108,7 +111,10 @@ export default async function ProfilePage({ params }: PageProps) {
     isPublic: true,
     OR: [{ artistId: user.id }, { featuringArtistId: user.id }],
   };
-  const [tracks, trackCount, poolGenres] = await Promise.all([
+  // Release-Einträge: öffentliche Tracks des Autors (oder mit ihm als feat.)
+  // mit genau dem Titel des Eintrags, neuester zuerst.
+  const releaseTitles = releasePostTitles(user.wallPosts);
+  const [tracks, trackCount, poolGenres, releaseTracks] = await Promise.all([
     prisma.track.findMany({
       where: trackWhere,
       orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
@@ -134,7 +140,15 @@ export default async function ProfilePage({ params }: PageProps) {
       where: { tracks: { some: { track: trackWhere } } },
       select: { genre: true },
     }),
+    releaseTitles.length > 0
+      ? prisma.track.findMany({
+          where: { ...trackWhere, title: { in: releaseTitles } },
+          orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+          select: { title: true, slug: true },
+        })
+      : Promise.resolve([]),
   ]);
+  const releaseSlugs = releaseSlugsByTitle(releaseTracks);
 
   // Pack-Mitglied: Rollen, Genres und Farbe genau wie auf seiner Pack-Karte.
   const packMember = (await getPackMembers().catch(() => [])).find((m) => m.username === user.username);
@@ -457,47 +471,104 @@ export default async function ProfilePage({ params }: PageProps) {
           </div>
         )}
 
-        {/* Beiträge: Inhalt unverändert aus der Datenbank */}
+        {/* Beiträge: Inhalt unverändert aus der Datenbank; Release-Einträge als Zeile */}
         {user.wallPosts.length > 0 && (
           <div style={{ minWidth: 0 }}>
             <h2 style={headingStyle}>{t('postsHeading')}</h2>
             <div className="kbk-obsidian framed" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {user.wallPosts.map((post) => (
-                <article
-                  key={post.id}
-                  style={{
+              {user.wallPosts.map((post) => {
+                if (post.type === RELEASE_POST_TYPE) {
+                  const href = releasePostHref(post.content, releaseSlugs);
+                  const label = `${t('postNewTrack')}: ${post.content.trim()}, ${dateFormat.format(post.createdAt)}`;
+                  const inhalt = (
+                    <>
+                      <PixelIcon name="vinyl" size={18} alt="" style={{ flexShrink: 0 }} />
+                      <span
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          fontFamily: 'var(--font-display)',
+                          fontSize: 14,
+                          fontWeight: 900,
+                          letterSpacing: '0.02em',
+                          overflowWrap: 'anywhere',
+                        }}
+                      >
+                        {post.content}
+                      </span>
+                      <time
+                        dateTime={post.createdAt.toISOString()}
+                        style={{
+                          flexShrink: 0,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 10,
+                          color: 'rgba(255,255,255,0.4)',
+                          letterSpacing: '0.1em',
+                        }}
+                      >
+                        {dateFormat.format(post.createdAt)}
+                      </time>
+                    </>
+                  );
+                  const zeileStyle: React.CSSProperties = {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    minHeight: 44,
                     background: 'rgba(0,0,0,0.4)',
-                    padding: '12px 14px',
+                    padding: '10px 14px',
                     border: '1px solid rgba(255,255,255,0.05)',
-                  }}
-                >
-                  <p
+                    color: '#fff',
+                    textDecoration: 'none',
+                  };
+                  return href ? (
+                    <Link key={post.id} href={href} aria-label={label} title={t('postNewTrack')} style={zeileStyle}>
+                      {inhalt}
+                    </Link>
+                  ) : (
+                    <article key={post.id} aria-label={label} title={t('postNewTrack')} style={zeileStyle}>
+                      {inhalt}
+                    </article>
+                  );
+                }
+
+                return (
+                  <article
+                    key={post.id}
                     style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 13,
-                      color: 'rgba(255,255,255,0.85)',
-                      lineHeight: 1.6,
-                      margin: 0,
-                      whiteSpace: 'pre-line',
+                      background: 'rgba(0,0,0,0.4)',
+                      padding: '12px 14px',
+                      border: '1px solid rgba(255,255,255,0.05)',
                     }}
                   >
-                    {post.content}
-                  </p>
-                  <time
-                    dateTime={post.createdAt.toISOString()}
-                    style={{
-                      display: 'block',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 10,
-                      color: 'rgba(255,255,255,0.4)',
-                      letterSpacing: '0.1em',
-                      marginTop: 8,
-                    }}
-                  >
-                    {dateFormat.format(post.createdAt)}
-                  </time>
-                </article>
-              ))}
+                    <p
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 13,
+                        color: 'rgba(255,255,255,0.85)',
+                        lineHeight: 1.6,
+                        margin: 0,
+                        whiteSpace: 'pre-line',
+                      }}
+                    >
+                      {post.content}
+                    </p>
+                    <time
+                      dateTime={post.createdAt.toISOString()}
+                      style={{
+                        display: 'block',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 10,
+                        color: 'rgba(255,255,255,0.4)',
+                        letterSpacing: '0.1em',
+                        marginTop: 8,
+                      }}
+                    >
+                      {dateFormat.format(post.createdAt)}
+                    </time>
+                  </article>
+                );
+              })}
             </div>
           </div>
         )}

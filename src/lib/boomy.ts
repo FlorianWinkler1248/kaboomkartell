@@ -10,7 +10,7 @@
  */
 
 import prisma from '@/lib/db';
-import { AI_DISCLOSURE, BOOMY_CONFIG, genrePoolSlug, normalizeGenre, toGenre } from '@/lib/constants';
+import { AI_DISCLOSURE, BOOMY_CONFIG, genrePoolSlug, toGenre } from '@/lib/constants';
 
 // === Release-Queue ===
 //
@@ -198,142 +198,15 @@ export async function releaseAnnouncementAuthorId(track: {
   return boomy?.id ?? track.artistId;
 }
 
-// === Wall-Post-Generator (organische Variation) ===
+// === Release-Eintrag auf der Wall ===
 //
-// Aktueller Stand: Bausteine + Zufalls-Komposition (~1000 Kombinationen).
-// Reicht für die ersten Wochen. Sobald kbk-mcp + der externe Boomy-Agent stehen,
-// werden diese Funktionen durch echte LLM-Calls ersetzt — die Persona schreibt
-// dann freitextlich, statt aus Bausteinen.
-//
-// Anti-Templating-Schutz: zuletzt verwendete Indizes werden in der DB nicht
-// gemerkt; stattdessen wird beim Drop ein Suffix mit Track-Daten eingebaut,
-// das jeden Post unverwechselbar macht.
+// Ein Release hinterlässt genau einen nüchternen Eintrag: der Inhalt ist nur
+// der Track-Titel. Symbol, Datum und Link setzt die Profil-Anzeige in der
+// Sprache des Besuchers dazu; keine Werbetexte, keine Vorlagen.
 
-const RELEASE_OPENERS = [
-  'Yo wolfpack',
-  'Alright crew',
-  'Listen up',
-  'Big news',
-  'Just hit the deck',
-  'Hot off the press',
-  'Fresh out the lab',
-  'Heads up',
-  'Quick one',
-  '👀',
-  'Pulled the trigger',
-  'New drop alert',
-] as const;
-
-const RELEASE_VERBS = [
-  'just dropped',
-  'sliding into rotation',
-  'fresh on the airwaves',
-  'going live with',
-  'pushing through',
-  'spinning up',
-  'cueing up',
-  'kicking off',
-  'breaking out',
-  'lighting up',
-] as const;
-
-const RELEASE_CLOSERS = [
-  'turn it up.',
-  'hope you feel it.',
-  "let's see what y'all got.",
-  'feedback welcome.',
-  "don't sleep on this one.",
-  'tune in and judge for yourself.',
-  'crank the volume.',
-  'hit that AURA+ if it slaps.',
-  'tell me how it lands.',
-  "this one's for the night shift.",
-  'ride it out with me.',
-  'pure heat. drop a vote.',
-] as const;
-
-const GENRE_FLAVOR: Record<string, readonly string[]> = {
-  Phonk: ['memphis grit', 'cowbell-driven heat', 'low-end menace'],
-  Tekno: ['kicks for days', 'pure energy', 'rave-ready voltage'],
-  Raggatek: ['dub vibes meet hard kicks', 'sound system warfare', 'bass lab business'],
-  'Brazilian Phonk': ['baile funk pressure', 'tamborzão bounce', 'favela-rave heat'],
-};
-
-function pickRandom<T>(arr: readonly T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-/**
- * Erzeugt einen organisch wirkenden Drop-Announce-Text für die KBK-Wall.
- * Niemals zwei mal exakt der gleiche Text — Track-Titel ist immer dabei.
- */
-export function composeReleaseAnnouncement(opts: {
-  title: string;
-  genre?: string;
-}): string {
-  const opener = pickRandom(RELEASE_OPENERS);
-  const verb = pickRandom(RELEASE_VERBS);
-  const closer = pickRandom(RELEASE_CLOSERS);
-
-  const flavorGenre = opts.genre ? normalizeGenre(opts.genre) : null;
-  const flavor = flavorGenre && GENRE_FLAVOR[flavorGenre]
-    ? ` (${pickRandom(GENRE_FLAVOR[flavorGenre])})`
-    : '';
-
-  return `${opener}: ${verb} "${opts.title}"${flavor}. ${closer}`;
-}
-
-/**
- * Wall-Post für externe Uploads (= Tracks von Mitgliedern, die Flow eingespielt hat).
- */
-const UPLOAD_HYPE_OPENERS = [
-  'New blood',
-  'Crew expanding',
-  'Welcome a new voice',
-  'Pack just got louder',
-  'Look who joined',
-  'Fresh face on deck',
-] as const;
-
-const UPLOAD_HYPE_CLOSERS = [
-  'show some love.',
-  'go check the profile.',
-  'spin it, support it.',
-  'support the artist.',
-  "let's give them a proper KBK welcome.",
-] as const;
-
-export function composeUploadHype(opts: {
-  title: string;
-  artistDisplayName: string;
-  genre?: string;
-}): string {
-  const opener = pickRandom(UPLOAD_HYPE_OPENERS);
-  const closer = pickRandom(UPLOAD_HYPE_CLOSERS);
-  const flavor = opts.genre ? `, ${opts.genre.toLowerCase()} territory` : '';
-
-  return `${opener}: ${opts.artistDisplayName} just dropped "${opts.title}"${flavor}. ${closer}`;
-}
-
-/**
- * Inspirational Quote — kurzer Push-Text für KI-Awareness-Mission.
- * Wird vom Tagesreport ggf. zusätzlich auf die Wall gestellt (nicht jeden Tag).
- */
-const INSPIRATION_LINES = [
-  'AI without vision is noise. Vision without AI is slow. Bring both.',
-  "Every track in here started as someone's stupid little idea. Yours next?",
-  'Skeptics watch. Conductors create. Pick a side.',
-  'The tools change. The hunger stays the same.',
-  'Stop waiting for permission. The lab is open.',
-  "If a machine can dream up a beat, you can dream up something with it.",
-  'Phonk is mood. Tekno is muscle. Raggatek is the messenger. Find yours.',
-  'We post drops, not waiting rooms.',
-  'AI is not a shortcut. It is a louder pen.',
-  'Fear gets quiet when you start making things.',
-] as const;
-
-export function composeInspirationLine(): string {
-  return pickRandom(INSPIRATION_LINES);
+/** Wall-Inhalt eines Release-Eintrags (Typ SHOUTOUT): nur der Track-Titel. */
+export function releaseWallContent(title: string): string {
+  return title.trim();
 }
 
 // === Pool-Zuordnung beim Upload ===
