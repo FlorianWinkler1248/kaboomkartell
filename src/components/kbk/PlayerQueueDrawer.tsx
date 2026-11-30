@@ -111,9 +111,10 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
     [onClose]
   );
 
+  // 44 px: Tippziel der ganzen App (Runde 2, vorher 30 px).
   const rowButton: React.CSSProperties = {
-    width: 30,
-    height: 30,
+    width: 44,
+    height: 44,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -144,7 +145,7 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 4,
               padding: '0 6px',
               background: isCurrent ? `${accent}1f` : 'transparent',
               borderLeft: `2px solid ${isCurrent ? accent : 'transparent'}`,

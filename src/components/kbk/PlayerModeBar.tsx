@@ -18,9 +18,10 @@
  *  [Cover] [Titel/Künstler] [Shuffle] [Zurück] [Play] [Vor] [Repeat]
  *          [Zeiten] [Lautstärke] [Mute] [ZURÜCK ZUM RADIO]
  *
- * Schmal (≤768px, 29.11.2026): unter Fortschritt und Genre-Reihe EINE Zeile:
- *  [Cover] [Titel/Künstler] [Play] [Vor] [Radio] [Mehr]
- * Hinter „Mehr" liegen Zurück, Shuffle, Repeat, Mute und Lautstärke.
+ * Schmal (≤768px, 29.11.2026; Runde 2: Genre als Knopf): unter dem Fortschritt EINE Zeile:
+ *  [Titel/Künstler] [Genre] [Play] [Vor] [Radio] [Mehr]
+ * Hinter „Genre" liegen die Genre-Reiter und „Liste", hinter „Mehr" Zurück,
+ * Shuffle, Repeat, Mute und Lautstärke.
  *
  * Genre-Reihe und Knopf „Liste" (30.11.2026, Wunsch des Inhabers): der
  * Genre-Wechsel lädt alle Tracks eines Genres als Warteschlange, „Liste"
@@ -35,7 +36,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { usePlayer, usePlayerCurrentTime } from '@/components/providers/PlayerProvider';
 import PlayerBarShell from './PlayerBarShell';
-import PlayerGenreStrip from './PlayerGenreStrip';
+import PlayerGenreStrip, { PlayerGenreButton } from './PlayerGenreStrip';
 import { PixelIcon } from './icons';
 
 // Die Warteschlange öffnet sich erst auf Klick: ihr Code kommt dann nach,
@@ -74,16 +75,21 @@ export default function PlayerModeBar() {
     document.body.classList.add('kbk-playerbar-genres');
     return () => document.body.classList.remove('kbk-playerbar-genres');
   }, []);
-  // Klappe „Mehr" (nur schmal). ESC schließt sie.
+  // Klappen „Mehr" und „Genre" (nur schmal), nie beide zugleich. ESC schließt sie.
   const [moreOpen, setMoreOpen] = useState(false);
+  const [genreOpen, setGenreOpen] = useState(false);
   useEffect(() => {
-    if (!moreOpen) return;
+    if (!moreOpen && !genreOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMoreOpen(false);
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+        setGenreOpen(false);
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [moreOpen]);
+  }, [moreOpen, genreOpen]);
+  const closeGenre = useCallback(() => setGenreOpen(false), []);
   // Letzte hörbare Lautstärke merken, damit der Mute-Knopf sie zurückholt.
   const prevVolumeRef = useRef(0.7);
   useEffect(() => {
@@ -210,12 +216,15 @@ export default function PlayerModeBar() {
 
   // „Liste": öffnet die Warteschlangen-Klappe. Symbol plus Anzahl, das Wort
   // steht in aria-label und title.
-  const listButton = (
+  const listButton = (narrow?: boolean) => (
     <button
-      ref={listButtonRef}
+      ref={narrow ? undefined : listButtonRef}
       type="button"
       data-kbk-list-toggle=""
-      onClick={() => setQueueOpen((v) => !v)}
+      onClick={() => {
+        if (narrow) setGenreOpen(false);
+        setQueueOpen((v) => !v);
+      }}
       aria-expanded={queueOpen}
       aria-controls="kbk-player-list"
       aria-haspopup="dialog"
@@ -293,8 +302,18 @@ export default function PlayerModeBar() {
       channel={null}
       regionLabel={t('mode.regionLabel')}
       above={
-        moreOpen || queueOpen ? (
+        moreOpen || queueOpen || genreOpen ? (
           <>
+            {/* Klappe „Genre" (nur schmal): die Genre-Reihe umgebrochen, dazu „Liste". */}
+            {genreOpen && (
+              <PlayerGenreStrip
+                accent={PLAYER_ACCENT}
+                wrap
+                className="kbk-mini-narrow"
+                onSelected={closeGenre}
+                trailing={listButton(true)}
+              />
+            )}
             {/* Klappe „Mehr" (nur schmal): was in der einen Zeile keinen Platz hat. */}
             {moreOpen && (
               <div
@@ -354,8 +373,8 @@ export default function PlayerModeBar() {
         />
       </div>
 
-      {/* Genre-Wechsel und Liste */}
-      <PlayerGenreStrip accent={PLAYER_ACCENT} trailing={listButton} />
+      {/* Genre-Wechsel und Liste: breit als Reihe, schmal als Knopf in der Zeile. */}
+      <PlayerGenreStrip accent={PLAYER_ACCENT} className="kbk-genre-wide" trailing={listButton()} />
 
       <div
         className="kbk-playerbar-row"
@@ -455,6 +474,17 @@ export default function PlayerModeBar() {
           {formatTime(currentTime)} / {formatTime(duration)}
         </div>
 
+        {/* Genre (nur schmal): zeigt das gewählte Genre, öffnet die Auswahl. */}
+        <PlayerGenreButton
+          accent={PLAYER_ACCENT}
+          open={genreOpen}
+          onToggle={() => {
+            setMoreOpen(false);
+            setGenreOpen((o) => !o);
+          }}
+          className="kbk-mini-narrow"
+        />
+
         {/* Transport */}
         <div
           className="kbk-playerbar-transport"
@@ -548,7 +578,10 @@ export default function PlayerModeBar() {
             Symbol „drei Punkte" vorhanden; der Pfeil zeigt, wohin sie aufgeht. */}
         <button
           type="button"
-          onClick={() => setMoreOpen((o) => !o)}
+          onClick={() => {
+            setGenreOpen(false);
+            setMoreOpen((o) => !o);
+          }}
           aria-label={t('mini.more')}
           title={t('mini.more')}
           aria-expanded={moreOpen}
@@ -556,7 +589,7 @@ export default function PlayerModeBar() {
           className="kbk-mini-narrow kbk-mini-btn"
           style={{
             flexShrink: 0,
-            width: 40,
+            width: 44,
             height: 44,
             alignItems: 'center',
             justifyContent: 'center',

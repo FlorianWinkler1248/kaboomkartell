@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import prisma from '@/lib/db';
 import { publicPlaylistWhere } from '@/lib/human-tracks';
 import { countPublicHumanTracks } from '@/lib/human-tracks-db';
+import { hasPublicHelp } from '@/lib/processes-bundle';
 
 /**
  * Dynamische Sitemap (KBK)
@@ -37,7 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/about`,               lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/learn/synthesizer`,   lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${baseUrl}/mcp`,                 lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/help`,                lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    ...(hasPublicHelp()
+      ? [{ url: `${baseUrl}/help`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.5 }]
+      : []),
     { url: `${baseUrl}/register`,            lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/login`,               lastModified: now, changeFrequency: 'yearly',  priority: 0.4 },
     { url: `${baseUrl}/imprint`,             lastModified: now, changeFrequency: 'yearly',  priority: 0.3 },

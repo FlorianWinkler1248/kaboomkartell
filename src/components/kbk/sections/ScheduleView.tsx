@@ -730,6 +730,10 @@ const scheduleCss = `
   padding: 9px 18px; cursor: pointer; transition: all 0.18s ease;
 }
 .kbk-sched-tab:hover { color: #fff; border-color: rgba(63,207,74,0.4); }
+@media (max-width: 480px) {
+  /* Drei Reiter in einer Zeile, auch in langen Sprachen (Runde 2). */
+  .kbk-sched-tab { font-size: 11px; letter-spacing: 0.04em; padding: 9px 10px; min-height: 44px; }
+}
 .kbk-sched-tab.is-active {
   color: #0A0B0C; background: var(--rasta-green); border-color: var(--rasta-green);
   box-shadow: 0 0 18px rgba(63,207,74,0.4);

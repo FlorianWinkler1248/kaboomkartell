@@ -77,6 +77,12 @@ export function isPublicProcess(entry: ProcessEntry): boolean {
   return entry.public === true && isPublicFrontmatter(entry.frontmatter);
 }
 
+/** Gibt es mindestens eine öffentliche Anleitung? Sonst zeigt die Seite keinen
+ *  Einstieg ins Hilfe-Center (Fuß, Sitemap); /help selbst bleibt erreichbar. */
+export function hasPublicHelp(): boolean {
+  return loadProcessesBundle().processes.some(isPublicProcess);
+}
+
 /** Öffentliche Sicht für eine Seitensprache: de liest den deutschen Text, alle
  *  anderen Sprachen den englischen (mit deutschem Rückfall, falls er fehlt). */
 export function processLangFor(locale: string): 'en' | 'de' {

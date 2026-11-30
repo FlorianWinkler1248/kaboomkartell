@@ -530,6 +530,8 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                         SC
                       </span>
                     )}
+                    {/* Genre wie in der Bibliothek: der eine Tag-Baustein (Runde 2). */}
+                    {track.genre && <Tag kind="genre" genre={track.genre} />}
                     {track.bpm && <span>{track.bpm} BPM</span>}
                     <span style={{ width: 48, textAlign: 'right' }}>
                       {isSC ? '' : formatTime(track.duration)}

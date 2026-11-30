@@ -26,9 +26,9 @@ export default function SynthLayout({ children }: SynthLayoutProps) {
           Der äußere (nicht-framed) Wrapper trägt das animate-fade-in-up, damit
           der ganze Hero beim Laden sanft hochgleitet — der framed-Frame-Puls
           würde die Klassen-Animation sonst überschreiben. */}
-      <div className="px-4 pt-10 pb-8 animate-fade-in-up">
+      <div className="kbk-raster pt-10 pb-8 animate-fade-in-up">
         <div
-          className="kbk-obsidian framed mx-auto max-w-3xl text-center"
+          className="kbk-obsidian framed max-w-3xl text-center"
           style={{
             ...obsidianFrameVars(RASTA_GREEN),
             padding: '36px 24px',
@@ -110,8 +110,9 @@ export default function SynthLayout({ children }: SynthLayoutProps) {
       </div>
 
       {/* Tutorial-Inhalt */}
-      <div className="max-w-5xl mx-auto px-4 pb-16 space-y-8">
-        {children}
+      {/* Seitenraster wie alle Unterseiten (Runde 2): eine linke Kante. */}
+      <div className="kbk-raster pb-16">
+        <div className="max-w-5xl space-y-8">{children}</div>
       </div>
 
       {/* Boomys Crew vibet am Ende des Kurses mit — echte Leerstelle zwischen

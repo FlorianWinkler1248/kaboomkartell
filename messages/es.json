@@ -3,10 +3,12 @@
     "copyright": "© {year} 4Flow. Todos los derechos reservados.",
     "groupPlatform": "Plataforma",
     "groupHelp": "Ayuda y legal",
+    "groupLegal": "Legal",
     "groupConnect": "Conectar",
     "linkAbout": "Acerca de",
     "linkSchedule": "Programa",
     "linkLibrary": "Biblioteca",
+    "linkPlaylists": "Playlists",
     "linkArtists": "Pack",
     "linkLearn": "Aprender",
     "linkHelp": "Ayuda",
@@ -488,10 +490,10 @@
     "filterSort": "Orden",
     "filterGenre": "Género",
     "filterSet": "Set",
-    "filterArtist": "Artista",
-    "filterAllGenres": "Todos los géneros",
+    "filterArtist": "Pack",
+    "filterAllGenres": "Géneros",
     "filterAllSets": "Todos los sets",
-    "filterAllArtists": "Todos los artistas",
+    "filterAllArtists": "Todo el pack",
     "clearFilters": "Borrar filtros",
     "digDeeperAria": "Buscar {genre} en SoundCloud"
   },
@@ -549,7 +551,7 @@
     "links": "ENLACES",
     "onKbk": "EN KBK",
     "fromSoundcloud": "DESDE SOUNDCLOUD",
-    "notFound": "Artista no encontrado."
+    "notFound": "No encontrado."
   },
   "about": {
     "title": "KABOOMKARTELL",

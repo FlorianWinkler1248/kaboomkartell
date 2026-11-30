@@ -49,9 +49,8 @@ const RED = '#E63B2E';
 const blockStyle: React.CSSProperties = {
   padding: 28,
   marginBottom: 18,
+  // Linke Kante des Seitenrasters wie alle Unterseiten (Runde 2).
   maxWidth: 760,
-  marginLeft: 'auto',
-  marginRight: 'auto',
   fontFamily: 'var(--font-mono)',
   fontSize: 14,
   color: 'rgba(255,255,255,0.78)',
@@ -81,8 +80,8 @@ export default async function AboutPage() {
   return (
     <Raster as="section" style={{ paddingBlock: 40 }}>
       {/* Kopf */}
-      <div style={{ textAlign: 'center', marginBottom: 40 }}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
+      <div style={{ marginBottom: 40 }}>
+        <div style={{ display: 'flex', marginBottom: 24 }}>
           <LogoMark size={140} intensity={1} />
         </div>
         <h1
@@ -176,7 +175,7 @@ export default async function AboutPage() {
       </ul>
 
       {/* Einziger Verweis auf Zukunftspläne */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 28 }}>
+      <div style={{ display: 'flex', marginTop: 28 }}>
         <Link
           href="/plan"
           style={{

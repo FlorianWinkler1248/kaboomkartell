@@ -18,6 +18,7 @@ import { formatTime } from '@/lib/utils';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
 import { PixelIcon } from '@/components/kbk/icons';
+import { Tag } from '@/components/kbk/Tag';
 import ArtistSoundcloudList, { type ScTrackItem } from './ArtistSoundcloudList';
 import { cache } from 'react';
 import { NEWEST_TRACK_ORDER } from '@/lib/track-order';
@@ -140,7 +141,9 @@ export default async function PublicArtistPage({ params }: PageProps) {
   ].filter((link): link is { label: string; url: string } => !!link.url);
 
   return (
-    <main style={{ padding: '40px 24px', maxWidth: 880, marginInline: 'auto' }}>
+    // Seitenraster wie alle Unterseiten (Runde 2): linke Kante, Inhalt höchstens 880 px.
+    <section className="kbk-raster kbk-seite">
+      <div style={{ maxWidth: 880 }}>
       {/* ===== Header-Karte: Banner + Avatar + Name + Bio ===== */}
       <section
         className="kbk-obsidian framed"
@@ -337,16 +340,7 @@ export default async function PublicArtistPage({ params }: PageProps) {
                   >
                     {track.title}
                   </div>
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 10,
-                      color: 'rgba(255,255,255,0.55)',
-                      letterSpacing: '0.1em',
-                    }}
-                  >
-                    {track.genre}
-                  </div>
+                  {track.genre && <Tag kind="genre" genre={track.genre} style={{ marginTop: 4 }} />}
                 </div>
                 <span
                   style={{
@@ -394,6 +388,7 @@ export default async function PublicArtistPage({ params }: PageProps) {
           <PixelIcon name="musicNote" size={24} alt="" style={{ opacity: 0.5 }} />
         </p>
       )}
-    </main>
+      </div>
+    </section>
   );
 }

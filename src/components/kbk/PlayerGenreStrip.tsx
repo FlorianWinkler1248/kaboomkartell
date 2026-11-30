@@ -22,6 +22,7 @@ import { useTranslations } from 'next-intl';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { genreColor } from './Tag';
+import { PixelIcon } from './icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import {
   fetchPlayerGenres,
@@ -38,9 +39,77 @@ interface PlayerGenreStripProps {
   accent: string;
   /** Rechts in der Reihe, z.B. der Knopf „Liste". */
   trailing?: React.ReactNode;
+  /** Zusatzklasse der Reihe (breit oder schmal sichtbar). */
+  className?: string;
+  /** Umbrechen statt wischen: für die Klappe am Handy. */
+  wrap?: boolean;
+  /** Nach einer Wahl, z. B. um die Klappe zu schließen. */
+  onSelected?: () => void;
 }
 
-export default function PlayerGenreStrip({ accent, trailing }: PlayerGenreStripProps) {
+/**
+ * Genre-Knopf für die Bedienzeile am Handy: zeigt das gewählte Genre in seiner
+ * Farbe und öffnet die Auswahl (dieselbe Reihe, umgebrochen, über der Zeile).
+ */
+export function PlayerGenreButton({
+  accent,
+  open,
+  onToggle,
+  className,
+}: {
+  accent: string;
+  open: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  const t = useTranslations('player');
+  const { queueSource } = usePlayer();
+  const genre = queueSource?.startsWith('genre:') ? queueSource.slice(6) : null;
+  const isGenre = queueSource?.startsWith('genre:') ?? false;
+  const label = isGenre ? (genre ? genre : t('genres.all')) : null;
+  const color = isGenre && genre ? genreColor(genre) : accent;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls="kbk-player-genres"
+      aria-label={t('genres.label')}
+      title={t('genres.label')}
+      className={className}
+      style={{
+        flexShrink: 1,
+        minWidth: 44,
+        maxWidth: 92,
+        height: 44,
+        padding: '0 8px',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+        background: open ? `${color}40` : 'rgba(10,11,12,0.82)',
+        border: `1px solid ${color}`,
+        color,
+        fontFamily: 'var(--font-display)',
+        fontSize: 9,
+        fontWeight: 900,
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        cursor: 'pointer',
+      }}
+    >
+      {label ? (
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+      ) : (
+        <PixelIcon name="musicNote" size={16} alt="" />
+      )}
+    </button>
+  );
+}
+
+export default function PlayerGenreStrip({ accent, trailing, className, wrap, onSelected }: PlayerGenreStripProps) {
   const t = useTranslations('player');
   const { playTracks, queueSource } = usePlayer();
   const { toast } = useToast();
@@ -85,6 +154,7 @@ export default function PlayerGenreStrip({ accent, trailing }: PlayerGenreStripP
       const source = genreSource(genre);
       const start = (tracks: PlayerTrack[]) => {
         if (tracks.length > 0) playTracks(tracks, 0, { source });
+        onSelected?.();
       };
       // Schon geladen: sofort, noch in der Klick-Geste (Autoplay-Regeln).
       const cachedQueue = peekPlayerQueue(query);
@@ -101,7 +171,7 @@ export default function PlayerGenreStrip({ accent, trailing }: PlayerGenreStripP
         setPending(null);
       }
     },
-    [playTracks, t, toast]
+    [playTracks, t, toast, onSelected]
   );
 
   const options: { key: string | null; label: string; color: string; count: number | null }[] = [
@@ -116,13 +186,14 @@ export default function PlayerGenreStrip({ accent, trailing }: PlayerGenreStripP
 
   return (
     <div
-      className="kbk-playerbar-genre-row"
+      id={wrap ? 'kbk-player-genres' : undefined}
+      className={className ? `kbk-playerbar-genre-row ${className}` : 'kbk-playerbar-genre-row'}
       style={{
         display: 'flex',
-        alignItems: 'center',
+        alignItems: wrap ? 'flex-start' : 'center',
         gap: 8,
-        height: 52,
-        padding: '4px 14px 0',
+        height: wrap ? 'auto' : 52,
+        padding: wrap ? '8px 8px 0' : '4px 14px 0',
         maxWidth: 1400,
         margin: '0 auto',
         position: 'relative',
@@ -140,11 +211,12 @@ export default function PlayerGenreStrip({ accent, trailing }: PlayerGenreStripP
           display: 'flex',
           alignItems: 'center',
           gap: 6,
-          overflowX: 'auto',
-          overflowY: 'hidden',
+          flexWrap: wrap ? 'wrap' : 'nowrap',
+          overflowX: wrap ? 'visible' : 'auto',
+          overflowY: wrap ? 'visible' : 'hidden',
           // Luft für den Rahmen-Schein, sonst schneidet der Rand ihn ab.
           padding: '2px 2px',
-          height: '100%',
+          height: wrap ? 'auto' : '100%',
         }}
       >
         {options.map((o) => {

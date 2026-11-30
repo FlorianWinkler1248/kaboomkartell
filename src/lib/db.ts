@@ -53,6 +53,22 @@ const genreCompatExtension = Prisma.defineExtension({
     timetableEvent: {
       title: { needs: { title: true }, compute: (e: { title: string }) => normalizeGenreText(e.title) },
     },
+    // Runde 2: freie Texte zeigen nie „Hardtek" (Bio im Profil, Missionen auf /plan).
+    user: {
+      bio: { needs: { bio: true }, compute: (u: { bio: string | null }) => normalizeGenreText(u.bio) },
+    },
+    artistProfile: {
+      bio: { needs: { bio: true }, compute: (a: { bio: string | null }) => normalizeGenreText(a.bio) },
+    },
+    mission: {
+      title: { needs: { title: true }, compute: (m: { title: string }) => normalizeGenreText(m.title) },
+      summary: { needs: { summary: true }, compute: (m: { summary: string }) => normalizeGenreText(m.summary) },
+      body: { needs: { body: true }, compute: (m: { body: string }) => normalizeGenreText(m.body) },
+      translations: {
+        needs: { translations: true },
+        compute: (m: { translations: string | null }) => normalizeGenreText(m.translations),
+      },
+    },
   },
 });
 

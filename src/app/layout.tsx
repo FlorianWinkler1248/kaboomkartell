@@ -14,6 +14,7 @@ import SiteFooter from '@/components/kbk/SiteFooter';
 // Im ersten Bild unsichtbar, daher erst nach dem Hydrieren geladen (Phase 5).
 import { ChannelAutoSwitchNotice, RefBeacon, TwitchLiveBanner } from '@/components/kbk/DeferredLayoutParts';
 import { MCP_SERVER_URL } from '@/lib/mcp-info';
+import { hasPublicHelp } from '@/lib/processes-bundle';
 import { GLOBAL_CLIENT_NAMESPACES, pickMessages, type ClientMessages } from '@/i18n/client-messages';
 import './globals.css';
 
@@ -229,7 +230,7 @@ export default async function RootLayout({
                   {children}
                 </main>
                 {/* Globaler Footer: Impressum/Datenschutz/Hilfe + Links, außer /admin. */}
-                <SiteFooter />
+                <SiteFooter showHelp={hasPublicHelp()} />
                 {/* Mini-Player: persistente Steuerung auf allen Pages außer /admin. */}
                 <MiniPlayer />
                 {/* Ankündigung des Channel-Wechsels, wenn das Set im gewählten Channel endet. */}

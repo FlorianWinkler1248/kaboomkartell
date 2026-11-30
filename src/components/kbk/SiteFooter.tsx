@@ -38,7 +38,8 @@ const SOCIAL_DISPLAY: Record<string, { name: string; icon: string }> = {
 
 type IconLink = { key: string; href: string; name: string; icon: string; external: boolean };
 
-export default function SiteFooter() {
+/** showHelp: nur mit mindestens einer öffentlichen Anleitung (Layout prüft das). */
+export default function SiteFooter({ showHelp = false }: { showHelp?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations('footer');
 
@@ -74,15 +75,16 @@ export default function SiteFooter() {
           <h2 className="kbk-footer-heading">{t('groupPlatform')}</h2>
           <Link href="/about" className="kbk-footer-link">{t('linkAbout')}</Link>
           <Link href="/library" className="kbk-footer-link">{t('linkLibrary')}</Link>
+          <Link href="/playlists" className="kbk-footer-link">{t('linkPlaylists')}</Link>
           <Link href="/schedule" className="kbk-footer-link">{t('linkSchedule')}</Link>
           <Link href="/artists" className="kbk-footer-link">{t('linkArtists')}</Link>
           <Link href="/plan" className="kbk-footer-link">{t('linkPlan')}</Link>
           <Link href="/learn" className="kbk-footer-link">{t('linkLearn')}</Link>
         </nav>
 
-        <nav className="kbk-footer-group" aria-label={t('groupHelp')}>
-          <h2 className="kbk-footer-heading">{t('groupHelp')}</h2>
-          <Link href="/help" className="kbk-footer-link">{t('linkHelp')}</Link>
+        <nav className="kbk-footer-group" aria-label={showHelp ? t('groupHelp') : t('groupLegal')}>
+          <h2 className="kbk-footer-heading">{showHelp ? t('groupHelp') : t('groupLegal')}</h2>
+          {showHelp && <Link href="/help" className="kbk-footer-link">{t('linkHelp')}</Link>}
           <Link href="/imprint" className="kbk-footer-link">{t('linkImprint')}</Link>
           <Link href="/privacy" className="kbk-footer-link">{t('linkPrivacy')}</Link>
         </nav>

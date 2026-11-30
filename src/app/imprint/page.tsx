@@ -70,14 +70,9 @@ export default async function ImprintPage() {
   const t = await getTranslations('imprint');
 
   return (
-    <section
-      style={{
-        padding: '40px 24px',
-        maxWidth: 760,
-        marginLeft: 'auto',
-        marginRight: 'auto',
-      }}
-    >
+    // Seitenraster wie alle Unterseiten (Runde 2): linke Kante, Text höchstens 760 px.
+    <section className="kbk-raster kbk-seite">
+      <div style={{ maxWidth: 760 }}>
       <SectionTitle sub="I" level={1} label={t('kicker')} title={t('title')} accent="green" />
 
       <p
@@ -217,6 +212,7 @@ export default async function ImprintPage() {
           })}
         </p>
       </section>
+      </div>
     </section>
   );
 }

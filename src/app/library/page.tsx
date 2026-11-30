@@ -272,6 +272,36 @@ export default async function LibraryPage({
         </span>
         {/* Direkte Wiedergabe der ganzen gefilterten Auswahl */}
         <LibraryPlayAll label={t('playAllLabel')} />
+        {/* Seitenangabe auch oben: zeigt, dass es weitere Seiten gibt (Runde 2). */}
+        {totalPages > 1 && (
+          <nav
+            aria-label={t('paginationAria')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            <PageBtn
+              href={page > 1 ? buildPageHref(page - 1) : null}
+              label={t('paginationPrev')}
+              icon="arrowLeft"
+            />
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: 12,
+                letterSpacing: '0.06em',
+                color: 'rgba(255,255,255,0.75)',
+                whiteSpace: 'nowrap',
+                padding: '0 4px',
+              }}
+            >
+              {page} / {totalPages}
+            </span>
+            <PageBtn
+              href={page < totalPages ? buildPageHref(page + 1) : null}
+              label={t('paginationNext')}
+              icon="arrowRight"
+            />
+          </nav>
+        )}
         {/* PUP + GLITCH stoebern in der Leerstelle neben dem Zaehler —
             neutral, ohne Rahmen/Linien (Design-Regel 12.07.). */}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 16, alignItems: 'flex-end' }}>
@@ -739,8 +769,8 @@ function PageBtn({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 38,
-    height: 38,
+    minWidth: 44,
+    height: 44,
     padding: '0 10px',
     fontFamily: 'var(--font-mono)',
     fontSize: 12,

@@ -50,6 +50,7 @@ import { TIER_ORDER, type TrustTier } from '@/lib/badges';
 import { recordMyVote } from '@/lib/agency-picks';
 import type { Candidate, CrowdControlState } from '@/lib/radio-types';
 import { PixelIcon } from '@/components/kbk/icons';
+import { Tag } from '@/components/kbk/Tag';
 
 /** Immer fünf Plätze im Raster, damit die Höhe nicht von der Kandidatenzahl abhängt. */
 const SLOTS = 5;
@@ -434,24 +435,8 @@ export default function CrowdControlSection() {
             >
               {t('heading')}
             </h2>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '3px 8px',
-                borderRadius: 6,
-                border: `1px solid ${accentColor}66`,
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10,
-                letterSpacing: '0.22em',
-                color: accentColor,
-                textTransform: 'uppercase',
-              }}
-            >
-              <PixelIcon name="auraPulse" size={16} alt="" />
-              {channelDisplayLabel(state.channel)}
-            </span>
+            {/* Sender als Genre-Tag: der eine Tag-Baustein (Runde 2). */}
+            <Tag kind="genre" genre={channelDisplayLabel(state.channel)} />
             <TimeRing
               key={`${state.decisionSeq}-${rev}`}
               phase={ringPhase}

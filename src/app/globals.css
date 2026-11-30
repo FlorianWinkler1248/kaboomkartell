@@ -280,12 +280,15 @@ body.kbk-has-miniplayer {
 body.kbk-has-miniplayer.kbk-playerbar-genres {
   --kbk-playerbar-h: 126px;
 }
+/* Am Handy (Runde 2) keine eigene Genre-Reihe: ein Genre-Knopf in der
+   Bedienzeile öffnet die Reihe umgebrochen als Klappe; die Leiste bleibt eine
+   Zeile hoch (Fortschritt 6 px plus Zeile 58 px). */
 @media (max-width: 768px) {
   body.kbk-has-miniplayer.kbk-playerbar-genres {
-    --kbk-playerbar-h: 118px;
+    --kbk-playerbar-h: 64px;
   }
-  .kbk-playerbar-genre-row {
-    padding: 4px 8px 0 !important;
+  .kbk-genre-wide {
+    display: none !important;
   }
 }
 
@@ -1782,8 +1785,7 @@ a:hover > .kbk-live-knopf {
   }
 }
 
-/* ==============================================================}
-
+/* =====================================================================
    Seitenraster (Sichtung 30.11.2026, Funde 19, 26, 49, 57)
    Ein Container für Kopfzeile, Startseiten-Abschnitte, Seitenköpfe und
    Fußzeile: gleiche linke Kante, gleiche Höchstbreite. Baustein dazu:
@@ -1834,7 +1836,8 @@ a:hover > .kbk-live-knopf {
 }
 .kbk-pack-card:hover {
   transform: translateY(-1px);
-=======
+}
+
 /* === Filterkasten der Bibliothek (30.11.2026) ===
    Am Handy zwei gleich breite Spalten statt ungleich breiter Felder (Fund 35);
    die beiden Schmuck-Symbole fallen dort weg. */
