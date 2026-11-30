@@ -40,7 +40,8 @@ const TYPE_KEY: Record<string, 'donation' | 'recruiting' | 'partnership' | 'goal
   GOAL: 'goal',
 };
 
-const fmt = (n: number) => n.toLocaleString('en-US');
+// Zahlen in der gewählten Sprache (1,234 / 1.234 / 1 234).
+const fmt = (n: number, locale: string) => n.toLocaleString(locale);
 
 const badgeMono: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
@@ -70,11 +71,13 @@ function MissionProgress({
   target,
   unit,
   color,
+  locale,
 }: {
   current: number | null;
   target: number;
   unit: string | null;
   color: string;
+  locale: string;
 }) {
   const cur = current ?? 0;
   const pct = Math.min(100, Math.max(0, Math.round((cur / target) * 100)));
@@ -90,7 +93,7 @@ function MissionProgress({
           marginBottom: 4,
         }}
       >
-        {fmt(cur)} / {fmt(target)}
+        {fmt(cur, locale)} / {fmt(target, locale)}
         {unit ? ` ${unit}` : ''}
       </div>
       <div style={{ height: 6, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
@@ -262,6 +265,7 @@ export default async function MissionBoard() {
                 target={m.progressTarget as number}
                 unit={m.progressUnit}
                 color={color}
+                locale={locale}
               />
             )}
 
@@ -277,7 +281,7 @@ export default async function MissionBoard() {
                 }}
               >
                 {t('progressAbsolute', {
-                  value: `${fmt(m.progressCurrent as number)}${m.progressUnit ? ` ${m.progressUnit}` : ''}`,
+                  value: `${fmt(m.progressCurrent as number, locale)}${m.progressUnit ? ` ${m.progressUnit}` : ''}`,
                 })}
               </div>
             )}

@@ -66,8 +66,10 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: '/icons/shortcut-library.png', sizes: '96x96', type: 'image/png' }],
       },
       {
-        name: 'Artists',
-        short_name: 'Artists',
+        // Gleiches Wort wie Navigation und Seitentitel. Das Manifest bleibt
+        // englisch: der Browser holt es ohne Cookie, also ohne Sprachwahl.
+        name: 'Pack',
+        short_name: 'Pack',
         description: 'Meet the wolfpack',
         url: '/artists',
         icons: [{ src: '/icons/shortcut-artists.png', sizes: '96x96', type: 'image/png' }],

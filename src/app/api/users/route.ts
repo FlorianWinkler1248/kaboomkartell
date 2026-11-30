@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         metadata: { reason: 'username_taken', username },
       });
       return NextResponse.json(
-        { success: false, error: 'This username is already taken.' },
+        { success: false, error: 'This username is already taken.', code: 'USERNAME_TAKEN' },
         { status: 409 }
       );
     }
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         metadata: { reason: 'email_taken' },
       });
       return NextResponse.json(
-        { success: false, error: 'This email address is already registered.' },
+        { success: false, error: 'This email address is already registered.', code: 'EMAIL_TAKEN' },
         { status: 409 }
       );
     }

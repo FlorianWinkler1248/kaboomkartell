@@ -5,9 +5,9 @@
     "groupHelp": "Ayuda y Legal",
     "groupConnect": "Conectar",
     "linkAbout": "Acerca de",
-    "linkSchedule": "Programación",
+    "linkSchedule": "Programa",
     "linkLibrary": "Biblioteca",
-    "linkArtists": "Artistas",
+    "linkArtists": "Pack",
     "linkLearn": "Aprender",
     "linkHelp": "Centro de ayuda",
     "linkImprint": "Aviso legal",
@@ -29,7 +29,7 @@
     "cookiesHeading": "Cookies",
     "cookiesBody": "Solo cookies funcionales: un token de sesión que te mantiene conectado, una pequeña cookie que recuerda tu idioma, y cookies de estado efímeras durante una conexión con Discord o Twitch. Sin cookies de publicidad ni de rastreo — por eso no hay ningún muro de consentimiento de cookies.",
     "soundcloudHeading": "Embeds de SoundCloud",
-    "soundcloudBody": "Algunos tracks del showcase se reproducen con el player oficial de SoundCloud. El embed solo carga después de tu tap en play — antes no se envía ninguna solicitud a SoundCloud. Después, SoundCloud puede establecer sus propias cookies según su propia política de privacidad.",
+    "soundcloudBody": "Algunos tracks del showcase se reproducen con el reproductor oficial de SoundCloud. El embed solo carga después de tu tap en play — antes no se envía ninguna solicitud a SoundCloud. Después, SoundCloud puede establecer sus propias cookies según su propia política de privacidad.",
     "trackingHeading": "Sin rastreo, sin analítica",
     "trackingBody": "KaboomKartell no usa ninguna analítica, rastreador o script publicitario de terceros. Nada de tu visita se envía a Google, Meta ni a ningún servicio de analítica. El único contador es un recuento anónimo por enlace que no guarda ni IP, ni usuario, ni marca de tiempo.",
     "emailsHeading": "Correos",
@@ -59,7 +59,16 @@
     "show": "MOSTRAR",
     "hide": "OCULTAR",
     "showPassword": "Mostrar contraseña",
-    "hidePassword": "Ocultar contraseña"
+    "hidePassword": "Ocultar contraseña",
+    "policyMinLength": "Al menos {count} caracteres.",
+    "policyLowercase": "Falta una minúscula.",
+    "policyUppercase": "Falta una mayúscula.",
+    "policyDigit": "Falta un dígito.",
+    "policySpecial": "Falta un carácter especial (p. ej. !@#$%).",
+    "strengthVeryWeak": "Muy débil",
+    "strengthWeak": "Débil",
+    "strengthOk": "OK",
+    "strengthStrong": "Fuerte"
   },
   "nav": {
     "radio": "RADIO",
@@ -81,7 +90,7 @@
   "hero": {
     "headline": "24/7 PARTY",
     "byline": "by 4Flow",
-    "broadcastingLive": "En vivo",
+    "broadcastingLive": "En directo",
     "standby": "En espera",
     "soundAria": "Sonido",
     "tuneInAria": "Iniciar la radio",
@@ -127,7 +136,7 @@
       "forgotPassword": "¿OLVIDASTE LA CONTRASEÑA?",
       "backToEmail": "Atrás",
       "register": "CREAR CUENTA",
-      "errorBadCredentials": "El email o la contraseña no son correctos.",
+      "errorBadCredentials": "El correo o la contraseña no son correctos.",
       "errorInvalid2fa": "Código no válido.",
       "errorSignInFailed": "Error al iniciar sesión.",
       "errorNetwork": "Servidor no disponible.",
@@ -142,7 +151,8 @@
       "backToSignIn": "Iniciar sesión",
       "errorRequestFailed": "La solicitud falló.",
       "errorGeneric": "Error. Inténtalo de nuevo.",
-      "heading": "RECUPERAR CONTRASEÑA"
+      "heading": "RECUPERAR CONTRASEÑA",
+      "errorRateLimit": "Demasiados intentos."
     },
     "reset": {
       "newPasswordLabel": "CONTRASEÑA",
@@ -152,15 +162,12 @@
       "updating": "GUARDANDO...",
       "successUpdated": "Guardada. Volviendo al inicio de sesión.",
       "backToSignIn": "Iniciar sesión",
-      "policyMinLength": "Al menos {count} caracteres.",
-      "policyLowercase": "Falta una minúscula.",
-      "policyUppercase": "Falta una mayúscula.",
-      "policyDigit": "Falta un dígito.",
-      "policySpecial": "Falta un carácter especial (p. ej. !@#$%).",
       "errorMismatch": "Las contraseñas no coinciden.",
       "errorResetFailed": "El restablecimiento falló.",
       "errorGeneric": "Error. Inténtalo de nuevo.",
-      "heading": "NUEVA CONTRASEÑA"
+      "heading": "NUEVA CONTRASEÑA",
+      "errorLinkInvalid": "Enlace no válido o caducado.",
+      "errorRateLimit": "Demasiados intentos."
     },
     "register": {
       "errPasswordMismatch": "Las contraseñas no coinciden.",
@@ -189,7 +196,12 @@
       "twoFaConfigure": "CONFIGURAR 2FA",
       "twoFaLater": "MÁS TARDE",
       "successSignInPrompt": "Después, <signin>INICIAR SESIÓN</signin>.",
-      "heading": "CREAR CUENTA"
+      "heading": "CREAR CUENTA",
+      "errPublicName": "3 a 30 caracteres: letras, números, _ y -.",
+      "errEmail": "Correo no válido.",
+      "errRealName": "2 a 120 caracteres.",
+      "errNameTaken": "Nombre ya en uso.",
+      "errEmailTaken": "Correo ya registrado."
     },
     "verify": {
       "loading": "Verificando...",
@@ -258,7 +270,7 @@
       "description": "Estado, convocatoria y misiones de KaboomKartell."
     },
     "learn": {
-      "title": "Learn",
+      "title": "Aprender",
       "description": "Labs prácticos para aprender cómo se crea el sonido en KaboomKartell."
     },
     "mcp": {
@@ -270,9 +282,9 @@
     "radio": {},
     "player": {},
     "schedule": {
-      "title": "Programación",
+      "title": "Programa",
       "description": "Plan semanal + próximos drops en KaboomKartell. Phonk, Tekno, Raggatek.",
-      "ogTitle": "Programación KBK",
+      "ogTitle": "Programa KBK",
       "ogDescription": "Plan semanal + próximos drops en KaboomKartell."
     },
     "artists": {
@@ -306,6 +318,9 @@
     },
     "verify": {
       "title": "Verificar correo"
+    },
+    "home": {
+      "description": "Radio 24/7 de Phonk y Tekno, por 4Flow."
     }
   },
   "mission": {
@@ -368,7 +383,7 @@
         "label": "PREVISTO",
         "items": {
           "1": "Playlists human-only",
-          "2": "Sets en vivo en Twitch",
+          "2": "Sets en directo en Twitch",
           "3": "Más miembros en el Pack"
         }
       }
@@ -378,7 +393,7 @@
       "line": "Miembros humanos para playlists human-only."
     },
     "apply": {
-      "login": "ENTRAR",
+      "login": "INICIAR SESIÓN",
       "tierHint": "Postular requiere 2FA.",
       "tierCta": "2FA",
       "checking": "Comprobando",
@@ -436,7 +451,7 @@
       "roleArtist": "ARTISTA",
       "roleMod": "MOD",
       "roleWolf": "LOBO",
-      "packEmpty": "MANADA VACÍA.",
+      "packEmpty": "PACK VACÍO.",
       "tagAi": "IA",
       "tagMember": "MIEMBRO",
       "tagSteward": "ADMINISTRADOR"
@@ -531,7 +546,7 @@
   "showcase": {
     "sectionLabel": "AMIGOS DE LA CASA",
     "sectionTitle": "ARTIST SHOWCASE",
-    "subtitle": "drops seleccionados de amigos de la casa. cada reproducción corre por el player de soundcloud del artista — y cuenta allí.",
+    "subtitle": "drops seleccionados de amigos de la casa. cada reproducción corre por el reproductor de soundcloud del artista — y cuenta allí.",
     "openPlaylist": "ABRIR PLAYLIST",
     "listenOn": "SOUNDCLOUD",
     "playVia": "Reproducir {title} vía SoundCloud",
@@ -578,7 +593,7 @@
     "operatorHeading": "OPERADOR",
     "operatorBody": "KaboomKartell es gestionado como un proyecto de afición no comercial por {name}.",
     "contactHeading": "CONTACTO",
-    "emailLabel": "E-MAIL:",
+    "emailLabel": "CORREO:",
     "contactNote": "Es posible contactar de forma rápida y electrónica en cualquier momento a través de la dirección de correo indicada arriba.",
     "responsibleHeading": "RESPONSABLE DEL CONTENIDO SEGÚN EL § 18 APDO. 2 MSTV",
     "responsibleContactRef": "Contacto: ver arriba",
@@ -608,7 +623,7 @@
   },
   "learn": {
     "kicker": "Lab",
-    "title": "Learn",
+    "title": "Aprender",
     "modules": {
       "synth": {
         "name": "Synth Lab",
@@ -624,10 +639,10 @@
   },
   "mcpPage": {
     "heading": "MCP",
-    "intro": "La dirección de abajo es el servidor público de Model Context Protocol de KaboomKartell. Sin registrarse, un agente lee lo que suena, la programación, la biblioteca, las playlists, las estadísticas y el canon, abre el reproductor en vivo en el chat y, con un token personal, vota la próxima canción.",
+    "intro": "La dirección de abajo es el servidor público de Model Context Protocol de KaboomKartell. Sin registrarse, un agente lee lo que suena, la programación, la biblioteca, las playlists, las estadísticas y el canon, abre el reproductor en directo en el chat y, con un token personal, vota la próxima canción.",
     "endpointLabel": "Endpoint, streamable HTTP",
     "badgeReadOnly": "Solo lectura + voto",
-    "badgeNoAuth": "Sin auth",
+    "badgeNoAuth": "Sin registro",
     "badgeToolCount": "{count} herramientas",
     "toolsHeading": "HERRAMIENTAS",
     "connectHeading": "CONEXIÓN",
@@ -669,9 +684,9 @@
       "get_playlist": "Canciones de una playlist",
       "get_multiverse": "Canon del multiverso musical de KBK: cosmología, reglas, zonas selladas",
       "get_stats": "Oyentes en línea, canciones emitidas, BPM medio, aura",
-      "get_twitch_status": "Estado en vivo de Twitch",
+      "get_twitch_status": "Estado en directo de Twitch",
       "get_live_alert": "¿En directo o a punto de empezar?",
-      "play_channel": "Abre el reproductor en vivo en el chat"
+      "play_channel": "Abre el reproductor en directo en el chat"
     }
   },
   "player": {
@@ -679,7 +694,7 @@
       "play": "Reproducir",
       "pause": "Pausa",
       "next": "Siguiente track",
-      "previous": "Pista anterior",
+      "previous": "Track anterior",
       "shuffleOn": "Aleatorio activado",
       "shuffleOff": "Aleatorio desactivado",
       "repeat": "Repetir: {mode}",
@@ -693,30 +708,30 @@
       "unmute": "Activar sonido"
     },
     "progress": {
-      "label": "Progreso de la pista"
+      "label": "Progreso del track"
     },
     "status": {
-      "onAir": "ON AIR"
+      "onAir": "AL AIRE"
     },
     "mini": {
       "loading": "Cargando…",
-      "offAir": "OFF AIR — elige un canal",
+      "offAir": "FUERA DEL AIRE · elige un canal",
       "regionLabel": "Mini reproductor de KaboomKartell",
       "tuneIn": "Sintonizar",
       "chooseChannel": "Elige un canal",
-      "channelLive": "(LIVE)",
-      "channelOffAir": "(off air)",
+      "channelLive": "(EN DIRECTO)",
+      "channelOffAir": "(fuera del aire)",
       "watchLiveTwitch": "Ver en directo en Twitch: {channel}",
       "aiTag": "Etiqueta IA: {label}",
-      "liveBadge": "EN VIVO",
+      "liveBadge": "EN DIRECTO",
       "watchNow": "VER",
       "more": "Más"
     },
     "vote": {
       "markAura": "Dar AURA+",
-      "auraTitle": "AURA+ — celebra esta pista",
+      "auraTitle": "AURA+: celebra este track",
       "markSus": "Dar SUS",
-      "susTitle": "SUS — marcar como sospechosa",
+      "susTitle": "SUS: marcar como sospechoso",
       "auraAnonTitle": "Guardar en tu playlist",
       "loginRequired": "Inicia sesión para votar"
     },
@@ -751,11 +766,12 @@
       "message": "{from} hace una pausa. Cambio a {to} en",
       "cancel": "Cancelar",
       "switchNow": "Cambiar ahora"
-    }
+    },
+    "tagAi": "IA"
   },
   "schedule": {
     "closeDetails": "Cerrar detalles",
-    "pageTitle": "PROGRAMACIÓN",
+    "pageTitle": "PROGRAMA",
     "now": "Ahora",
     "rotation": "ROTACIÓN",
     "onAir": "AL AIRE",
@@ -780,7 +796,7 @@
   "artists": {
     "title": "PACK",
     "crewLabel": "CREW",
-    "liveStreamsLabel": "LIVE",
+    "liveStreamsLabel": "EN DIRECTO",
     "tracksLive": "{count, plural, one {# track publicado} other {# tracks publicados}}",
     "play": "Muestra",
     "stop": "Detener",
@@ -821,7 +837,10 @@
       "telegramPlaceholder": "@tunombre o https://t.me/tunombre",
       "websiteLabel": "SITIO WEB",
       "twitchLabel": "CANAL DE TWITCH",
-      "twitchPlaceholder": "tunombre (login, sin URL)"
+      "twitchPlaceholder": "tunombre (login, sin URL)",
+      "soundcloudPlaceholder": "https://soundcloud.com/tunombre",
+      "instagramPlaceholder": "https://instagram.com/tunombre",
+      "websitePlaceholder": "https://tusitio.es"
     },
     "newsletter": {
       "title": "NEWSLETTER",
@@ -936,7 +955,7 @@
       "helper": "AYUDANTE",
       "member": "MIEMBRO"
     },
-    "aiBadge": "AI",
+    "aiBadge": "IA",
     "discordVerifiedTitle": "Conexión de Discord verificada",
     "memberSince": "DESDE {date}",
     "postCount": "{count, plural, one {# PUBLICACIÓN} other {# PUBLICACIONES}}",
@@ -966,9 +985,9 @@
       "labelResonance": "Resonancia"
     },
     "filterTypes": {
-      "lowpass": "Low Pass",
-      "highpass": "High Pass",
-      "bandpass": "Band Pass"
+      "lowpass": "Paso bajo",
+      "highpass": "Paso alto",
+      "bandpass": "Paso banda"
     },
     "displays": {
       "waveform": "Forma de onda",
@@ -1024,7 +1043,7 @@
     "copySuccess": "Copiado.",
     "copyFailed": "No se pudo copiar.",
     "copyToClipboard": "Copiar",
-    "dropTagLive": "EN VIVO"
+    "dropTagLive": "EN DIRECTO"
   },
   "playerUi": {
     "playbackViaSoundCloud": "Reproducción vía SoundCloud",
@@ -1044,7 +1063,7 @@
     "humanMade": "Hecho por humanos",
     "likelyAi": "Probablemente IA",
     "voteCount": "{count, plural, one {# voto} other {# votos}}",
-    "liveBadge": "EN VIVO",
+    "liveBadge": "EN DIRECTO",
     "watchNow": "VER",
     "liveSince": "desde hace {duration} h",
     "liveSoundHint": "El sonido está apagado, actívalo en el reproductor"
@@ -1056,9 +1075,48 @@
   },
   "pagesUi": {
     "back": "Atrás",
-    "trackCount": "{count, plural, one {# PISTA} other {# PISTAS}}",
+    "trackCount": "{count, plural, one {# TRACK} other {# TRACKS}}",
     "playAll": "Reproducir todo",
     "playlistEmpty": "Vacía.",
     "soundcloudPlayHint": "Reproducir en SoundCloud"
+  },
+  "agentAccess": {
+    "metaTitle": "Acceso de agente",
+    "metaDescription": "Tokens de acceso personales para que tu agente de IA actúe por ti en KaboomKartell.",
+    "intro": "Crea un token de acceso personal para que tu agente de IA pueda votar por ti en KaboomKartell. Los tokens solo se guardan como hash; el token en claro se muestra una vez. Cerrar sesión en todas partes revoca todos los tokens.",
+    "freshLabel": "tu nuevo token, cópialo ahora",
+    "copy": "COPIAR",
+    "done": "listo",
+    "namePlaceholder": "nombre del token (p. ej. mi agente claude)",
+    "create": "CREAR",
+    "verifyHint": "Verifica tu correo (Trust Tier 1) para crear tokens de agente.",
+    "empty": "Aún no hay tokens.",
+    "lastUsed": "último uso {date}",
+    "neverUsed": "nunca usado",
+    "revoked": "REVOCADO",
+    "revoke": "revocar",
+    "toastCreated": "Token creado. Cópialo ahora, no se volverá a mostrar.",
+    "toastCreateFailed": "No se pudo crear el token.",
+    "toastRevoked": "Token revocado.",
+    "toastRevokeFailed": "No se pudo revocar el token.",
+    "toastCopied": "Copiado.",
+    "toastCopyManual": "Selecciona y copia el token a mano."
+  },
+  "agentAuthorize": {
+    "metaTitle": "Autorizar un agente",
+    "metaDescription": "Deja que tu agente de IA actúe por ti en KaboomKartell.",
+    "kicker": "Boomy · Acceso de agente",
+    "doneTitle": "conectado",
+    "doneBody": "boomy dice: nice, tu agente ya puede votar por ti. vuelve con él, tiene las llaves. puedes revocar el acceso cuando quieras en ajustes → acceso de agente.",
+    "title": "autoriza a tu agente",
+    "intro": "boomy dice: tu agente te dio un código. introdúcelo y le daré una llave para votar en tu nombre. nada más, y puedes retirar la llave cuando quieras.",
+    "check": "comprobar",
+    "wantsTo": "<name>{tokenName}</name> quiere:",
+    "scopeVote": "votar por ti los tracks y el próximo drop",
+    "authorize": "AUTORIZAR",
+    "toastInvalid": "Código no válido o caducado.",
+    "toastCheckFailed": "No se pudo comprobar el código.",
+    "toastAuthorized": "Agente autorizado. Vuelve a tu agente.",
+    "toastFailed": "No se pudo autorizar."
   }
 }

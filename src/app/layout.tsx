@@ -58,67 +58,74 @@ export const viewport = {
   colorScheme: 'dark' as const,
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://kaboomkartell.com'),
-  title: {
-    default: 'KABOOMKARTELL: 24/7 PARTY',
-    template: '%s | KABOOMKARTELL',
-  },
-  description: '24/7 radio for Phonk and Tekno by 4Flow.',
-  keywords: ['KaboomKartell', 'KBK', '4Flow', 'Phonk', 'Tekno', 'Raggatek', 'Radio'],
-  applicationName: 'KaboomKartell',
-  appleWebApp: {
-    capable: true,
-    title: 'KBK',
-    statusBarStyle: 'black-translucent',
-    startupImage: [
-      { url: '/icons/apple-splash-1290-2796.png', media: '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)' },
-      { url: '/icons/apple-splash-1179-2556.png', media: '(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)' },
-      { url: '/icons/apple-splash-1170-2532.png', media: '(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)' },
-      { url: '/icons/apple-splash-828-1792.png',  media: '(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)' },
-      { url: '/icons/apple-splash-1125-2436.png', media: '(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)' },
-      { url: '/icons/apple-splash-750-1334.png',  media: '(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)' },
-      { url: '/icons/apple-splash-2048-2732.png', media: '(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)' },
-      { url: '/icons/apple-splash-1668-2388.png', media: '(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)' },
-    ],
-  },
-  icons: {
-    icon: [
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-    ],
-    apple: [
-      { url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-    shortcut: ['/icons/icon-192.png'],
-  },
-  manifest: '/manifest.webmanifest',
-  formatDetection: {
-    telephone: false,
-  },
-  openGraph: {
-    type: 'website',
-    siteName: 'KABOOMKARTELL',
-    title: 'KABOOMKARTELL: 24/7 PARTY',
-    description: '24/7 radio for Phonk and Tekno by 4Flow.',
-    images: [{ url: '/images/logo-4flow.png', width: 512, height: 512, alt: 'KaboomKartell Logo' }],
-  },
-  twitter: {
-    card: 'summary',
-    title: 'KABOOMKARTELL: 24/7 PARTY',
-    description: '24/7 radio for Phonk and Tekno by 4Flow.',
-    images: ['/images/logo-4flow.png'],
-  },
-};
+// og:locale je Sprache (ADR-031: Sprache aus dem Cookie, nicht aus der URL).
+const OG_LOCALE: Record<string, string> = { en: 'en_US', de: 'de_DE', fr: 'fr_FR', es: 'es_ES' };
 
-const jsonLd = {
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const description = (await getTranslations('meta.home'))('description');
+  return {
+    metadataBase: new URL('https://kaboomkartell.com'),
+    title: {
+      default: 'KABOOMKARTELL: 24/7 PARTY',
+      template: '%s | KABOOMKARTELL',
+    },
+    description,
+    keywords: ['KaboomKartell', 'KBK', '4Flow', 'Phonk', 'Tekno', 'Raggatek', 'Radio'],
+    applicationName: 'KaboomKartell',
+    appleWebApp: {
+      capable: true,
+      title: 'KBK',
+      statusBarStyle: 'black-translucent',
+      startupImage: [
+        { url: '/icons/apple-splash-1290-2796.png', media: '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)' },
+        { url: '/icons/apple-splash-1179-2556.png', media: '(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)' },
+        { url: '/icons/apple-splash-1170-2532.png', media: '(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)' },
+        { url: '/icons/apple-splash-828-1792.png',  media: '(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)' },
+        { url: '/icons/apple-splash-1125-2436.png', media: '(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)' },
+        { url: '/icons/apple-splash-750-1334.png',  media: '(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)' },
+        { url: '/icons/apple-splash-2048-2732.png', media: '(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)' },
+        { url: '/icons/apple-splash-1668-2388.png', media: '(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)' },
+      ],
+    },
+    icons: {
+      icon: [
+        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+      apple: [
+        { url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      ],
+      shortcut: ['/icons/icon-192.png'],
+    },
+    manifest: '/manifest.webmanifest',
+    formatDetection: {
+      telephone: false,
+    },
+    openGraph: {
+      type: 'website',
+      siteName: 'KABOOMKARTELL',
+      locale: OG_LOCALE[locale] ?? 'en_US',
+      title: 'KABOOMKARTELL: 24/7 PARTY',
+      description,
+      images: [{ url: '/images/logo-4flow.png', width: 512, height: 512, alt: 'KaboomKartell Logo' }],
+    },
+    twitter: {
+      card: 'summary',
+      title: 'KABOOMKARTELL: 24/7 PARTY',
+      description,
+      images: ['/images/logo-4flow.png'],
+    },
+  };
+}
+
+const jsonLdBase = {
   '@context': 'https://schema.org',
   '@type': 'MusicGroup',
   name: 'KaboomKartell',
   alternateName: 'KBK',
   url: 'https://kaboomkartell.com',
   logo: 'https://kaboomkartell.com/images/logo-4flow.png',
-  description: '24/7 radio for Phonk and Tekno by 4Flow.',
   genre: ['Raggatek', 'Tekno', 'Phonk'],
   founder: {
     '@type': 'Person',
@@ -139,6 +146,7 @@ export default async function RootLayout({
   // braucht; Bereiche legen ihre über SegmentMessages dazu.
   const messages = pickMessages((await getMessages()) as ClientMessages, GLOBAL_CLIENT_NAMESPACES);
   const t = await getTranslations('commonUi');
+  const jsonLd = { ...jsonLdBase, description: (await getTranslations('meta.home'))('description') };
   return (
     <html lang={locale} className="dark">
       <head>

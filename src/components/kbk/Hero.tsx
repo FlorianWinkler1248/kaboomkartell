@@ -346,7 +346,7 @@ function SoundRow() {
             {/* KI-Tag oder Mensch-Tag (track-display.ts: trackTag) */}
             {track && aiTag.tag && (
               <span
-                aria-label={aiTag.label ? tPlayer('mini.aiTag', { label: aiTag.label }) : undefined}
+                aria-label={aiTag.label ? tPlayer('mini.aiTag', { label: tPlayer('tagAi') }) : undefined}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -362,7 +362,8 @@ function SoundRow() {
                   flexShrink: 0,
                 }}
               >
-                {aiTag.tag.label}
+                {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
+                {aiTag.tag.kind === 'ai' ? tPlayer('tagAi') : aiTag.tag.label}
               </span>
             )}
           </div>

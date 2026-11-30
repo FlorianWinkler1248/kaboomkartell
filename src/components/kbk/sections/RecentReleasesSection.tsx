@@ -15,7 +15,7 @@
  */
 
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getRecentReleases } from '@/lib/home-data';
 import { PixelIcon } from '@/components/kbk/icons';
 import { formatArtistDisplay } from '@/lib/track-display';
@@ -38,7 +38,7 @@ function colorForGenre(genre: string | null | undefined): string {
   return GREEN;
 }
 
-function formatRelease(date: Date | null, t: RecentT): string {
+function formatRelease(date: Date | null, t: RecentT, locale: string): string {
   if (!date) return '—';
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -48,12 +48,14 @@ function formatRelease(date: Date | null, t: RecentT): string {
   if (diffH < 24) return t('agoHours', { count: diffH });
   const diffD = Math.floor(diffH / 24);
   if (diffD < 7) return t('agoDays', { count: diffD });
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  // Älter als eine Woche: Datum in der gewählten Sprache (15. Nov., 15 nov., Nov 15).
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 export default async function RecentReleasesSection() {
   // Translator heißt hier `tr`, weil die Track-Map unten `t` als Loop-Variable nutzt.
   const tr = await getTranslations('home.recent');
+  const locale = await getLocale();
 
   let tracks: Array<{
     id: string;
@@ -216,7 +218,7 @@ export default async function RecentReleasesSection() {
                         {t.genre}
                       </span>
                     )}
-                    <span style={{ color: 'rgba(255,255,255,0.45)' }}>{formatRelease(released, tr)}</span>
+                    <span style={{ color: 'rgba(255,255,255,0.45)' }}>{formatRelease(released, tr, locale)}</span>
                   </div>
                 </div>
               </Link>

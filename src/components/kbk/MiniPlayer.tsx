@@ -715,7 +715,7 @@ export default function MiniPlayer() {
                     Mensch-Tag spricht für sich und braucht kein aria-label. */}
                 {aiTag.tag && (
                   <span
-                    aria-label={aiTag.label ? t('mini.aiTag', { label: aiTag.label }) : undefined}
+                    aria-label={aiTag.label ? t('mini.aiTag', { label: t('tagAi') }) : undefined}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -733,7 +733,8 @@ export default function MiniPlayer() {
                       flexShrink: 0,
                     }}
                   >
-                    {aiTag.tag.label}
+                    {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
+                    {aiTag.tag.kind === 'ai' ? t('tagAi') : aiTag.tag.label}
                   </span>
                 )}
                 {/* Mobile-Continuity (v3.1): Letzte Instanz, wenn der Browser das

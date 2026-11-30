@@ -55,7 +55,8 @@ const TYPE_KEY: Record<string, 'donation' | 'recruiting' | 'partnership' | 'goal
   GOAL: 'goal',
 };
 
-const fmt = (n: number) => n.toLocaleString('en-US');
+// Zahlen in der gewählten Sprache (1,234 / 1.234 / 1 234).
+const fmt = (n: number, locale: string) => n.toLocaleString(locale);
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -266,7 +267,7 @@ export default async function MissionDetailPage({ params }: PageProps) {
               marginBottom: 8,
             }}
           >
-            {fmt(mission.progressCurrent ?? 0)} / {fmt(mission.progressTarget as number)}
+            {fmt(mission.progressCurrent ?? 0, locale)} / {fmt(mission.progressTarget as number, locale)}
             {mission.progressUnit ? ` ${mission.progressUnit}` : ''}
           </div>
           <div style={{ height: 8, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
@@ -299,7 +300,7 @@ export default async function MissionDetailPage({ params }: PageProps) {
             }}
           >
             {t('progressAbsolute', {
-              value: `${fmt(mission.progressCurrent as number)}${mission.progressUnit ? ` ${mission.progressUnit}` : ''}`,
+              value: `${fmt(mission.progressCurrent as number, locale)}${mission.progressUnit ? ` ${mission.progressUnit}` : ''}`,
             })}
           </div>
         </div>

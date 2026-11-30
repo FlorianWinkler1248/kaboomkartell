@@ -351,7 +351,8 @@ export default function CrowdControlSection() {
         } else if (result.status === 403 && guestMode) {
           toast({ type: 'info', message: t('toastVoteFailed') });
         } else {
-          toast({ type: 'error', message: result.error ?? t('toastVoteFailed') });
+          // API-Texte sind englisch; angezeigt wird der Text der gewählten Sprache.
+          toast({ type: 'error', message: t('toastVoteFailed') });
         }
       }
       setBusyId(null);

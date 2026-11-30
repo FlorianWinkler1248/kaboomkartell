@@ -24,7 +24,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { PixelIcon } from '@/components/kbk/icons';
 
@@ -345,6 +345,8 @@ function TodayScope({
 }) {
   // Ausgewählter Block (Ausklapp-Detail) — key "chIdx-segIdx"
   const [selected, setSelected] = useState<string | null>(null);
+  // Dezimalzahl der Dauer in der gewählten Sprache (1.5 h / 1,5 h).
+  const locale = useLocale();
   const nowPct = (nowMin / 1440) * 100;
   const ticks = [0, 4, 8, 12, 16, 20, 24];
 
@@ -419,7 +421,7 @@ function TodayScope({
             <Detail label={t('detailWindow')} value={`${hhmm(sel.seg.startMin)}–${hhmm(sel.seg.endMin)} UTC`} />
             <Detail
               label={t('detailLength')}
-              value={`${Math.round((sel.seg.endMin - sel.seg.startMin) / 60 * 10) / 10}h`}
+              value={`${(Math.round((sel.seg.endMin - sel.seg.startMin) / 60 * 10) / 10).toLocaleString(locale)} h`}
             />
           </div>
         </div>

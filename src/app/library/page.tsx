@@ -87,6 +87,7 @@ export default async function LibraryPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const t = await getTranslations('library');
+  const tPlayer = await getTranslations('player');
   const params = await searchParams;
   const pickStr = (key: string): string => {
     const v = params[key];
@@ -430,7 +431,8 @@ export default async function LibraryPage({
                               letterSpacing: '0.15em',
                             }}
                           >
-                            {tag.label}
+                            {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
+                            {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
                           </span>
                         )}
                       </div>

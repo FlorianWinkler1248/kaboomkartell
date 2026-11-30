@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { IcoUser, IcoLoading, PixelIcon } from '@/components/kbk/icons';
 import { PasswordField } from '@/components/kbk/PasswordField';
-import { validatePasswordStrength } from '@/lib/password-policy';
+import { PASSWORD_POLICY, passwordPolicyIssues } from '@/lib/password-policy';
 
 /**
  * Registrierungs-Seite (Cockpit-Style, v2.6).
@@ -21,6 +21,7 @@ import { validatePasswordStrength } from '@/lib/password-policy';
 
 export default function RegisterPage() {
   const t = useTranslations('auth.register');
+  const tPw = useTranslations('passwordField');
 
   const [formData, setFormData] = useState({
     username: '',
@@ -54,9 +55,11 @@ export default function RegisterPage() {
       setErrors({ confirmPassword: [t('errPasswordMismatch')] });
       return;
     }
-    const policyErrors = validatePasswordStrength(formData.password);
-    if (policyErrors.length > 0) {
-      setErrors({ password: policyErrors });
+    const policyIssues = passwordPolicyIssues(formData.password);
+    if (policyIssues.length > 0) {
+      setErrors({
+        password: policyIssues.map((issue) => tPw(issue, { count: PASSWORD_POLICY.MIN_LENGTH })),
+      });
       return;
     }
 
@@ -77,10 +80,15 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
+        // API-Texte sind englisch; angezeigt wird der Text der gewählten Sprache.
         if (data.details) {
-          setErrors(data.details);
+          setErrors(localizeFieldErrors(data.details as Record<string, string[]>));
+        } else if (data.code === 'USERNAME_TAKEN') {
+          setErrors({ username: [t('errNameTaken')] });
+        } else if (data.code === 'EMAIL_TAKEN') {
+          setErrors({ email: [t('errEmailTaken')] });
         } else {
-          setGeneralError(data.error || t('errRegistrationFailed'));
+          setGeneralError(t('errRegistrationFailed'));
         }
         return;
       }
@@ -94,6 +102,27 @@ export default function RegisterPage() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  // Feldfehler des Servers (englische zod-Texte) durch Texte der gewählten Sprache ersetzen.
+  function localizeFieldErrors(details: Record<string, string[]>): Record<string, string[]> {
+    const text: Record<string, string> = {
+      username: t('errPublicName'),
+      email: t('errEmail'),
+      realName: t('errRealName'),
+    };
+    const out: Record<string, string[]> = {};
+    for (const [field, messages] of Object.entries(details)) {
+      if (!messages?.length) continue;
+      if (field === 'password') {
+        out.password = passwordPolicyIssues(formData.password).map((issue) =>
+          tPw(issue, { count: PASSWORD_POLICY.MIN_LENGTH }),
+        );
+      } else {
+        out[field] = [text[field] ?? t('errRegistrationFailed')];
+      }
+    }
+    return out;
   }
 
   function getFieldError(field: string): string | undefined {

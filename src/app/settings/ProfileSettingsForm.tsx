@@ -69,7 +69,8 @@ export default function ProfileSettingsForm({ initialData }: ProfileSettingsForm
       if (data.success) {
         toast({ type: 'success', message: t('toastSaved') });
       } else {
-        toast({ type: 'error', message: data.error || t('toastSaveFailed') });
+        // API-Texte sind englisch; angezeigt wird der Text der gewählten Sprache.
+        toast({ type: 'error', message: t('toastSaveFailed') });
       }
     } catch {
       toast({ type: 'error', message: t('toastError') });
@@ -126,7 +127,7 @@ export default function ProfileSettingsForm({ initialData }: ProfileSettingsForm
               type="url"
               value={socialSoundcloud}
               onChange={(e) => setSocialSoundcloud(e.target.value)}
-              placeholder="https://soundcloud.com/yourname"
+              placeholder={t('socialLinks.soundcloudPlaceholder')}
               maxLength={200}
               style={inputStyle}
             />
@@ -137,7 +138,7 @@ export default function ProfileSettingsForm({ initialData }: ProfileSettingsForm
               type="url"
               value={socialInstagram}
               onChange={(e) => setSocialInstagram(e.target.value)}
-              placeholder="https://instagram.com/yourname"
+              placeholder={t('socialLinks.instagramPlaceholder')}
               maxLength={200}
               style={inputStyle}
             />
@@ -159,7 +160,7 @@ export default function ProfileSettingsForm({ initialData }: ProfileSettingsForm
               type="url"
               value={socialWebsite}
               onChange={(e) => setSocialWebsite(e.target.value)}
-              placeholder="https://yourwebsite.com"
+              placeholder={t('socialLinks.websitePlaceholder')}
               maxLength={200}
               style={inputStyle}
             />

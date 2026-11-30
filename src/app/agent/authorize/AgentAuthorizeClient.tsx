@@ -4,22 +4,25 @@
  * <AgentAuthorizeClient /> (P2.5 / ADR-035)
  *
  * Code eingeben → Scopes ansehen → bestätigen. Boomy begrüßt den Agenten seines Gastes.
- * UI-Sprache Englisch (KBK-Konvention). Der PAT wird hier NICHT angezeigt — er geht an
+ * Texte aus dem Katalog (agentAuthorize). Der PAT wird hier NICHT angezeigt — er geht an
  * den pollenden Agenten.
  */
 
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useToast } from '@/components/providers/ToastProvider';
 
 const ACCENT = '#3FCF4A';
 
-const SCOPE_LABEL: Record<string, string> = {
-  vote: 'vote on tracks and the next drop for you',
+// Scope → Katalog-Schlüssel; unbekannte Scopes erscheinen roh.
+const SCOPE_KEY: Record<string, 'scopeVote'> = {
+  vote: 'scopeVote',
 };
 
 export default function AgentAuthorizeClient() {
   const { toast } = useToast();
+  const t = useTranslations('agentAuthorize');
   const params = useSearchParams();
   const [code, setCode] = useState('');
   const [checking, setChecking] = useState(false);
@@ -29,25 +32,25 @@ export default function AgentAuthorizeClient() {
 
   const check = useCallback(
     async (c: string) => {
-      const t = c.trim();
-      if (!t) return;
+      const trimmed = c.trim();
+      if (!trimmed) return;
       setChecking(true);
       setInfo(null);
       try {
-        const res = await fetch(`/api/agent/authorize?code=${encodeURIComponent(t)}`);
+        const res = await fetch(`/api/agent/authorize?code=${encodeURIComponent(trimmed)}`);
         const data = await res.json();
         if (data.success && data.found) {
           setInfo({ scopes: data.scopes, tokenName: data.tokenName });
         } else {
-          toast({ type: 'error', message: 'that code is invalid or expired' });
+          toast({ type: 'error', message: t('toastInvalid') });
         }
       } catch {
-        toast({ type: 'error', message: 'could not check the code' });
+        toast({ type: 'error', message: t('toastCheckFailed') });
       } finally {
         setChecking(false);
       }
     },
-    [toast],
+    [toast, t],
   );
 
   useEffect(() => {
@@ -71,12 +74,12 @@ export default function AgentAuthorizeClient() {
       const data = await res.json();
       if (res.ok && data.success) {
         setDone(true);
-        toast({ type: 'success', message: 'agent authorized — head back to your agent' });
+        toast({ type: 'success', message: t('toastAuthorized') });
       } else {
-        toast({ type: 'error', message: data.error ?? 'could not authorize' });
+        toast({ type: 'error', message: t('toastFailed') });
       }
     } catch {
-      toast({ type: 'error', message: 'could not authorize' });
+      toast({ type: 'error', message: t('toastFailed') });
     } finally {
       setApproving(false);
     }
@@ -85,23 +88,21 @@ export default function AgentAuthorizeClient() {
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', padding: '48px 20px', color: '#fff' }}>
       <div style={{ fontSize: 12, color: ACCENT, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 10 }}>
-        Boomy · Agent Access
+        {t('kicker')}
       </div>
 
       {done ? (
         <div style={{ border: `1px solid ${ACCENT}`, background: `${ACCENT}14`, borderRadius: 12, padding: 24 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 900, margin: '0 0 8px' }}>you&apos;re linked 🐺</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 900, margin: '0 0 8px' }}>{t('doneTitle')}</h1>
           <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-            boomy says: nice — your agent can vote for you now. head back to it, it&apos;s got the keys.
-            you can revoke access anytime under settings → agent access.
+            {t('doneBody')}
           </p>
         </div>
       ) : (
         <>
-          <h1 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px' }}>authorize your agent</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 900, margin: '0 0 8px' }}>{t('title')}</h1>
           <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 14, lineHeight: 1.6, margin: '0 0 24px' }}>
-            boomy says: your agent gave you a code — drop it in and i&apos;ll hand it a key to vote on
-            your behalf. nothing else, and you can pull the key anytime.
+            {t('intro')}
           </p>
 
           <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
@@ -115,22 +116,25 @@ export default function AgentAuthorizeClient() {
               style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', padding: '12px 14px', borderRadius: 8, fontSize: 18, letterSpacing: '0.14em', fontFamily: 'var(--font-mono, monospace)', textAlign: 'center', outline: 'none' }}
             />
             <button onClick={() => check(code)} disabled={checking || !code.trim()} style={{ ...btnGhost, opacity: checking || !code.trim() ? 0.5 : 1 }}>
-              {checking ? '…' : 'check'}
+              {checking ? '…' : t('check')}
             </button>
           </div>
 
           {info && (
             <div style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: 18, marginBottom: 18 }}>
               <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', marginBottom: 10 }}>
-                <strong style={{ color: '#fff' }}>{info.tokenName}</strong> wants to:
+                {t.rich('wantsTo', {
+                  tokenName: info.tokenName,
+                  name: (chunks) => <strong style={{ color: '#fff' }}>{chunks}</strong>,
+                })}
               </div>
               <ul style={{ margin: '0 0 16px', paddingLeft: 18, color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 1.7 }}>
                 {info.scopes.map((s) => (
-                  <li key={s}>{SCOPE_LABEL[s] ?? s}</li>
+                  <li key={s}>{SCOPE_KEY[s] ? t(SCOPE_KEY[s]) : s}</li>
                 ))}
               </ul>
               <button onClick={approve} disabled={approving} style={{ ...btnPrimary, width: '100%', opacity: approving ? 0.6 : 1 }}>
-                {approving ? '…' : 'AUTHORIZE'}
+                {approving ? '…' : t('authorize')}
               </button>
             </div>
           )}

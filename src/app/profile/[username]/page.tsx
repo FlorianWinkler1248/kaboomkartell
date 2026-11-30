@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { isBotUser } from '@/lib/constants';
@@ -135,6 +135,9 @@ export default async function ProfilePage({ params }: PageProps) {
   const { username } = await params;
   const session = await auth();
   const t = await getTranslations('profile');
+  const tSocial = await getTranslations('settings.socialLinks');
+  // Datumsangaben in der gewählten Sprache (Cookie), nicht in der des Servers.
+  const locale = await getLocale();
   const isOwnProfile = session?.user?.username === username;
 
   const user = await ladeNutzer(username);
@@ -207,7 +210,7 @@ export default async function ProfilePage({ params }: PageProps) {
   const roleLabel = t(`roles.${role.roleKey}`);
   const displayName = user.displayName || user.username;
   const discordHandle = user.linkedAccounts[0]?.providerName ?? null;
-  const memberSince = new Date(user.createdAt).toLocaleDateString(undefined, {
+  const memberSince = new Date(user.createdAt).toLocaleDateString(locale, {
     month: 'long',
     year: 'numeric',
   });
@@ -238,7 +241,7 @@ export default async function ProfilePage({ params }: PageProps) {
     if (diffH < 24) return t('agoHours', { count: diffH });
     const diffD = Math.floor(diffH / 24);
     if (diffD < 7) return t('agoDays', { count: diffD });
-    return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return new Date(d).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
   }
 
   return (
@@ -505,7 +508,7 @@ export default async function ProfilePage({ params }: PageProps) {
             {user.socialWebsite && (
               <SocialLink
                 href={user.socialWebsite}
-                label="WEBSITE"
+                label={tSocial('websiteLabel')}
                 value={user.socialWebsite.replace(/^https?:\/\/(www\.)?/, '')}
                 color="#3FCF4A"
                 Icon={IcoMap}
@@ -675,7 +678,7 @@ export default async function ProfilePage({ params }: PageProps) {
                     }}
                   >
                     {new Date(post.createdAt)
-                      .toLocaleDateString(undefined, {
+                      .toLocaleDateString(locale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

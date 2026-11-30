@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useToast } from '@/components/providers/ToastProvider';
 
 interface LinkedAccount {
@@ -193,6 +193,7 @@ function ProviderCard({
   const { toast } = useToast();
   const router = useRouter();
   const t = useTranslations('connections');
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
 
   const handleConnect = () => {
@@ -206,7 +207,8 @@ function ProviderCard({
       const res = await fetch(`/api/auth/${meta.key}/disconnect`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        toast({ type: 'error', message: data.error || t('toastDisconnectFailed') });
+        // API-Texte sind englisch; angezeigt wird der Text der gewählten Sprache.
+        toast({ type: 'error', message: t('toastDisconnectFailed') });
         return;
       }
       toast({ type: 'success', message: t('toastDisconnected', { provider: meta.name }) });
@@ -257,7 +259,7 @@ function ProviderCard({
                   color: 'rgba(255,255,255,0.5)',
                 }}
               >
-                {t('linkedOn', { date: new Date(link.linkedAt).toLocaleDateString() })}
+                {t('linkedOn', { date: new Date(link.linkedAt).toLocaleDateString(locale) })}
               </p>
             </>
           ) : (

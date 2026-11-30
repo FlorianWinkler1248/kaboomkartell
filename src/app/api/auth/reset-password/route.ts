@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   const user = await prisma.user.findUnique({ where: { resetToken: token } });
   if (!user) {
     return NextResponse.json(
-      { success: false, error: 'Invalid or expired reset link.' },
+      { success: false, error: 'Invalid or expired reset link.', code: 'LINK_INVALID' },
       { status: 400 }
     );
   }
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       data: { resetToken: null, resetTokenExpiry: null },
     });
     return NextResponse.json(
-      { success: false, error: 'Reset link has expired. Request a new one.' },
+      { success: false, error: 'Reset link has expired. Request a new one.', code: 'LINK_INVALID' },
       { status: 400 }
     );
   }

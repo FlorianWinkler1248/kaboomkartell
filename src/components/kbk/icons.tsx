@@ -78,53 +78,56 @@ function PixelIcon({
 }
 
 // === Direct-Match PixelFlow-Icons ===
-export const IcoHome = (p: IconProps) => <PixelIcon name="home" alt="home" {...p} />;
-export const IcoPlay = (p: IconProps) => <PixelIcon name="play" alt="play" {...p} />;
-export const IcoPause = (p: IconProps) => <PixelIcon name="pause" alt="pause" {...p} />;
-export const IcoSkip = (p: IconProps) => <PixelIcon name="skipNext" alt="next" {...p} />;
-export const IcoPrev = (p: IconProps) => <PixelIcon name="skipPrev" alt="prev" {...p} />;
-export const IcoVolume = (p: IconProps) => <PixelIcon name="volume" alt="volume" {...p} />;
-export const IcoMute = (p: IconProps) => <PixelIcon name="mute" alt="mute" {...p} />;
-export const IcoChat = (p: IconProps) => <PixelIcon name="chat" alt="chat" {...p} />;
-export const IcoUsers = (p: IconProps) => <PixelIcon name="userGroup" alt="users" {...p} />;
-export const IcoUser = (p: IconProps) => <PixelIcon name="user" alt="user" {...p} />;
-export const IcoSend = (p: IconProps) => <PixelIcon name="send" alt="send" {...p} />;
-export const IcoSettings = (p: IconProps) => <PixelIcon name="settings" alt="settings" {...p} />;
-export const IcoSearch = (p: IconProps) => <PixelIcon name="search" alt="search" {...p} />;
-export const IcoX = (p: IconProps) => <PixelIcon name="x" alt="close" {...p} />;
-export const IcoClose = (p: IconProps) => <PixelIcon name="close" alt="close" {...p} />;
-export const IcoMenu = (p: IconProps) => <PixelIcon name="menu" alt="menu" {...p} />;
-export const IcoPlus = (p: IconProps) => <PixelIcon name="plus" alt="add" {...p} />;
-export const IcoMinus = (p: IconProps) => <PixelIcon name="minus" alt="remove" {...p} />;
-export const IcoCheck = (p: IconProps) => <PixelIcon name="check" alt="check" {...p} />;
-export const IcoRefresh = (p: IconProps) => <PixelIcon name="refresh" alt="refresh" {...p} />;
-export const IcoHeart = (p: IconProps) => <PixelIcon name="heart" alt="heart" {...p} />;
-export const IcoStar = (p: IconProps) => <PixelIcon name="starFilled" alt="star" {...p} />;
-export const IcoBell = (p: IconProps) => <PixelIcon name="bell" alt="bell" {...p} />;
-export const IcoKey = (p: IconProps) => <PixelIcon name="key" alt="key" {...p} />;
-export const IcoShield = (p: IconProps) => <PixelIcon name="shield" alt="shield" {...p} />;
-export const IcoMail = (p: IconProps) => <PixelIcon name="mail" alt="mail" {...p} />;
-export const IcoFolder = (p: IconProps) => <PixelIcon name="folder" alt="folder" {...p} />;
-export const IcoUpload = (p: IconProps) => <PixelIcon name="upload" alt="upload" {...p} />;
-export const IcoDownload = (p: IconProps) => <PixelIcon name="download" alt="download" {...p} />;
-export const IcoSave = (p: IconProps) => <PixelIcon name="save" alt="save" {...p} />;
-export const IcoTrash = (p: IconProps) => <PixelIcon name="trash" alt="delete" {...p} />;
-export const IcoClipboard = (p: IconProps) => <PixelIcon name="clipboard" alt="clipboard" {...p} />;
-export const IcoBookmark = (p: IconProps) => <PixelIcon name="bookmark" alt="bookmark" {...p} />;
-export const IcoFlag = (p: IconProps) => <PixelIcon name="flag" alt="flag" {...p} />;
-export const IcoMic = (p: IconProps) => <PixelIcon name="mic" alt="mic" {...p} />;
-export const IcoMap = (p: IconProps) => <PixelIcon name="map" alt="map" {...p} />;
-export const IcoChart = (p: IconProps) => <PixelIcon name="chart" alt="chart" {...p} />;
-export const IcoDatabase = (p: IconProps) => <PixelIcon name="database" alt="database" {...p} />;
-export const IcoError = (p: IconProps) => <PixelIcon name="error" alt="error" {...p} />;
-export const IcoSuccess = (p: IconProps) => <PixelIcon name="success" alt="success" {...p} />;
-export const IcoWarning = (p: IconProps) => <PixelIcon name="warning" alt="warning" {...p} />;
-export const IcoInfo = (p: IconProps) => <PixelIcon name="info" alt="info" {...p} />;
-export const IcoLoading = (p: IconProps) => <PixelIcon name="loading" alt="loading" {...p} />;
-export const IcoLogin = (p: IconProps) => <PixelIcon name="login" alt="login" {...p} />;
-export const IcoLogout = (p: IconProps) => <PixelIcon name="logout" alt="logout" {...p} />;
-export const IcoFox = (p: IconProps) => <PixelIcon name="fox" alt="fox" {...p} />;
-export const IcoBot = (p: IconProps) => <PixelIcon name="bot" alt="bot" {...p} />;
+// Alle Ico*-Symbole stehen neben einem sichtbaren oder vorgelesenen Text und
+// sind deshalb Schmuck (alt=""). Feste englische alt-Wörter wurden in jeder
+// Sprache vorgelesen. Wer ein Symbol allein einsetzt, gibt alt mit.
+export const IcoHome = (p: IconProps) => <PixelIcon name="home" alt="" {...p} />;
+export const IcoPlay = (p: IconProps) => <PixelIcon name="play" alt="" {...p} />;
+export const IcoPause = (p: IconProps) => <PixelIcon name="pause" alt="" {...p} />;
+export const IcoSkip = (p: IconProps) => <PixelIcon name="skipNext" alt="" {...p} />;
+export const IcoPrev = (p: IconProps) => <PixelIcon name="skipPrev" alt="" {...p} />;
+export const IcoVolume = (p: IconProps) => <PixelIcon name="volume" alt="" {...p} />;
+export const IcoMute = (p: IconProps) => <PixelIcon name="mute" alt="" {...p} />;
+export const IcoChat = (p: IconProps) => <PixelIcon name="chat" alt="" {...p} />;
+export const IcoUsers = (p: IconProps) => <PixelIcon name="userGroup" alt="" {...p} />;
+export const IcoUser = (p: IconProps) => <PixelIcon name="user" alt="" {...p} />;
+export const IcoSend = (p: IconProps) => <PixelIcon name="send" alt="" {...p} />;
+export const IcoSettings = (p: IconProps) => <PixelIcon name="settings" alt="" {...p} />;
+export const IcoSearch = (p: IconProps) => <PixelIcon name="search" alt="" {...p} />;
+export const IcoX = (p: IconProps) => <PixelIcon name="x" alt="" {...p} />;
+export const IcoClose = (p: IconProps) => <PixelIcon name="close" alt="" {...p} />;
+export const IcoMenu = (p: IconProps) => <PixelIcon name="menu" alt="" {...p} />;
+export const IcoPlus = (p: IconProps) => <PixelIcon name="plus" alt="" {...p} />;
+export const IcoMinus = (p: IconProps) => <PixelIcon name="minus" alt="" {...p} />;
+export const IcoCheck = (p: IconProps) => <PixelIcon name="check" alt="" {...p} />;
+export const IcoRefresh = (p: IconProps) => <PixelIcon name="refresh" alt="" {...p} />;
+export const IcoHeart = (p: IconProps) => <PixelIcon name="heart" alt="" {...p} />;
+export const IcoStar = (p: IconProps) => <PixelIcon name="starFilled" alt="" {...p} />;
+export const IcoBell = (p: IconProps) => <PixelIcon name="bell" alt="" {...p} />;
+export const IcoKey = (p: IconProps) => <PixelIcon name="key" alt="" {...p} />;
+export const IcoShield = (p: IconProps) => <PixelIcon name="shield" alt="" {...p} />;
+export const IcoMail = (p: IconProps) => <PixelIcon name="mail" alt="" {...p} />;
+export const IcoFolder = (p: IconProps) => <PixelIcon name="folder" alt="" {...p} />;
+export const IcoUpload = (p: IconProps) => <PixelIcon name="upload" alt="" {...p} />;
+export const IcoDownload = (p: IconProps) => <PixelIcon name="download" alt="" {...p} />;
+export const IcoSave = (p: IconProps) => <PixelIcon name="save" alt="" {...p} />;
+export const IcoTrash = (p: IconProps) => <PixelIcon name="trash" alt="" {...p} />;
+export const IcoClipboard = (p: IconProps) => <PixelIcon name="clipboard" alt="" {...p} />;
+export const IcoBookmark = (p: IconProps) => <PixelIcon name="bookmark" alt="" {...p} />;
+export const IcoFlag = (p: IconProps) => <PixelIcon name="flag" alt="" {...p} />;
+export const IcoMic = (p: IconProps) => <PixelIcon name="mic" alt="" {...p} />;
+export const IcoMap = (p: IconProps) => <PixelIcon name="map" alt="" {...p} />;
+export const IcoChart = (p: IconProps) => <PixelIcon name="chart" alt="" {...p} />;
+export const IcoDatabase = (p: IconProps) => <PixelIcon name="database" alt="" {...p} />;
+export const IcoError = (p: IconProps) => <PixelIcon name="error" alt="" {...p} />;
+export const IcoSuccess = (p: IconProps) => <PixelIcon name="success" alt="" {...p} />;
+export const IcoWarning = (p: IconProps) => <PixelIcon name="warning" alt="" {...p} />;
+export const IcoInfo = (p: IconProps) => <PixelIcon name="info" alt="" {...p} />;
+export const IcoLoading = (p: IconProps) => <PixelIcon name="loading" alt="" {...p} />;
+export const IcoLogin = (p: IconProps) => <PixelIcon name="login" alt="" {...p} />;
+export const IcoLogout = (p: IconProps) => <PixelIcon name="logout" alt="" {...p} />;
+export const IcoFox = (p: IconProps) => <PixelIcon name="fox" alt="" {...p} />;
+export const IcoBot = (p: IconProps) => <PixelIcon name="bot" alt="" {...p} />;
 
 // === Mapping für KBK-Kontext — wo kein direktes PixelFlow-Icon existiert,
 // wird ein sinnverwandtes Icon gewählt. ===
@@ -133,35 +136,35 @@ export const IcoBot = (p: IconProps) => <PixelIcon name="bot" alt="bot" {...p} /
 // Eigene Pixel-Art pro Konzept, nicht mehr starFilled/eye/mic/volume-Doppelmappings.
 
 // "Aura+" (Community-Upvote) — concentric pulses + radiating spikes
-export const IcoAura = (p: IconProps) => <PixelIcon name="auraPulse" alt="aura+" {...p} />;
+export const IcoAura = (p: IconProps) => <PixelIcon name="auraPulse" alt="" {...p} />;
 // "Sus" (Anti-AI-Flag) — Eye mit Glitch-Cross
-export const IcoSus = (p: IconProps) => <PixelIcon name="eyeGlitch" alt="sus" {...p} />;
+export const IcoSus = (p: IconProps) => <PixelIcon name="eyeGlitch" alt="" {...p} />;
 // "Radio" — Mic bleibt (Broadcasting-Konzept) — kein Konflikt mehr mit IcoNote
-export const IcoRadio = (p: IconProps) => <PixelIcon name="mic" alt="radio" {...p} />;
+export const IcoRadio = (p: IconProps) => <PixelIcon name="mic" alt="" {...p} />;
 // "Track/Vinyl" — Vinyl-Record mit Center-Hole + Grooves
-export const IcoTrack = (p: IconProps) => <PixelIcon name="vinyl" alt="track" {...p} />;
+export const IcoTrack = (p: IconProps) => <PixelIcon name="vinyl" alt="" {...p} />;
 // "Zap" (Blitz, Bass-Drop) — jagged neon Lightning-Bolt
-export const IcoZap = (p: IconProps) => <PixelIcon name="lightning" alt="zap" {...p} />;
+export const IcoZap = (p: IconProps) => <PixelIcon name="lightning" alt="" {...p} />;
 // "Fire" (Hot/Trending) — Multi-Layer Flame
-export const IcoFire = (p: IconProps) => <PixelIcon name="flame" alt="hot" {...p} />;
+export const IcoFire = (p: IconProps) => <PixelIcon name="flame" alt="" {...p} />;
 // "Wave" (SoundCloud) — oscillating Waveform-Bars
-export const IcoWave = (p: IconProps) => <PixelIcon name="waveform" alt="wave" {...p} />;
+export const IcoWave = (p: IconProps) => <PixelIcon name="waveform" alt="" {...p} />;
 // "Cam" (Instagram) — Camera mit Lens
-export const IcoCam = (p: IconProps) => <PixelIcon name="camera" alt="insta" {...p} />;
+export const IcoCam = (p: IconProps) => <PixelIcon name="camera" alt="" {...p} />;
 // "Note" (TikTok) — Music-Note (eighth note silhouette)
-export const IcoNote = (p: IconProps) => <PixelIcon name="musicNote" alt="tiktok" {...p} />;
+export const IcoNote = (p: IconProps) => <PixelIcon name="musicNote" alt="" {...p} />;
 // "YT" (YouTube) — Play-Icon
-export const IcoYT = (p: IconProps) => <PixelIcon name="play" alt="youtube" {...p} />;
+export const IcoYT = (p: IconProps) => <PixelIcon name="play" alt="" {...p} />;
 // "Live" (Stream) — Broadcast-Tower mit Antenna + Signal-Lines
-export const IcoLive = (p: IconProps) => <PixelIcon name="broadcastTower" alt="live" {...p} />;
+export const IcoLive = (p: IconProps) => <PixelIcon name="broadcastTower" alt="" {...p} />;
 // "Discord" — Chat-Icon
-export const IcoDiscord = (p: IconProps) => <PixelIcon name="chat" alt="discord" {...p} />;
+export const IcoDiscord = (p: IconProps) => <PixelIcon name="chat" alt="" {...p} />;
 // "Calendar" — eigenes Calendar mit Grid + highlighted Date
-export const IcoCalendar = (p: IconProps) => <PixelIcon name="calendar" alt="calendar" {...p} />;
+export const IcoCalendar = (p: IconProps) => <PixelIcon name="calendar" alt="" {...p} />;
 // "Cans" (Headphones) — Headphones mit Band + Cans
-export const IcoCans = (p: IconProps) => <PixelIcon name="headphones" alt="headphones" {...p} />;
+export const IcoCans = (p: IconProps) => <PixelIcon name="headphones" alt="" {...p} />;
 // "Spark" — 4-pointed Sparkle + Dots
-export const IcoSpark = (p: IconProps) => <PixelIcon name="sparkle" alt="spark" {...p} />;
+export const IcoSpark = (p: IconProps) => <PixelIcon name="sparkle" alt="" {...p} />;
 
 // === Brand-Logos (Round 3, official-style Pixel-Tributes) ===
 // Nur für SocialsSection o.ae., wo Brand-Recognition wichtig ist.
@@ -169,11 +172,11 @@ export const IcoSpark = (p: IconProps) => <PixelIcon name="sparkle" alt="spark" 
 // Use-Cases verfügbar (Photo-Upload, Generic-Music, Generic-Chat).
 
 // Discord-Clyde-Wumpus: Body in Discord-Lila, weisse Augen mit Lila-Pupillen
-export const IcoDiscordLogo = (p: IconProps) => <PixelIcon name="discordLogo" alt="discord" {...p} />;
+export const IcoDiscordLogo = (p: IconProps) => <PixelIcon name="discordLogo" alt="" {...p} />;
 // TikTok-Glitch-Note: Cyan/Magenta-Offset + Weiss zentriert
-export const IcoTikTokLogo = (p: IconProps) => <PixelIcon name="tiktokLogo" alt="tiktok" {...p} />;
+export const IcoTikTokLogo = (p: IconProps) => <PixelIcon name="tiktokLogo" alt="" {...p} />;
 // Instagram-Camera-Square: Pink/Orange-Outline + Lens + Sucher
-export const IcoInstagramLogo = (p: IconProps) => <PixelIcon name="instagramLogo" alt="instagram" {...p} />;
+export const IcoInstagramLogo = (p: IconProps) => <PixelIcon name="instagramLogo" alt="" {...p} />;
 
 // Default-Export für generische Nutzung
 export { PixelIcon };

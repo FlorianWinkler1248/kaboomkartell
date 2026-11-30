@@ -67,8 +67,9 @@ export function jsonLdArtist(track: TrackLike): unknown {
 
 /**
  * Track-Tag (KI- oder Mensch-Tag) — eine Ableitung für alle Render-Stellen
- * (Bibliothek, Mini-Player, Hero, Playlist-Karte). Die Labels bleiben
- * unübersetzt, wie „AI" seit v2.16; Farben aus der bestehenden Palette:
+ * (Bibliothek, Mini-Player, Hero, Playlist-Karte). HUMAN bleibt in jeder
+ * Sprache gleich; das KI-Tag zeigen die Render-Stellen über player.tagAi in
+ * der gewählten Sprache (AI/KI/IA), `label` ist nur der Rückfall. Farben aus der bestehenden Palette:
  * KI = Boomy-Lila, Mensch = Venom-Grün. Tracks ohne Angabe bekommen kein Tag.
  */
 export type TrackTagKind = 'ai' | 'human';

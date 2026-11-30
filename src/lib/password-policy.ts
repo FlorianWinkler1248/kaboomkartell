@@ -18,27 +18,42 @@ export const PASSWORD_POLICY = {
 
 const SPECIAL_CHAR_REGEX = /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?/~`"'\\]/;
 
+/** Was einem Passwort zur Policy fehlt, als Schlüssel im Namensraum passwordField. */
+export type PasswordPolicyIssue =
+  | 'policyMinLength'
+  | 'policyLowercase'
+  | 'policyUppercase'
+  | 'policyDigit'
+  | 'policySpecial';
+
+/**
+ * Prüft ein Passwort gegen die Policy und liefert Katalog-Schlüssel statt
+ * Text, damit die Oberfläche in der gewählten Sprache antwortet. Leere Liste = OK.
+ */
+export function passwordPolicyIssues(password: string): PasswordPolicyIssue[] {
+  const issues: PasswordPolicyIssue[] = [];
+  if (password.length < PASSWORD_POLICY.MIN_LENGTH) issues.push('policyMinLength');
+  if (PASSWORD_POLICY.REQUIRE_LOWERCASE && !/[a-z]/.test(password)) issues.push('policyLowercase');
+  if (PASSWORD_POLICY.REQUIRE_UPPERCASE && !/[A-Z]/.test(password)) issues.push('policyUppercase');
+  if (PASSWORD_POLICY.REQUIRE_DIGIT && !/\d/.test(password)) issues.push('policyDigit');
+  if (PASSWORD_POLICY.REQUIRE_SPECIAL && !SPECIAL_CHAR_REGEX.test(password)) issues.push('policySpecial');
+  return issues;
+}
+
+const ISSUE_TEXT_EN: Record<PasswordPolicyIssue, string> = {
+  policyMinLength: `At least ${PASSWORD_POLICY.MIN_LENGTH} characters required.`,
+  policyLowercase: 'Add a lowercase letter.',
+  policyUppercase: 'Add an uppercase letter.',
+  policyDigit: 'Add a digit.',
+  policySpecial: 'Add a special character (e.g. !@#$%).',
+};
+
 /**
  * Validiert ein Passwort gegen die Policy. Leere Liste = OK.
+ * Englische Texte für Server-Antworten; die Oberfläche nutzt passwordPolicyIssues.
  */
 export function validatePasswordStrength(password: string): string[] {
-  const errors: string[] = [];
-  if (password.length < PASSWORD_POLICY.MIN_LENGTH) {
-    errors.push(`At least ${PASSWORD_POLICY.MIN_LENGTH} characters required.`);
-  }
-  if (PASSWORD_POLICY.REQUIRE_LOWERCASE && !/[a-z]/.test(password)) {
-    errors.push('Add a lowercase letter.');
-  }
-  if (PASSWORD_POLICY.REQUIRE_UPPERCASE && !/[A-Z]/.test(password)) {
-    errors.push('Add an uppercase letter.');
-  }
-  if (PASSWORD_POLICY.REQUIRE_DIGIT && !/\d/.test(password)) {
-    errors.push('Add a digit.');
-  }
-  if (PASSWORD_POLICY.REQUIRE_SPECIAL && !SPECIAL_CHAR_REGEX.test(password)) {
-    errors.push('Add a special character (e.g. !@#$%).');
-  }
-  return errors;
+  return passwordPolicyIssues(password).map((issue) => ISSUE_TEXT_EN[issue]);
 }
 
 /**
@@ -63,7 +78,8 @@ export function passwordStrengthScore(password: string): 0 | 1 | 2 | 3 | 4 {
 }
 
 /**
- * Lese-freundliche Stufen-Labels für das UI.
+ * Lese-freundliche Stufen-Labels (englisch, für Server und Tests). Die
+ * Oberfläche nimmt STRENGTH_KEYS und den Namensraum passwordField.
  */
 export const STRENGTH_LABELS: readonly string[] = [
   '',
@@ -72,6 +88,15 @@ export const STRENGTH_LABELS: readonly string[] = [
   'OK',
   'Strong',
 ];
+
+/** Katalog-Schlüssel (passwordField) je Stufe; Stufe 0 zeigt nichts. */
+export const STRENGTH_KEYS = [
+  null,
+  'strengthVeryWeak',
+  'strengthWeak',
+  'strengthOk',
+  'strengthStrong',
+] as const;
 
 export const STRENGTH_COLORS: readonly string[] = [
   'transparent',

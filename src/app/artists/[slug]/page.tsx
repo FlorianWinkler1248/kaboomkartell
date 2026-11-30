@@ -99,6 +99,7 @@ export default async function PublicArtistPage({ params }: PageProps) {
   if (!profile) notFound();
 
   const t = await getTranslations('artistsPublic');
+  const tSocial = await getTranslations('settings.socialLinks');
 
   const tracks = await prisma.track.findMany({
     where: { artistProfileId: profile.id, isPublic: true },
@@ -132,7 +133,7 @@ export default async function PublicArtistPage({ params }: PageProps) {
     { label: 'SoundCloud', url: profile.socialSoundcloud },
     { label: 'Instagram', url: profile.socialInstagram },
     { label: 'Telegram', url: profile.socialTelegram },
-    { label: 'Website', url: profile.socialWebsite },
+    { label: tSocial('websiteLabel'), url: profile.socialWebsite },
   ].filter((link): link is { label: string; url: string } => !!link.url);
 
   return (

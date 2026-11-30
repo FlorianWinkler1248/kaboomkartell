@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/db';
 import { TIER_ORDER, type TrustTier } from '@/lib/badges';
@@ -12,13 +13,13 @@ import AgentAccessClient from './AgentAccessClient';
  * Der Klartext eines neuen Tokens erscheint GENAU EINMAL in einer Copy-Box — danach ist
  * nur der Hash bekannt. Erstellen ist ein T1-Recht (Email verifiziert).
  *
- * UI-Sprache Englisch (KBK-Konvention). Muster: /settings/connections.
+ * Texte aus dem Katalog (agentAccess). Muster: /settings/connections.
  */
 
-export const metadata: Metadata = {
-  title: 'Agent Access',
-  description: 'Personal access tokens that let your AI agent act on KaboomKartell for you.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('agentAccess');
+  return { title: t('metaTitle'), description: t('metaDescription') };
+}
 
 export default async function AgentAccessPage() {
   const session = await auth();

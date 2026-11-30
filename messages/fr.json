@@ -7,7 +7,7 @@
     "linkAbout": "À propos",
     "linkSchedule": "Programme",
     "linkLibrary": "Bibliothèque",
-    "linkArtists": "Artistes",
+    "linkArtists": "Pack",
     "linkLearn": "Apprendre",
     "linkHelp": "Centre d'aide",
     "linkImprint": "Mentions légales",
@@ -29,7 +29,7 @@
     "cookiesHeading": "Cookies",
     "cookiesBody": "Uniquement des cookies fonctionnels : un jeton de session qui te garde connecté, un petit cookie qui retient ta langue, et des cookies d'état éphémères lors d'une connexion Discord ou Twitch. Aucun cookie publicitaire ou de pistage — c'est pourquoi il n'y a aucun mur de consentement aux cookies.",
     "soundcloudHeading": "Embeds SoundCloud",
-    "soundcloudBody": "Certains tracks du showcase sont lus via le player officiel SoundCloud. L'embed ne se charge qu'après ton tap sur play — avant cela, aucune requête n'est envoyée à SoundCloud. Ensuite, SoundCloud peut déposer ses propres cookies selon sa propre politique de confidentialité.",
+    "soundcloudBody": "Certains tracks du showcase sont lus via le lecteur officiel SoundCloud. L'embed ne se charge qu'après ton tap sur play — avant cela, aucune requête n'est envoyée à SoundCloud. Ensuite, SoundCloud peut déposer ses propres cookies selon sa propre politique de confidentialité.",
     "trackingHeading": "Aucun pistage, aucune analyse",
     "trackingBody": "KaboomKartell n'utilise aucun outil d'analyse, traceur ou script publicitaire tiers. Rien de ta visite n'est envoyé à Google, Meta ou un service d'analyse. Le seul compteur est un décompte anonyme par lien qui ne stocke ni IP, ni utilisateur, ni horodatage.",
     "emailsHeading": "E-mails",
@@ -59,7 +59,16 @@
     "show": "AFFICHER",
     "hide": "MASQUER",
     "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
+    "hidePassword": "Masquer le mot de passe",
+    "policyMinLength": "Au moins {count} caractères.",
+    "policyLowercase": "Il manque une minuscule.",
+    "policyUppercase": "Il manque une majuscule.",
+    "policyDigit": "Il manque un chiffre.",
+    "policySpecial": "Il manque un caractère spécial (p. ex. !@#$%).",
+    "strengthVeryWeak": "Très faible",
+    "strengthWeak": "Faible",
+    "strengthOk": "OK",
+    "strengthStrong": "Fort"
   },
   "nav": {
     "radio": "RADIO",
@@ -71,7 +80,7 @@
     "schedule": "PROGRAMME",
     "account": "Compte",
     "profile": "PROFIL",
-    "settings": "RÉGLAGES",
+    "settings": "PARAMÈTRES",
     "signIn": "Connexion",
     "signOut": "DÉCONNEXION",
     "admin": "Admin",
@@ -127,7 +136,7 @@
       "forgotPassword": "MOT DE PASSE OUBLIÉ ?",
       "backToEmail": "Retour",
       "register": "S'INSCRIRE",
-      "errorBadCredentials": "L'email ou le mot de passe est incorrect.",
+      "errorBadCredentials": "L'e-mail ou le mot de passe est incorrect.",
       "errorInvalid2fa": "Code invalide.",
       "errorSignInFailed": "Échec de la connexion.",
       "errorNetwork": "Serveur injoignable.",
@@ -142,7 +151,8 @@
       "backToSignIn": "Connexion",
       "errorRequestFailed": "Échec de la requête.",
       "errorGeneric": "Erreur. Réessaie.",
-      "heading": "MOT DE PASSE OUBLIÉ"
+      "heading": "MOT DE PASSE OUBLIÉ",
+      "errorRateLimit": "Trop de tentatives."
     },
     "reset": {
       "newPasswordLabel": "MOT DE PASSE",
@@ -152,15 +162,12 @@
       "updating": "ENREGISTREMENT...",
       "successUpdated": "Enregistré. Redirection vers la connexion.",
       "backToSignIn": "Connexion",
-      "policyMinLength": "Au moins {count} caractères.",
-      "policyLowercase": "Il manque une minuscule.",
-      "policyUppercase": "Il manque une majuscule.",
-      "policyDigit": "Il manque un chiffre.",
-      "policySpecial": "Il manque un caractère spécial (p. ex. !@#$%).",
       "errorMismatch": "Les mots de passe ne correspondent pas.",
       "errorResetFailed": "Échec de la réinitialisation.",
       "errorGeneric": "Erreur. Réessaie.",
-      "heading": "NOUVEAU MOT DE PASSE"
+      "heading": "NOUVEAU MOT DE PASSE",
+      "errorLinkInvalid": "Lien invalide ou expiré.",
+      "errorRateLimit": "Trop de tentatives."
     },
     "register": {
       "errPasswordMismatch": "Les mots de passe ne correspondent pas.",
@@ -189,7 +196,12 @@
       "twoFaConfigure": "CONFIGURER LA 2FA",
       "twoFaLater": "PLUS TARD",
       "successSignInPrompt": "Ensuite, <signin>SE CONNECTER</signin>.",
-      "heading": "INSCRIPTION"
+      "heading": "INSCRIPTION",
+      "errPublicName": "3 à 30 caractères : lettres, chiffres, _ et -.",
+      "errEmail": "E-mail invalide.",
+      "errRealName": "2 à 120 caractères.",
+      "errNameTaken": "Nom déjà pris.",
+      "errEmailTaken": "E-mail déjà enregistré."
     },
     "verify": {
       "loading": "Vérification...",
@@ -306,6 +318,9 @@
     },
     "verify": {
       "title": "Vérifier l'e-mail"
+    },
+    "home": {
+      "description": "Radio 24/7 pour la Phonk et la Tekno, par 4Flow."
     }
   },
   "mission": {
@@ -436,7 +451,7 @@
       "roleArtist": "ARTISTE",
       "roleMod": "MOD",
       "roleWolf": "LOUP",
-      "packEmpty": "MEUTE VIDE.",
+      "packEmpty": "PACK VIDE.",
       "tagAi": "IA",
       "tagMember": "MEMBRE",
       "tagSteward": "INTENDANT"
@@ -531,7 +546,7 @@
   "showcase": {
     "sectionLabel": "AMIS DE LA MAISON",
     "sectionTitle": "ARTIST SHOWCASE",
-    "subtitle": "des drops choisis par des amis de la maison. chaque lecture passe par le player soundcloud de l'artiste — et compte chez lui.",
+    "subtitle": "des drops choisis par des amis de la maison. chaque lecture passe par le lecteur soundcloud de l'artiste — et compte chez lui.",
     "openPlaylist": "OUVRIR LA PLAYLIST",
     "listenOn": "SOUNDCLOUD",
     "playVia": "Lire {title} via SoundCloud",
@@ -572,7 +587,7 @@
     "plan": "PLAN"
   },
   "imprint": {
-    "kicker": "LEGAL",
+    "kicker": "LÉGAL",
     "title": "MENTIONS LÉGALES",
     "legalBasis": "INFORMATIONS SELON LE § 5 TMG",
     "operatorHeading": "EXPLOITANT",
@@ -627,7 +642,7 @@
     "intro": "L'adresse ci-dessous est le serveur Model Context Protocol public de KaboomKartell. Sans inscription, un agent y lit ce qui passe, le programme, la bibliothèque, les playlists, les stats et le canon, ouvre le lecteur live dans le chat et, avec un token personnel, vote pour le prochain titre.",
     "endpointLabel": "Endpoint, streamable HTTP",
     "badgeReadOnly": "Lecture seule + vote",
-    "badgeNoAuth": "Sans auth",
+    "badgeNoAuth": "Sans inscription",
     "badgeToolCount": "{count} outils",
     "toolsHeading": "OUTILS",
     "connectHeading": "CONNEXION",
@@ -645,7 +660,7 @@
     },
     "houseRulesLabel": "Règles",
     "rule1": "Lecture libre, sans inscription.",
-    "rule2": "Vote (vote_track) uniquement avec un token personnel issu des réglages ; aucun autre accès en écriture.",
+    "rule2": "Vote (vote_track) uniquement avec un token personnel issu des paramètres ; aucun autre accès en écriture.",
     "rule3": "Limite : {rate}.",
     "rule4": "Mention IA : chaque titre porte aiDisclosure.",
     "discovery": "Discovery lisible par machine : en-tête HTTP <headerCode>Link: rel=\"mcp-server\"</headerCode>, <htmlCode>&lt;link rel=\"mcp-server\"&gt;</htmlCode> dans le head HTML, <wellKnown>/.well-known/mcp.json</wellKnown> et <llms>/llms.txt</llms>. Liveness : <health>health</health>.",
@@ -679,7 +694,7 @@
       "play": "Lire",
       "pause": "Pause",
       "next": "Track suivant",
-      "previous": "Piste précédente",
+      "previous": "Track précédent",
       "shuffleOn": "Lecture aléatoire activée",
       "shuffleOff": "Lecture aléatoire désactivée",
       "repeat": "Répéter : {mode}",
@@ -693,19 +708,19 @@
       "unmute": "Activer le son"
     },
     "progress": {
-      "label": "Progression de la piste"
+      "label": "Progression du track"
     },
     "status": {
-      "onAir": "ON AIR"
+      "onAir": "À L'ANTENNE"
     },
     "mini": {
       "loading": "Chargement…",
-      "offAir": "OFF AIR — choisis un canal",
+      "offAir": "HORS ANTENNE · choisis un canal",
       "regionLabel": "Mini-lecteur KaboomKartell",
       "tuneIn": "Se brancher",
       "chooseChannel": "Choisis un canal",
-      "channelLive": "(LIVE)",
-      "channelOffAir": "(off air)",
+      "channelLive": "(EN DIRECT)",
+      "channelOffAir": "(hors antenne)",
       "watchLiveTwitch": "Regarder en direct sur Twitch : {channel}",
       "aiTag": "Tag IA : {label}",
       "liveBadge": "EN DIRECT",
@@ -714,9 +729,9 @@
     },
     "vote": {
       "markAura": "Donner AURA+",
-      "auraTitle": "AURA+ — célèbre cette piste",
+      "auraTitle": "AURA+ : célèbre ce track",
       "markSus": "Donner SUS",
-      "susTitle": "SUS — signaler comme suspecte",
+      "susTitle": "SUS : signaler comme suspect",
       "auraAnonTitle": "Enregistrer dans ta playlist",
       "loginRequired": "Connecte-toi pour voter"
     },
@@ -751,7 +766,8 @@
       "message": "{from} fait une pause. Passage à {to} dans",
       "cancel": "Annuler",
       "switchNow": "Changer maintenant"
-    }
+    },
+    "tagAi": "IA"
   },
   "schedule": {
     "closeDetails": "Fermer les détails",
@@ -780,7 +796,7 @@
   "artists": {
     "title": "PACK",
     "crewLabel": "CREW",
-    "liveStreamsLabel": "LIVE",
+    "liveStreamsLabel": "EN DIRECT",
     "tracksLive": "{count, plural, one {# track publié} other {# tracks publiés}}",
     "play": "Extrait",
     "stop": "Arrêt",
@@ -821,7 +837,10 @@
       "telegramPlaceholder": "@tonnom ou https://t.me/tonnom",
       "websiteLabel": "SITE WEB",
       "twitchLabel": "CHAÎNE TWITCH",
-      "twitchPlaceholder": "tonnom (login, sans URL)"
+      "twitchPlaceholder": "tonnom (login, sans URL)",
+      "soundcloudPlaceholder": "https://soundcloud.com/tonnom",
+      "instagramPlaceholder": "https://instagram.com/tonnom",
+      "websitePlaceholder": "https://tonsite.fr"
     },
     "newsletter": {
       "title": "NEWSLETTER",
@@ -939,7 +958,7 @@
     "aiBadge": "IA",
     "discordVerifiedTitle": "Connexion Discord vérifiée",
     "memberSince": "DEPUIS {date}",
-    "postCount": "{count, plural, one {# POST} other {# POSTS}}",
+    "postCount": "{count, plural, one {# PUBLICATION} other {# PUBLICATIONS}}",
     "editProfile": "MODIFIER LE PROFIL",
     "agoMinutes": "il y a {count}m",
     "agoHours": "il y a {count}h",
@@ -959,7 +978,7 @@
   },
   "synth": {
     "common": {
-      "stop": "Stop",
+      "stop": "Arrêt",
       "play": "Lecture",
       "labelOscillator": "Oscillateur",
       "labelFrequency": "Fréquence",
@@ -1056,9 +1075,48 @@
   },
   "pagesUi": {
     "back": "Retour",
-    "trackCount": "{count, plural, one {# TITRE} other {# TITRES}}",
+    "trackCount": "{count, plural, one {# TRACK} other {# TRACKS}}",
     "playAll": "Tout écouter",
     "playlistEmpty": "Vide.",
     "soundcloudPlayHint": "Écouter sur SoundCloud"
+  },
+  "agentAccess": {
+    "metaTitle": "Accès agent",
+    "metaDescription": "Tokens d'accès personnels qui permettent à ton agent IA d'agir pour toi sur KaboomKartell.",
+    "intro": "Crée un token d'accès personnel pour que ton agent IA puisse voter pour toi sur KaboomKartell. Les tokens ne sont stockés que sous forme de hachage ; le token en clair n'est affiché qu'une fois. Se déconnecter partout révoque tous les tokens.",
+    "freshLabel": "ton nouveau token, copie-le maintenant",
+    "copy": "COPIER",
+    "done": "terminé",
+    "namePlaceholder": "nom du token (p. ex. mon agent claude)",
+    "create": "CRÉER",
+    "verifyHint": "Vérifie ton e-mail (Trust Tier 1) pour créer des tokens d'agent.",
+    "empty": "Aucun token pour l'instant.",
+    "lastUsed": "dernière utilisation {date}",
+    "neverUsed": "jamais utilisé",
+    "revoked": "RÉVOQUÉ",
+    "revoke": "révoquer",
+    "toastCreated": "Token créé. Copie-le maintenant, il ne sera plus affiché.",
+    "toastCreateFailed": "Impossible de créer le token.",
+    "toastRevoked": "Token révoqué.",
+    "toastRevokeFailed": "Impossible de révoquer le token.",
+    "toastCopied": "Copié.",
+    "toastCopyManual": "Sélectionne et copie le token à la main."
+  },
+  "agentAuthorize": {
+    "metaTitle": "Autoriser un agent",
+    "metaDescription": "Laisse ton agent IA agir pour toi sur KaboomKartell.",
+    "kicker": "Boomy · Accès agent",
+    "doneTitle": "c'est relié",
+    "doneBody": "boomy dit : nice, ton agent peut maintenant voter pour toi. retourne le voir, il a les clés. tu peux révoquer l'accès à tout moment dans paramètres → accès agent.",
+    "title": "autorise ton agent",
+    "intro": "boomy dit : ton agent t'a donné un code. entre-le et je lui donne une clé pour voter à ta place. rien d'autre, et tu peux reprendre la clé à tout moment.",
+    "check": "vérifier",
+    "wantsTo": "<name>{tokenName}</name> veut :",
+    "scopeVote": "voter pour toi sur les tracks et le prochain drop",
+    "authorize": "AUTORISER",
+    "toastInvalid": "Code invalide ou expiré.",
+    "toastCheckFailed": "Impossible de vérifier le code.",
+    "toastAuthorized": "Agent autorisé. Retourne à ton agent.",
+    "toastFailed": "Échec de l'autorisation."
   }
 }

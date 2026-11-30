@@ -15,7 +15,7 @@
  * Card einen Titel + Artist + ETA brauchen.
  */
 
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getDropsData } from '@/lib/home-data';
 import { IcoCalendar, PixelIcon } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
@@ -52,7 +52,7 @@ type DropCard = {
 
 // Relativer ETA-String — "in 12m", "tonight 22:00", "fri 02:00", ...
 // Übersetzt via home.drops-Catalog (named interpolation für Minuten/Stunden/Zeit).
-function formatEta(start: Date, t: DropsT): string {
+function formatEta(start: Date, t: DropsT, locale: string): string {
   const now = new Date();
   const diffMs = start.getTime() - now.getTime();
   const diffMin = Math.round(diffMs / (1000 * 60));
@@ -74,9 +74,9 @@ function formatEta(start: Date, t: DropsT): string {
 
   if (isSameDay) return t('etaTonight', { time: `${hh}:${mm}` });
 
-  // Wochentag bleibt locale-agnostisch über die Browser-Intl-Kürzel (mon/tue/…),
-  // die Zeit hängt dahinter. UI-Länge: 3-Buchstaben-Kürzel + HH:MM.
-  const weekday = start.toLocaleDateString('en-US', { weekday: 'short' }).toLowerCase();
+  // Wochentag als Kurzform in der gewählten Sprache (fri, fr, ven., vie), die
+  // Zeit hängt dahinter.
+  const weekday = start.toLocaleDateString(locale, { weekday: 'short' }).toLowerCase();
   return `${weekday} ${hh}:${mm}`;
 }
 
@@ -101,6 +101,8 @@ function nextSlotOccurrence(
 export default async function DropsSection() {
   const t = await getTranslations('home.drops');
   const tk = await getTranslations('kbkUi');
+  const ts = await getTranslations('schedule');
+  const locale = await getLocale();
 
   let cards: DropCard[] = [];
 
@@ -120,7 +122,7 @@ export default async function DropsSection() {
       return {
         title: e.title,
         artist: e.description ?? (e.pool?.name ?? '4FLOW'),
-        eta: formatEta(e.startTime, t),
+        eta: formatEta(e.startTime, t, locale),
         tag,
         color,
       };
@@ -136,10 +138,10 @@ export default async function DropsSection() {
           const genre = slot.pool?.genre ?? null;
           const color = colorForGenre(genre) ?? rotation[(cards.length + i) % rotation.length];
           return {
-            title: slot.label ?? slot.pool?.name ?? 'POOL ROTATION',
+            title: slot.label ?? slot.pool?.name ?? ts('rotation'),
             artist: slot.pool?.name ?? 'KBK RADIO',
-            eta: formatEta(occ, t),
-            tag: (genre ?? 'ROTATION').toUpperCase(),
+            eta: formatEta(occ, t, locale),
+            tag: (genre ?? ts('rotation')).toUpperCase(),
             color,
             _occurrence: occ.getTime(),
           };

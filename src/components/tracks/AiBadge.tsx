@@ -55,6 +55,7 @@ export default function AiBadge({
   size = 'sm',
 }: AiBadgeProps) {
   const t = useTranslations('widgetsUi');
+  const tPlayer = useTranslations('player');
   // Kein Badge wenn kein Disclosure gesetzt
   if (!aiDisclosure) return null;
 
@@ -77,7 +78,8 @@ export default function AiBadge({
         )}
       >
         <PixelIcon name={variant.icon} size={iconSize} alt="" />
-        {tag?.label}
+        {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
+        {tag?.kind === 'ai' ? tPlayer('tagAi') : tag?.label}
         {/* Quelle anzeigen bei AI Generated (z.B. "suno", "udio") */}
         {aiDisclosure === 'ai_generated' && aiSource && (
           <span className="opacity-60 ml-0.5">({aiSource})</span>

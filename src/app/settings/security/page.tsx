@@ -98,7 +98,7 @@ export default function SecuritySettingsPage() {
       const res = await fetch('/api/account/2fa/setup', { method: 'POST' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('errors.setupFailed'));
+        setError(t('errors.setupFailed'));
         return;
       }
       setSetupData({ qrCodeDataUrl: data.qrCodeDataUrl, secretBase32: data.secretBase32 });
@@ -115,9 +115,8 @@ export default function SecuritySettingsPage() {
     setBusy(true);
     try {
       const res = await fetch('/api/account/2fa/setup-email', { method: 'POST' });
-      const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('errors.setupFailed'));
+        setError(t('errors.setupFailed'));
         return;
       }
       setStage('email-setup');
@@ -146,7 +145,7 @@ export default function SecuritySettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('errors.verificationFailed'));
+        setError(t('errors.verificationFailed'));
         return;
       }
       setBackupCodes(data.backupCodes ?? []);
@@ -179,7 +178,7 @@ export default function SecuritySettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('errors.disableFailed'));
+        setError(t('errors.disableFailed'));
         return;
       }
       setTwoFactorEnabled(false);

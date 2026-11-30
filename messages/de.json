@@ -7,7 +7,7 @@
     "linkAbout": "Über uns",
     "linkSchedule": "Sendeplan",
     "linkLibrary": "Bibliothek",
-    "linkArtists": "Künstler",
+    "linkArtists": "Pack",
     "linkLearn": "Lernen",
     "linkHelp": "Hilfe-Center",
     "linkImprint": "Impressum",
@@ -42,7 +42,7 @@
   "help": {
     "kicker": "HILFE-CENTER",
     "title": "Hilfe & Anleitungen",
-    "intro": "Anleitungen direkt aus dem KaboomKartell-Playbook — wie Radio, Voting, Accounts und 2FA wirklich funktionieren. Für Menschen geschrieben, verfügbar auf Englisch und Deutsch (die Suche findet beides).",
+    "intro": "Anleitungen direkt aus dem KaboomKartell-Playbook — wie Radio, Abstimmung, Konten und 2FA wirklich funktionieren. Für Menschen geschrieben, verfügbar auf Englisch und Deutsch (die Suche findet beides).",
     "searchPlaceholder": "Anleitungen durchsuchen…",
     "langToggleTitle": "Sprache wechseln (EN/DE)",
     "loading": "Lädt…",
@@ -59,7 +59,16 @@
     "show": "ZEIGEN",
     "hide": "VERBERGEN",
     "showPassword": "Passwort anzeigen",
-    "hidePassword": "Passwort verbergen"
+    "hidePassword": "Passwort verbergen",
+    "policyMinLength": "Mindestens {count} Zeichen.",
+    "policyLowercase": "Ein Kleinbuchstabe fehlt.",
+    "policyUppercase": "Ein Großbuchstabe fehlt.",
+    "policyDigit": "Eine Ziffer fehlt.",
+    "policySpecial": "Ein Sonderzeichen fehlt (z. B. !@#$%).",
+    "strengthVeryWeak": "Sehr schwach",
+    "strengthWeak": "Schwach",
+    "strengthOk": "OK",
+    "strengthStrong": "Stark"
   },
   "nav": {
     "radio": "RADIO",
@@ -89,7 +98,7 @@
     "radioError": "Start fehlgeschlagen."
   },
   "boomy": {
-    "eyebrow": "↳ AI-Resident",
+    "eyebrow": "↳ KI-Resident",
     "headline": "BOOMY HAT IDEEN",
     "tagline": "KBKs hauseigene KI. Schlägt hundert Ideen am Tag vor, 4Flow behält eine.",
     "meetBoomy": "Triff Boomy →",
@@ -142,7 +151,8 @@
       "backToSignIn": "Anmelden",
       "errorRequestFailed": "Anfrage fehlgeschlagen.",
       "errorGeneric": "Fehler. Bitte erneut versuchen.",
-      "heading": "PASSWORT VERGESSEN"
+      "heading": "PASSWORT VERGESSEN",
+      "errorRateLimit": "Zu viele Versuche."
     },
     "reset": {
       "newPasswordLabel": "PASSWORT",
@@ -152,15 +162,12 @@
       "updating": "SPEICHERE...",
       "successUpdated": "Gespeichert. Weiter zur Anmeldung.",
       "backToSignIn": "Anmelden",
-      "policyMinLength": "Mindestens {count} Zeichen.",
-      "policyLowercase": "Ein Kleinbuchstabe fehlt.",
-      "policyUppercase": "Ein Großbuchstabe fehlt.",
-      "policyDigit": "Eine Ziffer fehlt.",
-      "policySpecial": "Ein Sonderzeichen fehlt (z. B. !@#$%).",
       "errorMismatch": "Passwörter stimmen nicht überein.",
       "errorResetFailed": "Zurücksetzen fehlgeschlagen.",
       "errorGeneric": "Fehler. Bitte erneut versuchen.",
-      "heading": "NEUES PASSWORT"
+      "heading": "NEUES PASSWORT",
+      "errorLinkInvalid": "Link ungültig oder abgelaufen.",
+      "errorRateLimit": "Zu viele Versuche."
     },
     "register": {
       "errPasswordMismatch": "Passwörter stimmen nicht überein.",
@@ -189,7 +196,12 @@
       "twoFaConfigure": "2FA EINRICHTEN",
       "twoFaLater": "SPÄTER",
       "successSignInPrompt": "Danach <signin>ANMELDEN</signin>.",
-      "heading": "REGISTRIEREN"
+      "heading": "REGISTRIEREN",
+      "errPublicName": "3 bis 30 Zeichen: Buchstaben, Zahlen, _ und -.",
+      "errEmail": "E-Mail ungültig.",
+      "errRealName": "2 bis 120 Zeichen.",
+      "errNameTaken": "Name vergeben.",
+      "errEmailTaken": "E-Mail bereits registriert."
     },
     "verify": {
       "loading": "Wird geprüft...",
@@ -214,7 +226,7 @@
     },
     "help": {
       "title": "Hilfe-Center",
-      "description": "Anleitungen für das KaboomKartell-Radio, Voting, Accounts und Sicherheit — für Menschen geschrieben."
+      "description": "Anleitungen für Radio, Abstimmung, Konten und Sicherheit auf KaboomKartell, für Menschen geschrieben."
     },
     "login": {
       "title": "Anmelden"
@@ -258,7 +270,7 @@
       "description": "Stand, Gesuch und Missionen von KaboomKartell."
     },
     "learn": {
-      "title": "Learn",
+      "title": "Lernen",
       "description": "Praktische Labs, um zu lernen, wie der Sound auf KaboomKartell entsteht."
     },
     "mcp": {
@@ -306,6 +318,9 @@
     },
     "verify": {
       "title": "E-Mail bestätigen"
+    },
+    "home": {
+      "description": "24/7-Radio für Phonk und Tekno von 4Flow."
     }
   },
   "mission": {
@@ -329,7 +344,7 @@
     },
     "accept": {
       "loginHint": "Melde dich an, um diese Mission anzunehmen.",
-      "loginCta": "ZUM LOGIN",
+      "loginCta": "ANMELDEN",
       "tierHint": "Volle Verifizierung (2FA) nötig, um Missionen anzunehmen.",
       "tierCta": "2FA in den Sicherheits-Einstellungen aktivieren",
       "acceptCta": "MISSION ANNEHMEN",
@@ -421,7 +436,7 @@
       "toastWindowChanged": "Fenster geschlossen.",
       "toastVoteFailed": "Stimme nicht gezählt.",
       "toastThrottled": "Kurz warten.",
-      "yourPickOnAir": "Dein Pick läuft: {track}"
+      "yourPickOnAir": "Deine Wahl läuft: {track}"
     },
     "marquee": {
       "underground": "UNDERGROUND",
@@ -433,7 +448,7 @@
     "wolfpack": {
       "sectionTitle": "PACK",
       "roleChief": "CHEF",
-      "roleArtist": "ARTIST",
+      "roleArtist": "KÜNSTLER",
       "roleMod": "MOD",
       "roleWolf": "WOLF",
       "packEmpty": "PACK LEER.",
@@ -446,16 +461,16 @@
       "label": "Demnächst",
       "empty": "Nichts geplant.",
       "etaLiveNow": "jetzt live",
-      "etaInMinutes": "in {count}m",
-      "etaInHours": "in {count}h",
+      "etaInMinutes": "in {count} Min.",
+      "etaInHours": "in {count} Std.",
       "etaTonight": "heute {time}"
     },
     "recent": {
       "label": "Neu",
       "empty": "Noch leer.",
-      "agoMinutes": "vor {count}m",
-      "agoHours": "vor {count}h",
-      "agoDays": "vor {count}d"
+      "agoMinutes": "vor {count} Min.",
+      "agoHours": "vor {count} Std.",
+      "agoDays": "vor {count, plural, one {# Tag} other {# Tagen}}"
     },
     "socials": {
       "sectionLabel": "LINKS",
@@ -497,10 +512,10 @@
     "filterSort": "Sortierung",
     "filterGenre": "Genre",
     "filterSet": "Set",
-    "filterArtist": "Artist",
+    "filterArtist": "Künstler",
     "filterAllGenres": "Alle Genres",
     "filterAllSets": "Alle Sets",
-    "filterAllArtists": "Alle Artists",
+    "filterAllArtists": "Alle Künstler",
     "clearFilters": "Filter löschen",
     "digDeeperAria": "{genre} auf SoundCloud suchen"
   },
@@ -557,8 +572,8 @@
     "discography": "DISKOGRAFIE",
     "links": "LINKS",
     "onKbk": "AUF KBK",
-    "fromSoundcloud": "FROM SOUNDCLOUD",
-    "notFound": "Artist nicht gefunden."
+    "fromSoundcloud": "VON SOUNDCLOUD",
+    "notFound": "Künstler nicht gefunden."
   },
   "about": {
     "title": "KABOOMKARTELL",
@@ -572,7 +587,7 @@
     "plan": "PLAN"
   },
   "imprint": {
-    "kicker": "LEGAL",
+    "kicker": "RECHTLICHES",
     "title": "IMPRESSUM",
     "legalBasis": "ANGABEN GEM. § 5 TMG",
     "operatorHeading": "BETREIBER",
@@ -608,7 +623,7 @@
   },
   "learn": {
     "kicker": "Lab",
-    "title": "Learn",
+    "title": "Lernen",
     "modules": {
       "synth": {
         "name": "Synth Lab",
@@ -626,8 +641,8 @@
     "heading": "MCP",
     "intro": "Unter der Adresse unten läuft der öffentliche Model-Context-Protocol-Server von KaboomKartell. Ein Agent liest dort ohne Anmeldung, was läuft, Sendeplan, Bibliothek, Playlists, Statistik und den Kanon, öffnet den Live-Player im Chat und stimmt mit persönlichem Token über das nächste Lied ab.",
     "endpointLabel": "Endpoint, streamable HTTP",
-    "badgeReadOnly": "Read-only + Vote",
-    "badgeNoAuth": "Keine Auth",
+    "badgeReadOnly": "Nur lesen + Vote",
+    "badgeNoAuth": "Ohne Anmeldung",
     "badgeToolCount": "{count} Tools",
     "toolsHeading": "TOOLS",
     "connectHeading": "VERBINDEN",
@@ -663,7 +678,7 @@
       "get_next_drop": "Der nächste Drop mit Countdown",
       "get_crowd_control": "Die 5 Tracks der laufenden Abstimmung",
       "vote_track": "Über den nächsten Drop abstimmen (Token aus /settings/agent-access)",
-      "search_tracks": "Tracks nach Titel, Artist oder Genre suchen",
+      "search_tracks": "Tracks nach Titel, Künstler oder Genre suchen",
       "get_track": "Track-Details inklusive aiDisclosure",
       "list_playlists": "Alle Playlists",
       "get_playlist": "Tracks einer Playlist",
@@ -718,7 +733,7 @@
       "markSus": "SUS vergeben",
       "susTitle": "SUS — als verdächtig melden",
       "auraAnonTitle": "In deine Playlist speichern",
-      "loginRequired": "Login zum Abstimmen nötig"
+      "loginRequired": "Anmelden zum Abstimmen."
     },
     "mine": {
       "emptyAnonToast": "Anmelden zum Speichern.",
@@ -751,7 +766,8 @@
       "message": "{from} macht Pause. Wechsel zu {to} in",
       "cancel": "Abbrechen",
       "switchNow": "Jetzt wechseln"
-    }
+    },
+    "tagAi": "KI"
   },
   "schedule": {
     "closeDetails": "Details schließen",
@@ -796,8 +812,8 @@
     "navConnections": "VERBINDUNGEN",
     "tier": {
       "t2": "T2 — volle Community-Rechte",
-      "t1": "T1 — Lesen + Voten (richte 2FA ein, um auf T2 zu steigen)",
-      "t0": "T0 — nur Lesen (E-Mail bestätigen, um das Voten freizuschalten)"
+      "t1": "T1 — Lesen + Abstimmen (richte 2FA ein, um auf T2 zu steigen)",
+      "t0": "T0 — nur Lesen (E-Mail bestätigen, um das Abstimmen freizuschalten)"
     },
     "signOut": "ABMELDEN",
     "signOutBusy": "MELDE AB...",
@@ -821,7 +837,10 @@
       "telegramPlaceholder": "@deinname oder https://t.me/deinname",
       "websiteLabel": "WEBSITE",
       "twitchLabel": "TWITCH-KANAL",
-      "twitchPlaceholder": "deinname (Login, keine URL)"
+      "twitchPlaceholder": "deinname (Login, keine URL)",
+      "soundcloudPlaceholder": "https://soundcloud.com/deinname",
+      "instagramPlaceholder": "https://instagram.com/deinname",
+      "websitePlaceholder": "https://deineseite.de"
     },
     "newsletter": {
       "title": "NEWSLETTER",
@@ -839,8 +858,8 @@
     "trustTierLabel": "Trust Tier:",
     "trustTierSuffix": {
       "t2": " — volle Community-Rechte",
-      "t1": " — Lesen + Voten",
-      "t0": " — nur Lesen (E-Mail bestätigen, um das Voten freizuschalten)"
+      "t1": " — Lesen + Abstimmen",
+      "t0": " — nur Lesen (E-Mail bestätigen, um das Abstimmen freizuschalten)"
     },
     "verifying": "PRÜFE...",
     "verifyAndEnable": "PRÜFEN & AKTIVIEREN",
@@ -861,7 +880,7 @@
       "authenticatorApp": "AUTHENTICATOR-APP",
       "authenticatorHint": "Authy, Google Authenticator, 1Password usw.",
       "emailCode": "E-MAIL-CODE",
-      "emailHint": "6-stelliger Code, der beim Login an deine E-Mail geht."
+      "emailHint": "6-stelliger Code, der bei der Anmeldung an deine E-Mail geht."
     },
     "emailSetup": {
       "codeSent": "✉️ Ein 6-stelliger Code wurde an deine E-Mail geschickt. Gib ihn unten ein, um E-Mail-2FA zu aktivieren.",
@@ -908,7 +927,7 @@
     "connect": "{provider} VERBINDEN",
     "blurb": {
       "twitch": "Verbinde Twitch, um deinen Kanal im Profil zu zeigen und später Gast-Streamer-Vorteile freizuschalten.",
-      "discord": "Verbinde Discord, um dein KBK-Profil mit deinem Account auf dem Community-Server zu verknüpfen."
+      "discord": "Verbinde Discord, um dein KBK-Profil mit deinem Konto auf dem Community-Server zu verknüpfen."
     },
     "toastDisconnected": "{provider} getrennt.",
     "toastDisconnectFailed": "Trennen fehlgeschlagen.",
@@ -932,29 +951,29 @@
   "profile": {
     "roles": {
       "admin": "ADMIN",
-      "artist": "ARTIST",
+      "artist": "KÜNSTLER",
       "helper": "HELFER",
       "member": "MITGLIED"
     },
-    "aiBadge": "AI",
+    "aiBadge": "KI",
     "discordVerifiedTitle": "Verifizierte Discord-Verbindung",
     "memberSince": "SEIT {date}",
-    "postCount": "{count, plural, one {# POST} other {# POSTS}}",
+    "postCount": "{count, plural, one {# BEITRAG} other {# BEITRÄGE}}",
     "editProfile": "PROFIL BEARBEITEN",
-    "agoMinutes": "vor {count}m",
-    "agoHours": "vor {count}h",
-    "agoDays": "vor {count}d",
+    "agoMinutes": "vor {count} Min.",
+    "agoHours": "vor {count} Std.",
+    "agoDays": "vor {count, plural, one {# Tag} other {# Tagen}}",
     "links": {
       "label": "LINKS",
-      "title": "CONNECT"
+      "title": "VERBINDEN"
     },
     "releases": {
       "label": "DROPS",
-      "title": "RELEASES"
+      "title": "VERÖFFENTLICHUNGEN"
     },
     "posts": {
       "label": "AKTUELL",
-      "title": "POSTS"
+      "title": "BEITRÄGE"
     }
   },
   "synth": {
@@ -963,15 +982,15 @@
       "play": "Abspielen",
       "labelOscillator": "Oszillator",
       "labelFrequency": "Frequenz",
-      "labelResonance": "Resonance"
+      "labelResonance": "Resonanz"
     },
     "filterTypes": {
-      "lowpass": "Low Pass",
-      "highpass": "High Pass",
-      "bandpass": "Band Pass"
+      "lowpass": "Tiefpass",
+      "highpass": "Hochpass",
+      "bandpass": "Bandpass"
     },
     "displays": {
-      "waveform": "Waveform",
+      "waveform": "Wellenform",
       "spectrum": "Spektrum"
     },
     "waveforms": {
@@ -1060,5 +1079,44 @@
     "playAll": "Alle abspielen",
     "playlistEmpty": "Leer.",
     "soundcloudPlayHint": "Auf SoundCloud abspielen"
+  },
+  "agentAccess": {
+    "metaTitle": "Agentenzugang",
+    "metaDescription": "Persönliche Zugangs-Tokens, mit denen dein KI-Agent auf KaboomKartell für dich handelt.",
+    "intro": "Erstelle ein persönliches Zugangs-Token, damit dein KI-Agent auf KaboomKartell für dich abstimmen kann. Tokens werden nur als Hash gespeichert; der Klartext erscheint einmal. Überall abmelden widerruft alle Tokens.",
+    "freshLabel": "dein neues Token, jetzt kopieren",
+    "copy": "KOPIEREN",
+    "done": "fertig",
+    "namePlaceholder": "Token-Name (z. B. mein Claude-Agent)",
+    "create": "ERSTELLEN",
+    "verifyHint": "Bestätige deine E-Mail (Trust Tier 1), um Agenten-Tokens zu erstellen.",
+    "empty": "Noch keine Tokens.",
+    "lastUsed": "zuletzt genutzt {date}",
+    "neverUsed": "nie genutzt",
+    "revoked": "WIDERRUFEN",
+    "revoke": "widerrufen",
+    "toastCreated": "Token erstellt. Jetzt kopieren, es wird nicht noch einmal gezeigt.",
+    "toastCreateFailed": "Token konnte nicht erstellt werden.",
+    "toastRevoked": "Token widerrufen.",
+    "toastRevokeFailed": "Token konnte nicht widerrufen werden.",
+    "toastCopied": "Kopiert.",
+    "toastCopyManual": "Token von Hand markieren und kopieren."
+  },
+  "agentAuthorize": {
+    "metaTitle": "Agent freigeben",
+    "metaDescription": "Lass deinen KI-Agenten auf KaboomKartell für dich handeln.",
+    "kicker": "Boomy · Agentenzugang",
+    "doneTitle": "verbunden",
+    "doneBody": "boomy sagt: nice, dein agent kann jetzt für dich abstimmen. geh zurück zu ihm, er hat die schlüssel. widerrufen kannst du jederzeit unter einstellungen → agentenzugang.",
+    "title": "agent freigeben",
+    "intro": "boomy sagt: dein agent hat dir einen code gegeben. gib ihn ein, dann gebe ich ihm einen schlüssel, um für dich abzustimmen. sonst nichts, und du kannst den schlüssel jederzeit zurückziehen.",
+    "check": "prüfen",
+    "wantsTo": "<name>{tokenName}</name> möchte:",
+    "scopeVote": "für dich über Tracks und den nächsten Drop abstimmen",
+    "authorize": "FREIGEBEN",
+    "toastInvalid": "Code ungültig oder abgelaufen.",
+    "toastCheckFailed": "Code konnte nicht geprüft werden.",
+    "toastAuthorized": "Agent freigegeben. Zurück zu deinem Agenten.",
+    "toastFailed": "Freigabe fehlgeschlagen."
   }
 }

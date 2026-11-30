@@ -7,7 +7,7 @@
     "linkAbout": "About",
     "linkSchedule": "Schedule",
     "linkLibrary": "Library",
-    "linkArtists": "Artists",
+    "linkArtists": "Pack",
     "linkLearn": "Learn",
     "linkHelp": "Help Center",
     "linkImprint": "Imprint",
@@ -59,7 +59,16 @@
     "show": "SHOW",
     "hide": "HIDE",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "policyMinLength": "At least {count} characters.",
+    "policyLowercase": "Missing a lowercase letter.",
+    "policyUppercase": "Missing an uppercase letter.",
+    "policyDigit": "Missing a digit.",
+    "policySpecial": "Missing a special character (e.g. !@#$%).",
+    "strengthVeryWeak": "Very weak",
+    "strengthWeak": "Weak",
+    "strengthOk": "OK",
+    "strengthStrong": "Strong"
   },
   "nav": {
     "radio": "RADIO",
@@ -142,7 +151,8 @@
       "backToSignIn": "Sign in",
       "errorRequestFailed": "Request failed.",
       "errorGeneric": "Error. Please try again.",
-      "heading": "FORGOT PASSWORD"
+      "heading": "FORGOT PASSWORD",
+      "errorRateLimit": "Too many attempts."
     },
     "reset": {
       "newPasswordLabel": "PASSWORD",
@@ -152,15 +162,12 @@
       "updating": "SAVING...",
       "successUpdated": "Saved. Redirecting to sign in.",
       "backToSignIn": "Sign in",
-      "policyMinLength": "At least {count} characters.",
-      "policyLowercase": "Missing a lowercase letter.",
-      "policyUppercase": "Missing an uppercase letter.",
-      "policyDigit": "Missing a digit.",
-      "policySpecial": "Missing a special character (e.g. !@#$%).",
       "errorMismatch": "Passwords do not match.",
       "errorResetFailed": "Reset failed.",
       "errorGeneric": "Error. Please try again.",
-      "heading": "NEW PASSWORD"
+      "heading": "NEW PASSWORD",
+      "errorLinkInvalid": "Link invalid or expired.",
+      "errorRateLimit": "Too many attempts."
     },
     "register": {
       "errPasswordMismatch": "Passwords do not match.",
@@ -189,7 +196,12 @@
       "twoFaConfigure": "CONFIGURE 2FA",
       "twoFaLater": "LATER",
       "successSignInPrompt": "Then <signin>SIGN IN</signin>.",
-      "heading": "SIGN UP"
+      "heading": "SIGN UP",
+      "errPublicName": "3 to 30 characters: letters, numbers, _ and -.",
+      "errEmail": "Invalid email.",
+      "errRealName": "2 to 120 characters.",
+      "errNameTaken": "Name taken.",
+      "errEmailTaken": "Email already registered."
     },
     "verify": {
       "loading": "Verifying...",
@@ -306,6 +318,9 @@
     },
     "verify": {
       "title": "Verify email"
+    },
+    "home": {
+      "description": "24/7 radio for Phonk and Tekno by 4Flow."
     }
   },
   "mission": {
@@ -751,7 +766,8 @@
       "message": "{from} is taking a break. Switching to {to} in",
       "cancel": "Cancel",
       "switchNow": "Switch now"
-    }
+    },
+    "tagAi": "AI"
   },
   "schedule": {
     "closeDetails": "Close details",
@@ -821,7 +837,10 @@
       "telegramPlaceholder": "@yourname or https://t.me/yourname",
       "websiteLabel": "WEBSITE",
       "twitchLabel": "TWITCH CHANNEL",
-      "twitchPlaceholder": "yourname (login, no URL)"
+      "twitchPlaceholder": "yourname (login, no URL)",
+      "soundcloudPlaceholder": "https://soundcloud.com/yourname",
+      "instagramPlaceholder": "https://instagram.com/yourname",
+      "websitePlaceholder": "https://yourwebsite.com"
     },
     "newsletter": {
       "title": "NEWSLETTER",
@@ -1060,5 +1079,44 @@
     "playAll": "Play all",
     "playlistEmpty": "Empty.",
     "soundcloudPlayHint": "Play on SoundCloud"
+  },
+  "agentAccess": {
+    "metaTitle": "Agent Access",
+    "metaDescription": "Personal access tokens that let your AI agent act on KaboomKartell for you.",
+    "intro": "Create a personal access token so your AI agent can vote on KaboomKartell for you. Tokens are stored only as a hash; the plain token is shown once. Logging out everywhere revokes all tokens.",
+    "freshLabel": "your new token, copy it now",
+    "copy": "COPY",
+    "done": "done",
+    "namePlaceholder": "token name (e.g. my claude agent)",
+    "create": "CREATE",
+    "verifyHint": "verify your email (Trust Tier 1) to create agent tokens.",
+    "empty": "no tokens yet.",
+    "lastUsed": "last used {date}",
+    "neverUsed": "never used",
+    "revoked": "REVOKED",
+    "revoke": "revoke",
+    "toastCreated": "token created, copy it now, it will not be shown again",
+    "toastCreateFailed": "could not create token",
+    "toastRevoked": "token revoked",
+    "toastRevokeFailed": "could not revoke token",
+    "toastCopied": "copied to clipboard",
+    "toastCopyManual": "select and copy the token manually"
+  },
+  "agentAuthorize": {
+    "metaTitle": "Authorize an agent",
+    "metaDescription": "Let your AI agent act on KaboomKartell for you.",
+    "kicker": "Boomy · Agent Access",
+    "doneTitle": "you're linked",
+    "doneBody": "boomy says: nice, your agent can vote for you now. head back to it, it's got the keys. you can revoke access anytime under settings → agent access.",
+    "title": "authorize your agent",
+    "intro": "boomy says: your agent gave you a code. drop it in and i'll hand it a key to vote on your behalf. nothing else, and you can pull the key anytime.",
+    "check": "check",
+    "wantsTo": "<name>{tokenName}</name> wants to:",
+    "scopeVote": "vote on tracks and the next drop for you",
+    "authorize": "AUTHORIZE",
+    "toastInvalid": "that code is invalid or expired",
+    "toastCheckFailed": "could not check the code",
+    "toastAuthorized": "agent authorized, head back to your agent",
+    "toastFailed": "could not authorize"
   }
 }

@@ -13,10 +13,11 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { IcoLoading, PixelIcon } from '@/components/kbk/icons';
 import { PasswordField } from '@/components/kbk/PasswordField';
-import { PASSWORD_POLICY } from '@/lib/password-policy';
+import { PASSWORD_POLICY, passwordPolicyIssues } from '@/lib/password-policy';
 
 export default function ResetPasswordPage() {
   const t = useTranslations('auth.reset');
+  const tPw = useTranslations('passwordField');
   const params = useParams();
   const router = useRouter();
   const token = decodeURIComponent(String(params.token ?? ''));
@@ -27,25 +28,11 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // Lokalisierte Policy-Validierung — spiegelt validatePasswordStrength()
-  // aus lib/password-policy.ts (shared, liefert nur EN-Strings).
+  // Lokalisierte Policy-Prüfung: passwordPolicyIssues liefert Schlüssel im
+  // Namensraum passwordField (gemeinsam mit Registrieren).
   function firstPolicyError(password: string): string | null {
-    if (password.length < PASSWORD_POLICY.MIN_LENGTH) {
-      return t('policyMinLength', { count: PASSWORD_POLICY.MIN_LENGTH });
-    }
-    if (PASSWORD_POLICY.REQUIRE_LOWERCASE && !/[a-z]/.test(password)) {
-      return t('policyLowercase');
-    }
-    if (PASSWORD_POLICY.REQUIRE_UPPERCASE && !/[A-Z]/.test(password)) {
-      return t('policyUppercase');
-    }
-    if (PASSWORD_POLICY.REQUIRE_DIGIT && !/\d/.test(password)) {
-      return t('policyDigit');
-    }
-    if (PASSWORD_POLICY.REQUIRE_SPECIAL && !/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?/~`"'\\]/.test(password)) {
-      return t('policySpecial');
-    }
-    return null;
+    const [issue] = passwordPolicyIssues(password);
+    return issue ? tPw(issue, { count: PASSWORD_POLICY.MIN_LENGTH }) : null;
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -71,7 +58,14 @@ export default function ResetPasswordPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('errorResetFailed'));
+        // API-Texte sind englisch; angezeigt wird der Text der gewählten Sprache.
+        setError(
+          res.status === 429
+            ? t('errorRateLimit')
+            : data.code === 'LINK_INVALID'
+              ? t('errorLinkInvalid')
+              : t('errorResetFailed'),
+        );
         return;
       }
       setSubmitted(true);

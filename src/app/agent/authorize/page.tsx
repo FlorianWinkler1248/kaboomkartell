@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import AgentAuthorizeClient from './AgentAuthorizeClient';
 
@@ -10,10 +11,10 @@ import AgentAuthorizeClient from './AgentAuthorizeClient';
  * Erst dann bekommt der Agent seinen PAT. Login erforderlich (redirect mit callbackUrl).
  */
 
-export const metadata: Metadata = {
-  title: 'Authorize an agent',
-  description: 'Let your AI agent act on KaboomKartell for you.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('agentAuthorize');
+  return { title: t('metaTitle'), description: t('metaDescription') };
+}
 
 export default async function AgentAuthorizePage() {
   const session = await auth();

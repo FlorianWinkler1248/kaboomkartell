@@ -44,6 +44,7 @@ export const GLOBAL_CLIENT_NAMESPACES = [
  * einem anderen liegen (der innere Provider ersetzt sonst den äußeren).
  */
 export const SEGMENT_CLIENT_NAMESPACES = {
+  agent: ['agentAuthorize'],
   artists: ['artists', 'playerUi', 'showcase'],
   'forgot-password': ['auth.forgot'],
   help: ['help'],
@@ -57,7 +58,7 @@ export const SEGMENT_CLIENT_NAMESPACES = {
   register: ['auth.register', 'passwordField'],
   'reset-password': ['auth.reset', 'passwordField'],
   schedule: ['schedule'],
-  settings: ['connections', 'security', 'settings'],
+  settings: ['agentAccess', 'connections', 'security', 'settings'],
   tracks: ['playerUi', 'track'],
   'verify-email': ['auth.verify'],
 } as const satisfies Record<string, readonly string[]>;

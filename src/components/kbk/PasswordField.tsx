@@ -16,8 +16,9 @@ import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   passwordStrengthScore,
-  validatePasswordStrength,
-  STRENGTH_LABELS,
+  passwordPolicyIssues,
+  PASSWORD_POLICY,
+  STRENGTH_KEYS,
   STRENGTH_COLORS,
 } from '@/lib/password-policy';
 
@@ -54,7 +55,8 @@ export function PasswordField({
 
   const showMeter = withStrengthMeter ?? withGenerator;
   const score = showMeter ? passwordStrengthScore(value) : 0;
-  const remaining = showMeter && value ? validatePasswordStrength(value) : [];
+  const remaining = showMeter && value ? passwordPolicyIssues(value) : [];
+  const strengthKey = STRENGTH_KEYS[score];
 
   const handleGenerate = async () => {
     setBusy(true);
@@ -127,9 +129,9 @@ export function PasswordField({
             />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={meterLabelStyle(score)}>{value ? STRENGTH_LABELS[score] : ''}</span>
+            <span style={meterLabelStyle(score)}>{value && strengthKey ? t(strengthKey) : ''}</span>
             {remaining.length > 0 && (
-              <span style={meterHintStyle}>{remaining[0]}</span>
+              <span style={meterHintStyle}>{t(remaining[0], { count: PASSWORD_POLICY.MIN_LENGTH })}</span>
             )}
           </div>
         </div>

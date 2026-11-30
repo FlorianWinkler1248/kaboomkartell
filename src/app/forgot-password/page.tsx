@@ -29,9 +29,9 @@ export default function ForgotPasswordPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
-      const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('errorRequestFailed'));
+        // API-Texte sind englisch; angezeigt wird der Text der gewählten Sprache.
+        setError(res.status === 429 ? t('errorRateLimit') : t('errorRequestFailed'));
         return;
       }
       setSubmitted(true);
