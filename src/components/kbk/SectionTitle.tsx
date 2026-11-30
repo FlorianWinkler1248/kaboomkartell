@@ -12,6 +12,10 @@
  *  - title:  Haupt-Ueberschrift (z.B. "THE COCKPIT")
  *  - accent: Farbakzent für die kleine Info-Zeile (default "green")
  *  - level:  Überschrift-Ebene, 1 für die Hauptüberschrift einer Seite (default 2)
+ *  - id:     id der Überschrift (für aria-labelledby des Abschnitts)
+ *
+ * Abschnittsköpfe der Startseite (PACK, DROPS, SENDEPLAN) nutzen alle diesen
+ * Baustein ohne Kicker, damit sie gleich aussehen (Sichtung 30.11.2026, Fund 25).
  */
 
 type Accent = 'green' | 'red' | 'yellow';
@@ -22,6 +26,7 @@ interface Props {
   title: string;
   accent?: Accent;
   level?: 1 | 2;
+  id?: string;
 }
 
 // Farbwerte für die drei Akzent-Varianten.
@@ -37,6 +42,7 @@ export function SectionTitle({
   title,
   accent = 'green',
   level = 2,
+  id,
 }: Props) {
   const c = ACCENT_HEX[accent];
   const Heading = level === 1 ? 'h1' : 'h2';
@@ -77,6 +83,7 @@ export function SectionTitle({
       />
       )}
       <Heading
+        id={id}
         className="kbk-section-title-h2"
         style={{
           fontFamily: 'var(--font-display)',

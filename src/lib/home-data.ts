@@ -19,6 +19,8 @@
 
 import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/db';
+import { BOT_USERNAMES, isBotUser, normalizeGenre } from '@/lib/constants';
+import { packAccent, type PackMember } from '@/lib/pack';
 
 export const HOME_CACHE_TAG = 'home';
 
@@ -29,38 +31,79 @@ const DROPS_TTL = 30;
 
 // ── Pack ────────────────────────────────────────────────────────────────────
 
+// Eine Quelle für die Pack-Karten auf der Startseite und auf /artists
+// (Sichtung 30.11.2026, Fund 16): dieselben Mitglieder, dieselben Genres.
+// Genres kommen aus den Pools der öffentlichen Titel, eigene und solche mit
+// Featuring zusammen (Boomys Lieder laufen oft als „4Flow feat. Boomy").
+const publicTrackGenres = {
+  where: { isPublic: true },
+  select: { poolTracks: { select: { pool: { select: { genre: true } } } } },
+} as const;
+
 const loadPackMembers = unstable_cache(
   async () => {
     const users = await prisma.user.findMany({
       where: {
         isActive: true,
-        role: { in: ['ADMIN', 'HELFER', 'KUENSTLER'] },
+        OR: [{ role: { in: ['ADMIN', 'HELFER', 'KUENSTLER'] } }, { username: { in: [...BOT_USERNAMES] } }],
       },
       select: {
         username: true,
         displayName: true,
+        avatarUrl: true,
         role: true,
         createdAt: true,
-        artistTracks: {
-          where: { isPublic: true },
-          select: {
-            poolTracks: {
-              select: { pool: { select: { genre: true } } },
-            },
-          },
-        },
+        artistTracks: publicTrackGenres,
+        featuringTracks: publicTrackGenres,
       },
     });
-    return users.map((u) => ({ ...u, createdAt: u.createdAt.getTime() }));
+    return users.map((u): PackMemberRow => {
+      const genres = new Set<string>();
+      for (const tr of [...u.artistTracks, ...u.featuringTracks]) {
+        for (const pt of tr.poolTracks) {
+          // normalizeGenre: Altwert „Hardtek" erscheint als „Tekno".
+          if (pt.pool?.genre) genres.add(normalizeGenre(pt.pool.genre));
+        }
+      }
+      return {
+        username: u.username,
+        name: u.displayName?.trim() || u.username,
+        avatarUrl: u.avatarUrl,
+        role: u.role,
+        isBot: isBotUser(u.username),
+        genres: GENRE_ORDER.filter((g) => genres.has(g)).concat(
+          [...genres].filter((g) => !GENRE_ORDER.includes(g)).sort(),
+        ),
+        createdAt: u.createdAt.getTime(),
+      };
+    });
   },
-  ['home-pack-members'],
+  ['home-pack-members-v2'],
   { revalidate: PACK_TTL, tags: [HOME_CACHE_TAG, 'home-pack'] },
 );
 
-/** Aktive Mitglieder (ADMIN, HELFER, KUENSTLER) samt Pool-Genres ihrer öffentlichen Titel. */
-export async function getPackMembers() {
-  const users = await loadPackMembers();
-  return users.map((u) => ({ ...u, createdAt: new Date(u.createdAt) }));
+/** Feste Reihenfolge der Genre-Tags, an jedem Ort gleich. */
+const GENRE_ORDER: string[] = ['Phonk', 'Brazilian Phonk', 'Tekno', 'Raggatek'];
+
+type PackMemberRow = Omit<PackMember, 'accent'> & { createdAt: number };
+
+function roleRank(role: string, isBot: boolean): number {
+  if (role === 'ADMIN') return 3;
+  if (isBot) return 2;
+  if (role === 'HELFER') return 1;
+  return 0;
+}
+
+/**
+ * Das Pack in fester Reihenfolge (Chef, Boomy, Helfer, Künstler; sonst nach
+ * Beitritt), jedes Mitglied mit seiner festen Kartenfarbe (packAccent).
+ */
+export async function getPackMembers(): Promise<PackMember[]> {
+  const rows = await loadPackMembers();
+  return rows
+    .slice()
+    .sort((a, b) => roleRank(b.role, b.isBot) - roleRank(a.role, a.isBot) || a.createdAt - b.createdAt)
+    .map(({ createdAt: _createdAt, ...m }, i) => ({ ...m, accent: packAccent(m, i) }));
 }
 
 // ── Letzte Releases ─────────────────────────────────────────────────────────

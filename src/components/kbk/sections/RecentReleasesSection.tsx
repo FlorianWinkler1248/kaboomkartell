@@ -1,8 +1,9 @@
 /**
  * RecentReleasesSection — „LAST RELEASED" Liste auf der Homepage.
  *
- * Seit dem Umbau 29.11.2026 ein Teil von HomeDropsSection: keine eigene
- * Überschrift mehr, nur ein Symbol (vinyl) über der Liste.
+ * Inhalt des Abschnitts DROPS (HomeDropsSection). Seit der Sichtung
+ * 30.11.2026 ohne eigenes Symbol als Zwischenkopf (Fund 25); das Genre trägt
+ * der gemeinsame Tag-Baustein (Tag.tsx), die Farbe kommt aus genreColor.
  *
  * Server Component (async). Zeigt die letzten 5 PUBLISHED Tracks sortiert nach
  * publishedAt (desc, fallback createdAt). Jeder Eintrag zeigt Cover + Titel +
@@ -18,6 +19,8 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getRecentReleases } from '@/lib/home-data';
 import { PixelIcon } from '@/components/kbk/icons';
+import { Tag } from '@/components/kbk/Tag';
+import { genreAccent } from '@/lib/constants';
 import { formatArtistDisplay } from '@/lib/track-display';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
@@ -25,21 +28,8 @@ import { SafeImg } from '@/components/ui/SafeImg';
 // next-intl-Translator-Typ für den Relative-Time-Helper (home.recent-Namespace).
 type RecentT = Awaited<ReturnType<typeof getTranslations<'home.recent'>>>;
 
-const GREEN = '#3FCF4A';
-const RED = '#E63B2E';
-const YELLOW = '#F5D02E';
-
-function colorForGenre(genre: string | null | undefined): string {
-  const g = (genre ?? '').toUpperCase();
-  // TEKNO und Altwert HARDTEK (vor der Migration genre_tekno) → gelb.
-  if (g.includes('TEKNO') || g.includes('HARDTEK') || g.includes('FRENCHCORE')) return YELLOW;
-  if (g.includes('RAGGA')) return GREEN;
-  if (g.includes('PHONK')) return RED;
-  return GREEN;
-}
-
 function formatRelease(date: Date | null, t: RecentT, locale: string): string {
-  if (!date) return '—';
+  if (!date) return '';
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
@@ -82,29 +72,11 @@ export default async function RecentReleasesSection() {
 
   return (
     <div>
-      <h3
-        aria-label={tr('label')}
-        title={tr('label')}
-        style={{ margin: 0, lineHeight: 0 }}
-      >
-        <PixelIcon name="vinyl" size={24} alt="" />
-      </h3>
       {tracks.length === 0 ? (
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.4)',
-            marginTop: 12,
-            letterSpacing: '0.1em',
-          }}
-        >
-          {tr('empty')}
-        </p>
+        <p className="kbk-leer">{tr('empty')}</p>
       ) : (
         <div
           style={{
-            marginTop: 12,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: 10,
@@ -112,7 +84,8 @@ export default async function RecentReleasesSection() {
         >
           {tracks.map((t) => {
             const cover = t.coverUrl || t.soundcloudArtwork || null;
-            const accent = colorForGenre(t.genre);
+            // Rahmen in der Genre-Farbe, neutral bei unbekanntem Genre.
+            const accent = genreAccent(t.genre) ?? '#8A8D91';
             const artistName = formatArtistDisplay(t);
             const released = t.publishedAt ?? t.createdAt;
             return (
@@ -206,18 +179,7 @@ export default async function RecentReleasesSection() {
                       letterSpacing: '0.12em',
                     }}
                   >
-                    {t.genre && (
-                      <span
-                        style={{
-                          color: accent,
-                          border: `1px solid ${accent}55`,
-                          padding: '1px 6px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {t.genre}
-                      </span>
-                    )}
+                    {t.genre && <Tag kind="genre" genre={t.genre} />}
                     <span style={{ color: 'rgba(255,255,255,0.45)' }}>{formatRelease(released, tr, locale)}</span>
                   </div>
                 </div>

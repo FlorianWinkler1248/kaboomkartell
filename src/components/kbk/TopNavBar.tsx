@@ -10,8 +10,11 @@
  *    MusicTabs), PACK umfasst die Profile, PLAN die Missionen.
  *  - Rechts nur Symbole: Sprache, Konto (abgemeldet → /login, angemeldet →
  *    Menü mit Profil, Einstellungen, Abmelden), Admin nur für Admins.
- *  - Schmal (≤768px): eine Zeile mit Logo, Konto und Menüknopf; das
- *    aufgeklappte Menü trägt die vier Punkte plus Sprache.
+ *  - Schmal (≤768px): eine Zeile mit Logo, Sprache, Konto und Menüknopf;
+ *    das aufgeklappte Menü trägt die vier Punkte.
+ *  - Benennung (Sichtung 30.11.2026): Kopf nennt den Bereich (MUSIK), die
+ *    Reiter darunter (MusicTabs) nennen die Seiten (BIBLIOTHEK, PLAYLISTS,
+ *    SENDEPLAN); Seitentitel und Fuß nehmen das Wort des Reiters.
  *
  * Live-Uhr und Ticker sind mit dem Umbau entfallen, samt ihren Abfragen.
  * Welche Breite als schmal gilt, regeln die Klassen `kbk-nav-wide` /
@@ -176,13 +179,14 @@ export default function TopNavBar() {
         borderBottom: '1px solid rgba(63,207,74,0.25)',
       }}
     >
+      {/* Seitenraster (kbk-raster): Logo auf derselben linken Kante wie der Inhalt. */}
       <div
-        className="kbk-navbar-row"
+        className="kbk-navbar-row kbk-raster"
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: 18,
-          padding: '10px 16px',
+          paddingBlock: 10,
         }}
       >
         {/* Logo-Block. aria-label trägt den vollen Namen, unabhängig davon, ob
@@ -301,10 +305,10 @@ export default function TopNavBar() {
             flexShrink: 0,
           }}
         >
-          {/* Sprach-Umschalter (Cookie-Locale, ADR-031) — schmal im Menü */}
-          <div className="kbk-nav-wide">
-            <LocaleSwitcher />
-          </div>
+          {/* Sprach-Umschalter (Cookie-Locale, ADR-031): in jeder Breite in der
+              Kopfzeile, am Handy nicht erst im aufgeklappten Menü (Sichtung
+              30.11.2026, Fund 72). */}
+          <LocaleSwitcher />
 
           {isAdmin && (
             <Link
@@ -441,16 +445,6 @@ export default function TopNavBar() {
               {t('admin')}
             </Link>
           )}
-          <div
-            style={{
-              marginTop: 4,
-              paddingTop: 8,
-              borderTop: '1px solid rgba(255,255,255,0.08)',
-              display: 'flex',
-            }}
-          >
-            <LocaleSwitcher />
-          </div>
         </nav>
       )}
     </div>

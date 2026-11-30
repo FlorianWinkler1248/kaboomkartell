@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
+import { Raster } from '@/components/kbk/Raster';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { LAB_MODULE, type LabAkzent } from '@/data/lab-module';
 
@@ -30,8 +31,10 @@ export default async function LearnPage() {
   const t = await getTranslations('learn');
 
   return (
-    <section style={{ padding: '40px 24px', maxWidth: 1080, marginLeft: 'auto', marginRight: 'auto' }}>
-      <SectionTitle sub="L" level={1} label={t('kicker')} title={t('title')} accent="green" />
+    // Seitenraster wie alle Seiten; Kopf nur mit dem Wort aus Fuß und Seitentitel
+    // („Lernen"), ohne Kürzel „/L/ Lab" (Sichtung 30.11.2026, Fund 63).
+    <Raster as="section" style={{ paddingBlock: 40 }}>
+      <SectionTitle level={1} title={t('title')} />
 
       <div className="kbk-lab-raster">
         {LAB_MODULE.map((m, i) => {
@@ -63,6 +66,6 @@ export default async function LearnPage() {
           );
         })}
       </div>
-    </section>
+    </Raster>
   );
 }

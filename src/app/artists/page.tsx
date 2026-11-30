@@ -3,25 +3,28 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { isBotUser, BOOMY_CONFIG, normalizeGenre, genreAccent } from '@/lib/constants';
-import ArtistHoverCard, { type CardTag } from '@/components/artists/ArtistHoverCard';
+import { BOT_USERNAMES, normalizeGenre } from '@/lib/constants';
+import { getPackMembers } from '@/lib/home-data';
+import { packAccent, type PackMember } from '@/lib/pack';
+import { PackGrid, packLabels } from '@/components/kbk/PackCard';
+import { Raster } from '@/components/kbk/Raster';
+import { SectionTitle } from '@/components/kbk/SectionTitle';
 import { ArtistsLiveStreamCard } from '@/components/twitch/ArtistsLiveStreamCard';
 import { SafeImg } from '@/components/ui/SafeImg';
 
 /**
- * /artists — die Seite des Packs (Umbau 29.11.2026).
+ * /artists: die Seite des Packs.
  *
- * Je Mitglied eine Karte: Name, Rollen als Tags, Genres als Tags, Zahl
- * veröffentlichter Tracks, Hörprobe, Profil-Link. Biografie, KBK-Erklärung
- * und Vision sind entfallen (Biografie gekürzt auf /about, Vision auf /plan).
+ * Sichtung 30.11.2026 (Funde 16, 49): dieselben Karten und Daten wie auf der
+ * Startseite (PackCard, getPackMembers), dasselbe Seitenraster (Raster) und
+ * derselbe weiße Seitenkopf wie die übrigen Seiten. Hörprobe und
+ * Profil-Knopf sind entfallen: die ganze Karte ist der Link zum Profil.
  *
- * Rollen-Tags nutzen dieselben Schlüssel wie die Startseite
- * (home.wolfpack.roleChief/tagAi/tagMember/tagSteward), damit es je Sache
- * ein Wort gibt.
+ * Darunter, falls vorhanden: weitere Künstler mit öffentlichen Tracks (CREW),
+ * die Extended Family (ADR-041) und wer gerade live ist.
  */
 
-// Page muss dynamisch gerendert werden, damit Hörprobe und Track-Zahlen live
-// aus der DB kommen.
+// Dynamisch, damit Crew und Live-Status aus der DB kommen.
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,82 +39,35 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-interface ArtistData {
-  id: string;
-  username: string;
-  displayName: string | null;
-  avatarUrl: string | null;
-  role: string;
-  trackCount: number;
-  genres: string[];
-  /** Stream-URL des neuesten öffentlichen LOCAL-Tracks für die Hörprobe. */
-  snippetUrl: string | null;
-}
-
 const publicTrackGenres = {
   where: { isPublic: true },
   select: { poolTracks: { select: { pool: { select: { genre: true } } } } },
 } as const;
 
-async function loadArtists() {
+/** Weitere Künstler mit öffentlichen Tracks, die nicht zum Pack gehören. */
+async function loadCrew(pack: PackMember[]): Promise<PackMember[]> {
   const users = await prisma.user.findMany({
     where: {
-      OR: [
-        { artistTracks: { some: { isPublic: true } } },
-        { username: BOOMY_CONFIG.username },
-        { role: 'ADMIN' },
-      ],
       isActive: true,
+      artistTracks: { some: { isPublic: true } },
+      username: { notIn: [...pack.map((m) => m.username), ...BOT_USERNAMES] },
     },
     select: {
-      id: true,
       username: true,
       displayName: true,
       avatarUrl: true,
       role: true,
-      // Featuring mitzählen: Boomys Lieder laufen oft als feat. unter 4Flow.
-      _count: {
-        select: {
-          artistTracks: { where: { isPublic: true } },
-          featuringTracks: { where: { isPublic: true } },
-        },
-      },
-      // Genres aus den Pools, in denen die öffentlichen Tracks liegen
-      // (gleiche Quelle wie die Wolfpack-Karten auf der Startseite).
       artistTracks: publicTrackGenres,
-      featuringTracks: publicTrackGenres,
     },
-    orderBy: [{ role: 'asc' }, { displayName: 'asc' }],
+    orderBy: { createdAt: 'asc' },
   });
-
-  // Hörprobe: neuester öffentlicher LOCAL-Track je Artist.
-  const snippets = await prisma.track.findMany({
-    where: { artistId: { in: users.map((u) => u.id) }, isPublic: true, trackType: 'LOCAL' },
-    orderBy: { publishedAt: 'desc' },
-    distinct: ['artistId'],
-    select: { id: true, artistId: true },
-  });
-  const snippetByArtist = new Map(snippets.map((s) => [s.artistId, s.id]));
-
-  return users.map((u): ArtistData => {
-    const genreSet = new Set<string>();
-    for (const tr of [...u.artistTracks, ...u.featuringTracks]) {
-      for (const pt of tr.poolTracks) {
-        // normalizeGenre: Altwert „Hardtek" erscheint als „Tekno".
-        if (pt.pool?.genre) genreSet.add(normalizeGenre(pt.pool.genre));
-      }
+  return users.map((u, i) => {
+    const genres = new Set<string>();
+    for (const tr of u.artistTracks) {
+      for (const pt of tr.poolTracks) if (pt.pool?.genre) genres.add(normalizeGenre(pt.pool.genre));
     }
-    const snippetId = snippetByArtist.get(u.id);
-    return {
-      id: u.id,
-      username: u.username,
-      displayName: u.displayName,
-      avatarUrl: u.avatarUrl,
-      role: u.role,
-      trackCount: u._count.artistTracks + u._count.featuringTracks,
-      genres: Array.from(genreSet).sort(),
-      snippetUrl: snippetId ? `/api/tracks/${snippetId}/stream` : null,
-    };
+    const m = { username: u.username, name: u.displayName?.trim() || u.username, avatarUrl: u.avatarUrl, role: u.role, isBot: false };
+    return { ...m, genres: [...genres].sort(), accent: packAccent(m, i + 1) };
   });
 }
 
@@ -133,9 +89,6 @@ async function loadExtendedFamily() {
 
 const GREEN = '#3FCF4A';
 const RED = '#E63B2E';
-const YELLOW = '#F5D02E';
-// Lila wie das KI-Tag im Mini-Player und auf der Startseite.
-const AI_PURPLE = '#8B5CF6';
 
 function SectionLabel({ label, color }: { label: string; color: string }) {
   return (
@@ -161,99 +114,45 @@ function SectionLabel({ label, color }: { label: string; color: string }) {
 export default async function PackPage() {
   const t = await getTranslations('artists');
   const tTags = await getTranslations('home.wolfpack');
+  const tPlayer = await getTranslations('player');
   const tPub = await getTranslations('artistsPublic');
-  const [artists, extendedFamily] = await Promise.all([loadArtists(), loadExtendedFamily()]);
-  const founder = artists.find((a) => a.role === 'ADMIN');
-  const aiResident = artists.find((a) => isBotUser(a.username));
-  const externals = artists.filter((a) => a.id !== founder?.id && a.id !== aiResident?.id);
-
-  const tagsFor = (a: ArtistData): CardTag[] => {
-    if (isBotUser(a.username)) {
-      return [
-        { label: tTags('tagAi'), color: AI_PURPLE, ai: true },
-        { label: tTags('tagMember'), color: GREEN },
-        { label: tTags('tagSteward'), color: YELLOW },
-      ];
-    }
-    if (a.role === 'ADMIN') return [{ label: tTags('roleChief'), color: YELLOW }];
-    if (a.role === 'HELFER') return [{ label: tTags('roleMod'), color: YELLOW }];
-    return [{ label: tTags('roleArtist'), color: GREEN }];
-  };
-  const genresFor = (a: ArtistData) =>
-    a.genres.map((g) => ({ name: g, color: genreAccent(g) ?? '#fff' }));
-
-  const cardProps = (a: ArtistData, accent: string, index: number) => ({
-    username: a.username,
-    name: a.displayName || a.username,
-    accent,
-    avatarUrl: a.avatarUrl,
-    tags: tagsFor(a),
-    genres: genresFor(a),
-    snippetUrl: a.snippetUrl,
-    trackCount: a.trackCount,
-    index,
-  });
+  let pack: PackMember[] = [];
+  try {
+    pack = await getPackMembers();
+  } catch (err) {
+    console.error('/artists: Pack-Abfrage fehlgeschlagen:', err);
+  }
+  const [crew, extendedFamily] = await Promise.all([
+    loadCrew(pack).catch(() => [] as PackMember[]),
+    loadExtendedFamily().catch(() => []),
+  ]);
+  const labels = packLabels(tTags as never, tPlayer('tagAi'));
 
   return (
-    <main style={{ padding: '40px 24px', maxWidth: 880, marginInline: 'auto' }}>
-      {/* HOVER + VOLT feiern in der Leerstelle rechts vom Titel — neutral,
-          ohne Rahmen/Linien (Design-Regel 12.07.). */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 18, marginTop: -6, marginBottom: 4 }}>
-        <DanceSprite name="robo-hover" size={48} bobDelayMs={-300} />
-        <DanceSprite name="robo-volt" size={52} bobDelayMs={-900} />
+    <Raster as="section" style={{ paddingBlock: '40px 80px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 18, marginBottom: 20 }}>
+        <SectionTitle level={1} title={t('title')} />
+        {/* HOVER + VOLT feiern in der Leerstelle rechts vom Titel, neutral,
+            ohne Rahmen und Linien (Design-Regel 12.07.). */}
+        <div style={{ display: 'flex', gap: 18 }}>
+          <DanceSprite name="robo-hover" size={48} bobDelayMs={-300} />
+          <DanceSprite name="robo-volt" size={52} bobDelayMs={-900} />
+        </div>
       </div>
 
-      <h1
-        style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: 'clamp(34px, 6vw, 56px)',
-          fontWeight: 900,
-          letterSpacing: '-0.02em',
-          lineHeight: 0.95,
-          color: GREEN,
-          textShadow: `0 0 30px ${GREEN}`,
-          margin: '0 0 32px',
-          textTransform: 'uppercase',
-        }}
-      >
-        {t('title')}
-      </h1>
+      {pack.length === 0 ? <p className="kbk-leer">{tTags('packEmpty')}</p> : <PackGrid members={pack} labels={labels} />}
 
-      {/* Mitglieder: 4Flow und Boomy */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: 12,
-          marginBottom: 40,
-        }}
-      >
-        {founder && <ArtistHoverCard {...cardProps(founder, YELLOW, 0)} />}
-        {aiResident && <ArtistHoverCard {...cardProps(aiResident, AI_PURPLE, 1)} />}
-      </div>
-
-      {/* Crew: weitere Artists mit öffentlichen Tracks */}
-      {externals.length > 0 && (
-        <section style={{ marginBottom: 40 }}>
+      {crew.length > 0 && (
+        <section style={{ marginTop: 40 }}>
           <SectionLabel label={t('crewLabel')} color={GREEN} />
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-              gap: 12,
-            }}
-          >
-            {externals.map((a, i) => (
-              <ArtistHoverCard key={a.id} {...cardProps(a, GREEN, i + 2)} />
-            ))}
-          </div>
+          <PackGrid members={crew} labels={labels} />
         </section>
       )}
 
-      {/* Extended Family — externe Künstler mit eigenem ArtistProfile
+      {/* Extended Family: externe Künstler mit eigenem ArtistProfile
           (ADR-041). Nur rendern, wenn veröffentlichte Profile existieren. */}
       {extendedFamily.length > 0 && (
-        <section style={{ marginBottom: 40 }}>
+        <section style={{ marginTop: 40 }}>
           <SectionLabel label={tPub('extendedFamilyTitle')} color={GREEN} />
           <div
             style={{
@@ -281,7 +180,6 @@ export default async function PackPage() {
                     width: 48,
                     height: 48,
                     flexShrink: 0,
-                    borderRadius: '50%',
                     overflow: 'hidden',
                     border: `1px solid ${GREEN}55`,
                     background: 'rgba(255,255,255,0.06)',
@@ -349,7 +247,9 @@ export default async function PackPage() {
 
       {/* Live (Twitch-Live-Status). Die Karte rendert Abschnitt, Anker #live
           (Ziel des Live-Banners) und Überschrift nur, solange jemand live ist. */}
-      <ArtistsLiveStreamCard header={<SectionLabel label={t('liveStreamsLabel')} color={RED} />} />
-    </main>
+      <div style={{ marginTop: 40 }}>
+        <ArtistsLiveStreamCard header={<SectionLabel label={t('liveStreamsLabel')} color={RED} />} />
+      </div>
+    </Raster>
   );
 }

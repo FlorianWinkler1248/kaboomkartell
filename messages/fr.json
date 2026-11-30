@@ -2,7 +2,7 @@
   "footer": {
     "copyright": "© {year} 4Flow. Tous droits réservés.",
     "groupPlatform": "Plateforme",
-    "groupHelp": "Aide & Mentions légales",
+    "groupHelp": "Aide & légal",
     "groupConnect": "Rejoindre",
     "linkAbout": "À propos",
     "linkSchedule": "Programme",
@@ -263,7 +263,7 @@
       "description": "Mentions légales et coordonnées de KaboomKartell."
     },
     "mission": {
-      "notFound": "Mission introuvable — KaboomKartell"
+      "notFound": "Mission introuvable"
     },
     "plan": {
       "title": "Plan",
@@ -283,9 +283,9 @@
     "player": {},
     "schedule": {
       "title": "Programme",
-      "description": "Planning de la semaine + prochains drops sur KaboomKartell. Phonk, Tekno, Raggatek.",
-      "ogTitle": "Programme KBK",
-      "ogDescription": "Planning de la semaine + prochains drops sur KaboomKartell."
+      "description": "Programme de la semaine et prochaines émissions sur KaboomKartell. Phonk et Tekno.",
+      "ogTitle": "Programme · KaboomKartell",
+      "ogDescription": "Programme de la semaine et prochaines émissions sur KaboomKartell."
     },
     "artists": {
       "title": "Pack",
@@ -295,7 +295,7 @@
     "settings": {
       "title": "Paramètres",
       "description": "Modifie ton profil KaboomKartell et tes liens sociaux.",
-      "connectionsTitle": "Connexions — Paramètres",
+      "connectionsTitle": "Connexions",
       "connectionsDescription": "Connecte tes comptes Twitch et Discord à ton profil KBK."
     },
     "profile": {
@@ -307,9 +307,9 @@
       "boomyDescription": "Personnalité IA, membre et intendant du KaboomKartell. Produit des morceaux avec 4Flow."
     },
     "synth": {
-      "title": "KBK Synth Lab — Apprends le sound design",
+      "title": "Synth Lab",
       "description": "Tutoriel de synthétiseur interactif. Apprends les formes d'onde, les filtres et comment construire des sons de basse énormes. Gratuit, sans inscription.",
-      "ogTitle": "KBK Synth Lab — Apprends le sound design",
+      "ogTitle": "Synth Lab : apprends le sound design",
       "ogDescription": "Tutoriel de synthétiseur interactif. Apprends les formes d'onde, les filtres et comment construire des sons de basse.",
       "keywords": "synthétiseur, apprendre la synthèse, formes d'onde, sound design, basse, tutoriel, web audio"
     },
@@ -454,19 +454,15 @@
       "packEmpty": "PACK VIDE.",
       "tagAi": "IA",
       "tagMember": "MEMBRE",
-      "tagSteward": "INTENDANT"
+      "tagSteward": "INTENDANT",
+      "profileOf": "Profil de {name}"
     },
     "drops": {
       "sectionTitle": "DROPS",
-      "label": "À venir",
       "empty": "Rien de prévu.",
-      "etaLiveNow": "en direct",
-      "etaInMinutes": "dans {count}m",
-      "etaInHours": "dans {count}h",
-      "etaTonight": "ce soir {time}"
+      "etaLiveNow": "en direct"
     },
     "recent": {
-      "label": "Nouveau",
       "empty": "Vide.",
       "agoMinutes": "il y a {count}m",
       "agoHours": "il y a {count}h",
@@ -480,13 +476,7 @@
       "follow": "SUIVRE →"
     },
     "doors": {
-      "label": "Autres pages",
-      "deck": "PLATINES",
-      "library": "BIBLIOTHÈQUE",
-      "schedule": "PROGRAMME",
-      "agent": "AGENT",
-      "plan": "PLAN",
-      "discord": "DISCORD"
+      "label": "Autres pages"
     }
   },
   "library": {
@@ -622,7 +612,6 @@
     }
   },
   "learn": {
-    "kicker": "Lab",
     "title": "Apprendre",
     "modules": {
       "synth": {
@@ -777,7 +766,7 @@
     "onAir": "À L'ANTENNE",
     "noSchedule": "Aucun programme.",
     "today": "AUJOURD'HUI",
-    "legendAllTimesUtc": "TOUTES LES HEURES EN UTC",
+    "localTime": "Heure locale",
     "specialEvents": "Événements",
     "scopeNow": "Maintenant",
     "scopeToday": "Aujourd'hui",
@@ -785,13 +774,11 @@
     "nowPlaying": "En cours",
     "upNext": "À suivre",
     "timeLeft": "encore {time}",
+    "timeRange": "{start} à {end}",
     "backAt": "dès {time}",
     "detailChannel": "Canal",
     "detailWindow": "Créneau",
-    "detailLength": "Durée",
-    "weekRotationNote": "Même rotation chaque jour.",
-    "rotationOnly": "rotation seule",
-    "weekRotationVaries": "24/7, les événements changent."
+    "detailLength": "Durée"
   },
   "artists": {
     "title": "PACK",

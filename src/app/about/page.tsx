@@ -8,6 +8,7 @@ import DanceSprite from '@/components/kbk/DanceSprite';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { showVanity } from '@/lib/vanity';
 import { GITHUB_REPO_URL } from '@/lib/site-links';
+import { Raster } from '@/components/kbk/Raster';
 
 /**
  * About-Seite: nüchtern, drei Blöcke (Umbau 29.11.2026).
@@ -78,7 +79,7 @@ export default async function AboutPage() {
   ];
 
   return (
-    <section style={{ padding: '40px 24px' }}>
+    <Raster as="section" style={{ paddingBlock: 40 }}>
       {/* Kopf */}
       <div style={{ textAlign: 'center', marginBottom: 40 }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
@@ -141,7 +142,7 @@ export default async function AboutPage() {
           ...obsidianFrameVars(GREEN),
           listStyle: 'none',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
           gap: 14,
         }}
       >
@@ -149,7 +150,8 @@ export default async function AboutPage() {
           const content = (
             <>
               <PixelIcon name={f.icon} size={24} alt="" />
-              <span>{f.label}</span>
+              {/* nowrap: „EN · DE · FR · ES" bricht nicht mit „ES" allein um (Fund 62). */}
+              <span style={{ whiteSpace: 'nowrap' }}>{f.label}</span>
             </>
           );
           const itemStyle: React.CSSProperties = {
@@ -205,6 +207,6 @@ export default async function AboutPage() {
         <DanceSprite name="moth" size={48} bobDelayMs={-300} />
         <DanceSprite name="knight" size={52} bobDelayMs={-900} />
       </div>
-    </section>
+    </Raster>
   );
 }

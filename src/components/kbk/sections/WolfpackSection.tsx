@@ -1,236 +1,55 @@
 /**
- * WolfpackSection — Pack der Flow-ernannten Mitglieder.
+ * WolfpackSection: das Pack auf der Startseite, samt Tanz-Crowd.
  *
- * Server Component. Zeigt nur User mit Rolle ADMIN, HELFER oder KUENSTLER
- * (keine Self-Register-MITGLIEDs). Statt Track-Counts: Genre-Tags der
- * Mitglieder, abgeleitet aus den Pools, in denen ihre Tracks liegen.
- *
- * Rollen als kleine Tags statt Fließtext (Umbau 29.11.2026): ADMIN → CHEF,
- * Boomy (BOT_USERNAMES) → KI, MITGLIED, VERWALTER; alle anderen behalten
- * ihre Rollen-Bezeichnung als einzelnes Tag.
- *
- * Sortierung: Role-Rang (ADMIN > HELFER > KUENSTLER), dann createdAt asc.
+ * Server Component. Karten und Daten teilt sie mit /artists
+ * (components/kbk/PackCard.tsx, lib/home-data.ts: getPackMembers), damit
+ * Farben, Rollen und Genres an beiden Orten gleich sind (Sichtung 30.11.2026).
+ * Die Tanz-Crowd steht im selben Abschnitt direkt unter den Karten: das
+ * Publikum des Packs, die einzige Crowd der Seite.
  */
 
 import { getTranslations } from 'next-intl/server';
 import { getPackMembers } from '@/lib/home-data';
-import { normalizeGenre, BOT_USERNAMES } from '@/lib/constants';
-import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import type { PackMember } from '@/lib/pack';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
-import { PixelIcon } from '@/components/kbk/icons';
-
-const GREEN = '#3FCF4A';
-const RED = '#E63B2E';
-const YELLOW = '#F5D02E';
-const ACCENT_ROTATION = [GREEN, YELLOW, RED] as const;
-// Lila wie das KI-Tag im Mini-Player.
-const AI_PURPLE = '#8B5CF6';
-
-const GENRE_COLOR: Record<string, string> = {
-  Phonk: RED,
-  Tekno: YELLOW,
-  Raggatek: GREEN,
-};
-
-// labelKey zeigt auf einen Sub-Key in home.wolfpack — die eigentliche
-// Übersetzung passiert im Component (Server-Translate).
-type TagKey = 'roleChief' | 'roleArtist' | 'roleMod' | 'roleWolf' | 'tagAi' | 'tagMember' | 'tagSteward';
-type RoleInfo = { labelKey: TagKey; color: string };
-
-function mapRole(role: string): RoleInfo {
-  switch (role) {
-    case 'ADMIN':
-      return { labelKey: 'roleChief', color: YELLOW };
-    case 'KUENSTLER':
-      return { labelKey: 'roleArtist', color: GREEN };
-    case 'HELFER':
-      return { labelKey: 'roleMod', color: YELLOW };
-    default:
-      return { labelKey: 'roleWolf', color: RED };
-  }
-}
-
-function roleRank(role: string): number {
-  switch (role) {
-    case 'ADMIN':
-      return 3;
-    case 'HELFER':
-      return 2;
-    case 'KUENSTLER':
-      return 1;
-    default:
-      return 0;
-  }
-}
+import { PackGrid, packLabels } from '@/components/kbk/PackCard';
+import { Raster } from '@/components/kbk/Raster';
+import DanceCrowd from '@/components/kbk/DanceCrowd';
 
 export default async function WolfpackSection() {
   const t = await getTranslations('home.wolfpack');
+  const tPlayer = await getTranslations('player');
 
-  let cards: Array<{
-    name: string;
-    tags: Array<{ key: TagKey; label: string; color: string }>;
-    genres: string[];
-    color: string;
-  }> = [];
-
+  let members: PackMember[] = [];
   try {
     // Für alle Besucher gleich, daher kurz zwischengespeichert (lib/home-data.ts).
-    const users = await getPackMembers();
-
-    users.sort((a, b) => {
-      const roleDiff = roleRank(b.role) - roleRank(a.role);
-      if (roleDiff !== 0) return roleDiff;
-      return a.createdAt.getTime() - b.createdAt.getTime();
-    });
-
-    cards = users.map((u, i) => {
-      const genreSet = new Set<string>();
-      for (const t of u.artistTracks) {
-        for (const pt of t.poolTracks) {
-          // normalizeGenre: Altwert „Hardtek" erscheint als „Tekno" (vor der Migration).
-          if (pt.pool?.genre) genreSet.add(normalizeGenre(pt.pool.genre));
-        }
-      }
-      const role = mapRole(u.role);
-      // Boomy: KI-Persönlichkeit, Mitglied und Verwalter des KBK.
-      const tagInfos: RoleInfo[] = BOT_USERNAMES.has(u.username)
-        ? [
-            { labelKey: 'tagAi', color: AI_PURPLE },
-            { labelKey: 'tagMember', color: GREEN },
-            { labelKey: 'tagSteward', color: YELLOW },
-          ]
-        : [role];
-      return {
-        name: u.displayName ?? u.username,
-        tags: tagInfos.map((r) => ({ key: r.labelKey, label: t(r.labelKey), color: r.color })),
-        genres: Array.from(genreSet).sort(),
-        color: ACCENT_ROTATION[i % ACCENT_ROTATION.length],
-      };
-    });
+    members = await getPackMembers();
   } catch (err) {
     console.error('WolfpackSection query failed:', err);
-    cards = [];
   }
 
   return (
-    <div className="kbk-page-section" style={{ padding: '20px 24px' }}>
-      <div style={{ marginBottom: 16 }}>
-        <SectionTitle title={t('sectionTitle')} />
-      </div>
-      {cards.length === 0 ? (
-        <p
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.4)',
-            letterSpacing: '0.1em',
-          }}
-        >
-          {t('packEmpty')}
-        </p>
+    <Raster as="section" className="kbk-home-section" aria-labelledby="kbk-pack-titel">
+      <SectionTitle title={t('sectionTitle')} id="kbk-pack-titel" />
+      {members.length === 0 ? (
+        <p className="kbk-leer">{t('packEmpty')}</p>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-            gap: 10,
-          }}
-        >
-          {cards.map((u, i) => (
-            <div
-              key={`${u.name}-${i}`}
-              className="kbk-obsidian framed"
-              style={{
-                ...obsidianFrameVars(u.color),
-                padding: 14,
-                display: 'flex',
-                gap: 10,
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  background: `${u.color}20`,
-                  border: `1px solid ${u.color}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: u.color,
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 18,
-                  fontWeight: 900,
-                  flexShrink: 0,
-                }}
-              >
-                {u.name[0]?.toUpperCase() ?? '?'}
-              </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 12,
-                    color: '#fff',
-                    fontWeight: 700,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {u.name}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
-                  {u.tags.map((tag) => (
-                    <span
-                      key={tag.key}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 9,
-                        fontWeight: 700,
-                        color: tag.color,
-                        border: `1px solid ${tag.color}80`,
-                        padding: '2px 6px',
-                        letterSpacing: '0.15em',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {tag.key === 'tagAi' && <PixelIcon name="bot" size={11} alt="" />}
-                      {tag.label}
-                    </span>
-                  ))}
-                </div>
-                {u.genres.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-                    {u.genres.map((g) => {
-                      const c = GENRE_COLOR[g] ?? '#fff';
-                      return (
-                        <span
-                          key={g}
-                          style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: 8,
-                            color: c,
-                            border: `1px solid ${c}60`,
-                            padding: '2px 6px',
-                            letterSpacing: '0.1em',
-                            textTransform: 'uppercase',
-                          }}
-                        >
-                          {g}
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+        <PackGrid members={members} labels={packLabels(t as never, tPlayer('tagAi'))} />
       )}
-    </div>
+      {/* Reihen hintereinander, hinten klein und dunkel, vorn die vier
+          Originale, keine Figur doppelt. Sprites nur als neutrale Gruppe in
+          einer echten Leerstelle (Design-Regel 12.07.). */}
+      <div style={{ maxWidth: 760, margin: '16px auto 0' }}>
+        <DanceCrowd
+          rows={[
+            ['wisp', 'monk', 'shard', 'spider', 'yeti', 'octo'],
+            ['tvhead', 'boombox', 'crab', 'jelly', 'slime'],
+            ['shroom', 'imp', 'robo-bass', 'antling', 'cat'],
+            ['robo-chrome', 'ai-girl-nova', 'robo-servo', 'ai-girl-pixel'],
+          ]}
+          frontSize={72}
+        />
+      </div>
+    </Raster>
   );
 }

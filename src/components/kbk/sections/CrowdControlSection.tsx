@@ -85,7 +85,6 @@ const CROWD_CSS = `
 .kbk-crowd-tile.kbk-crowd-slot-empty { display: none; }
 button.kbk-crowd-tile { cursor: pointer; transition: border-color 0.15s ease, opacity 0.15s ease; }
 button.kbk-crowd-tile:disabled { cursor: default; }
-button.kbk-crowd-tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .kbk-crowd-cover { position: absolute; inset: 0; background: rgba(255,255,255,0.06); }
 .kbk-crowd-text {
   position: absolute; left: 0; right: 0; bottom: 0;
@@ -147,7 +146,7 @@ button.kbk-crowd-tile:focus-visible { outline: 2px solid #fff; outline-offset: 2
 .kbk-crowd-ring-num {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: #fff;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #fff; letter-spacing: -0.02em;
 }
 @keyframes kbk-crowd-ring-a { 0% { transform: rotate(0deg); } 50%, 100% { transform: rotate(180deg); } }
 @keyframes kbk-crowd-ring-b { 0%, 50% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
@@ -401,9 +400,9 @@ export default function CrowdControlSection() {
   const ringLockedLabel = lockedTrack ? t('lockedNext', { title: lockedTrack.title }) : t('lockedSet');
 
   return (
-    <section ref={setSectionEl} style={{ padding: '32px 24px' }}>
+    <section ref={setSectionEl} className="kbk-raster kbk-home-section" aria-labelledby="kbk-vote-titel">
       <style>{CROWD_CSS}</style>
-      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+      <div>
         <div
           className="kbk-obsidian framed"
           style={{
@@ -415,9 +414,11 @@ export default function CrowdControlSection() {
           {/* Kopf: Überschrift, Channel-Tag, Restzeit-Ring */}
           <div className="kbk-crowd-head">
             <h2
+              id="kbk-vote-titel"
               className="font-heading"
               style={{
-                fontSize: 'clamp(22px, 3vw, 32px)',
+                // Gleiche Größe wie die übrigen Abschnittsköpfe (SectionTitle).
+                fontSize: 28,
                 fontWeight: 900,
                 letterSpacing: '0.02em',
                 lineHeight: 1,
@@ -658,6 +659,7 @@ function TimeRing({
           className="kbk-crowd-ring-num"
           role="img"
           aria-label={phase === 'locked' ? lockedLabel : t('votingClosing')}
+          title={phase === 'locked' ? lockedLabel : t('votingClosing')}
         >
           <PixelIcon name={phase === 'locked' ? 'key' : 'loading'} size={16} alt="" />
         </span>
@@ -704,8 +706,10 @@ function RingSeconds({
   }, [active, calc]);
 
   return (
-    <span className="kbk-crowd-ring-num" role="timer" aria-label={labelFor(seconds)}>
-      <span aria-hidden="true">{seconds}</span>
+    // title: am Desktop erklärt der Tooltip die Zahl (Sichtung 30.11.2026, Fund 19).
+    <span className="kbk-crowd-ring-num" role="timer" aria-label={labelFor(seconds)} title={labelFor(seconds)}>
+      {/* Als Uhrzeit-Form (2:53), damit die Zahl als Restzeit lesbar ist. */}
+      <span aria-hidden="true">{seconds >= 60 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : seconds}</span>
     </span>
   );
 }
@@ -805,9 +809,9 @@ function CandidateTile({
 function CrowdControlSkeleton() {
   const place: CSSProperties = { borderRadius: 8, background: 'rgba(255,255,255,0.03)' };
   return (
-    <section style={{ padding: '32px 24px' }} aria-hidden="true">
+    <section className="kbk-raster kbk-home-section" aria-hidden="true">
       <style>{CROWD_CSS}</style>
-      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+      <div>
         <div
           className="kbk-obsidian"
           style={{

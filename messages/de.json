@@ -4,7 +4,7 @@
     "groupPlatform": "Plattform",
     "groupHelp": "Hilfe & Rechtliches",
     "groupConnect": "Verbinden",
-    "linkAbout": "Über uns",
+    "linkAbout": "Über",
     "linkSchedule": "Sendeplan",
     "linkLibrary": "Bibliothek",
     "linkArtists": "Pack",
@@ -263,7 +263,7 @@
       "description": "Impressum und Kontaktangaben zu KaboomKartell."
     },
     "mission": {
-      "notFound": "Mission nicht gefunden — KaboomKartell"
+      "notFound": "Mission nicht gefunden"
     },
     "plan": {
       "title": "Plan",
@@ -283,9 +283,9 @@
     "player": {},
     "schedule": {
       "title": "Sendeplan",
-      "description": "Wochenplan + kommende Drops auf KaboomKartell. Phonk, Tekno, Raggatek.",
-      "ogTitle": "KBK Sendeplan",
-      "ogDescription": "Wochenplan + kommende Drops auf KaboomKartell."
+      "description": "Wochenplan und kommende Sendungen auf KaboomKartell. Phonk und Tekno.",
+      "ogTitle": "Sendeplan · KaboomKartell",
+      "ogDescription": "Wochenplan und kommende Sendungen auf KaboomKartell."
     },
     "artists": {
       "title": "Pack",
@@ -295,7 +295,7 @@
     "settings": {
       "title": "Einstellungen",
       "description": "Bearbeite dein KaboomKartell-Profil und deine Social-Links.",
-      "connectionsTitle": "Verbindungen — Einstellungen",
+      "connectionsTitle": "Verbindungen",
       "connectionsDescription": "Verbinde deine Twitch- und Discord-Konten mit deinem KBK-Profil."
     },
     "profile": {
@@ -307,9 +307,9 @@
       "boomyDescription": "KI-Persönlichkeit, Mitglied und Verwalter des KaboomKartell. Produziert Lieder mit 4Flow."
     },
     "synth": {
-      "title": "KBK Synth Lab — Sound Design lernen",
+      "title": "Synth Lab",
       "description": "Interaktives Synthesizer-Tutorial. Lerne Wellenformen, Filter und wie du massive Bass-Sounds baust. Kostenlos, ohne Anmeldung.",
-      "ogTitle": "KBK Synth Lab — Sound Design lernen",
+      "ogTitle": "Synth Lab: Sounddesign lernen",
       "ogDescription": "Interaktives Synthesizer-Tutorial. Lerne Wellenformen, Filter und wie du Bass-Sounds baust.",
       "keywords": "Synthesizer, Klangsynthese lernen, Wellenformen, Sound Design, Bass, Tutorial, Web Audio"
     },
@@ -454,19 +454,15 @@
       "packEmpty": "PACK LEER.",
       "tagAi": "KI",
       "tagMember": "MITGLIED",
-      "tagSteward": "VERWALTER"
+      "tagSteward": "VERWALTER",
+      "profileOf": "Profil von {name}"
     },
     "drops": {
       "sectionTitle": "DROPS",
-      "label": "Demnächst",
       "empty": "Nichts geplant.",
-      "etaLiveNow": "jetzt live",
-      "etaInMinutes": "in {count} Min.",
-      "etaInHours": "in {count} Std.",
-      "etaTonight": "heute {time}"
+      "etaLiveNow": "jetzt live"
     },
     "recent": {
-      "label": "Neu",
       "empty": "Noch leer.",
       "agoMinutes": "vor {count} Min.",
       "agoHours": "vor {count} Std.",
@@ -480,13 +476,7 @@
       "follow": "FOLGEN →"
     },
     "doors": {
-      "label": "Weitere Seiten",
-      "deck": "PULT",
-      "library": "BIBLIOTHEK",
-      "schedule": "SENDEPLAN",
-      "agent": "AGENT",
-      "plan": "PLAN",
-      "discord": "DISCORD"
+      "label": "Weitere Seiten"
     }
   },
   "library": {
@@ -578,7 +568,7 @@
   "about": {
     "title": "KABOOMKARTELL",
     "statTracks": "TRACKS",
-    "intro": "Radio rund um die Uhr für Phonk und Tekno, betrieben von 4Flow. Die Lieder entstehen gemeinsam mit der KI-Persönlichkeit Boomy und sind entsprechend getaggt.",
+    "intro": "Radio rund um die Uhr für Phonk und Tekno, betrieben von 4Flow. Die Tracks entstehen gemeinsam mit der KI-Persönlichkeit Boomy und sind entsprechend getaggt.",
     "founderBio": "Aufgewachsen in Sachsen. Seit rund zehn Jahren Raggatek, geprägt von Amen4Tekno aus Bristol. Später kamen Tekno, Frenchcore und Phonk dazu. Daneben entwickelt er Software.",
     "factAdFree": "Werbefrei",
     "factFree": "Kostenlos",
@@ -622,7 +612,6 @@
     }
   },
   "learn": {
-    "kicker": "Lab",
     "title": "Lernen",
     "modules": {
       "synth": {
@@ -632,8 +621,8 @@
       },
       "dj": {
         "name": "DJ-Pult",
-        "line": "Zwei Decks, Sync und ein Visualiser",
-        "more": "Eigene Lieder laden, im Takt mischen und mit dem Stream-Fenster live zeigen. Läuft im Browser, deine Dateien bleiben auf deinem Rechner."
+        "line": "Zwei Decks, Sync und ein Visualizer",
+        "more": "Eigene Tracks laden, im Takt mischen und mit dem Stream-Fenster live zeigen. Läuft im Browser, deine Dateien bleiben auf deinem Rechner."
       }
     }
   },
@@ -777,7 +766,7 @@
     "onAir": "ON AIR",
     "noSchedule": "Kein Sendeplan.",
     "today": "HEUTE",
-    "legendAllTimesUtc": "ALLE ZEITEN UTC",
+    "localTime": "Ortszeit",
     "specialEvents": "Events",
     "scopeNow": "Jetzt",
     "scopeToday": "Heute",
@@ -785,13 +774,11 @@
     "nowPlaying": "Läuft gerade",
     "upNext": "Als Nächstes",
     "timeLeft": "noch {time}",
+    "timeRange": "{start} bis {end}",
     "backAt": "ab {time}",
     "detailChannel": "Sender",
     "detailWindow": "Zeitfenster",
-    "detailLength": "Dauer",
-    "weekRotationNote": "Rotation täglich gleich.",
-    "rotationOnly": "nur Rotation",
-    "weekRotationVaries": "24/7, die Events wechseln."
+    "detailLength": "Dauer"
   },
   "artists": {
     "title": "PACK",

@@ -1,31 +1,33 @@
 'use client';
 
 /**
- * ScheduleView — interaktive Sendeplan-Ansicht mit drei Zeit-Scopes.
- *
- * Ablösung der flachen 24h-Timeline (früher `DailyRotationTimeline`). Flows
- * Wunsch: minimalistischer erster Eindruck, verschiedene Zeit-Scopes, Hover-
- * UND Ausklapp-Infos (Touch-tauglich), mehr Informationsgehalt.
+ * ScheduleView: interaktive Sendeplan-Ansicht mit drei Zeit-Scopes.
  *
  * Drei Scopes über ein Segmented Control:
- *   - JETZT   (Default): pro Sender eine fokussierte Karte — was läuft gerade
- *             (Genre-Block + echter Track via now-playing), Live-Countdown bis
- *             zum Wechsel, was als Nächstes kommt. Das ist der minimalistische
- *             erste Eindruck: nur das Wesentliche.
- *   - HEUTE:  die 24h-Timeline mit zwei Sender-Lanes; Blöcke sind klick-/tap-bar
- *             und klappen ein Detail-Panel auf (statt nativem title-Tooltip, der
- *             auf Touch nicht funktioniert). NOW-Linie live.
- *   - WOCHE:  Event-Fokus — die Tages-Rotation ist an allen 7 Tagen gleich, nur
- *             die Events wechseln. Sieben-Tage-Liste mit heute-Markierung.
+ *   - JETZT   (Default): pro Sender eine Karte: was läuft (Genre-Block und
+ *             echter Track via now-playing), Restzeit, was als Nächstes kommt.
+ *   - HEUTE:  die 24h-Timeline mit zwei Sender-Lanes; Blöcke sind antippbar
+ *             und klappen ein Detail-Panel auf. Jetzt-Linie live.
+ *   - WOCHE:  Event-Fokus: die Tages-Rotation ist an allen Tagen gleich, nur
+ *             die Events wechseln. Tage ohne Event zeigen nur das Rotations-Symbol.
+ *
+ * Zeiten (Sichtung 30.11.2026, Funde 43 bis 46): Der Server liefert Minuten in
+ * UTC. Angezeigt wird in der Ortszeit des Besuchers (lib/ortszeit.ts, dieselben
+ * Helfer wie die Kacheln auf der Startseite); die Zone steht einmal oben
+ * („Ortszeit · 10:17 MEZ"). Der erste Durchgang rechnet mit RUECKFALL_ZONE,
+ * danach übernimmt die Zone des Browsers. Rechnungen (laufender Block,
+ * Restzeit) bleiben in UTC, nur Anzeige und Timeline werden verschoben.
  *
  * Reine Präsentations-Insel: Server (`schedule/page.tsx`) berechnet die Segmente
- * + Events und übergibt sie serialisierbar. Der laufende Track wird client-seitig
- * über /api/radio/now-playing nachgeladen (Bonus, mit sauberem Fallback).
+ * und Events und übergibt sie serialisierbar. Der laufende Track wird
+ * client-seitig über /api/radio/now-playing nachgeladen (mit Rückfall).
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
+import { normalizeGenre } from '@/lib/constants';
+import { RUECKFALL_ZONE, uhrzeit, zonenName, zonenVersatz } from '@/lib/ortszeit';
 import { PixelIcon } from '@/components/kbk/icons';
 
 const PURPLE = '#9146FF';
@@ -47,10 +49,13 @@ export interface EventData {
   label: string;
   color: string;
   isStream: boolean;
+  /** Wochentag in UTC (0 = Sonntag) bei wiederkehrenden Events, sonst null. */
   recurringDow: number | null;
+  /** Beginn und Ende in Minuten seit Mitternacht UTC. */
   startMin: number;
   endMin: number;
-  whenLabel: string;
+  /** Beginn als Millisekunden (einmalige Events: echtes Datum). */
+  startMs: number;
 }
 export interface ScheduleViewProps {
   serverTimeMs: number;
@@ -59,18 +64,23 @@ export interface ScheduleViewProps {
   events: EventData[];
   /** Wochentags-Kürzel Mo..So (index 0 = Montag), lokalisiert vom Server. */
   weekdayLabels: string[];
-  /** Heutiger Wochentag als Montag-basierter Index (0 = Montag). */
-  todayIdx: number;
 }
 
 type Scope = 'now' | 'today' | 'week';
+type T = ReturnType<typeof useTranslations>;
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
+/** Minuten seit Mitternacht → „HH:MM" (24:00 bleibt 24:00). */
 function hhmm(min: number): string {
   if (min >= 1440) return '24:00';
-  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+  const m = ((Math.floor(min) % 1440) + 1440) % 1440;
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+}
+/** UTC-Minuten → Ortszeit-Minuten (0..1439). */
+function lokal(min: number, versatz: number): number {
+  return (((min + versatz) % 1440) + 1440) % 1440;
 }
 /** Countdown-Sekunden → "1h 04m" (>1h) bzw. "04:37" (<1h). */
 function fmtCountdown(totalSec: number): string {
@@ -81,10 +91,39 @@ function fmtCountdown(totalSec: number): string {
   if (h > 0) return `${h}h ${pad(m)}m`;
   return `${pad(m)}:${pad(s)}`;
 }
+/** Gleiches Genre? (Kanal-Wort, Genre-Wort, Groß/klein egal) */
+function gleich(a: string, b: string): boolean {
+  return normalizeGenre(a).toLowerCase() === normalizeGenre(b).toLowerCase();
+}
+
+/** Segmente in Ortszeit verschieben; was über Mitternacht läuft, wird geteilt. */
+function lokaleSegmente(segs: Seg[], versatz: number): Seg[] {
+  const out: Seg[] = [];
+  for (const s of segs) {
+    const start = lokal(s.startMin, versatz);
+    const len = s.endMin - s.startMin;
+    const end = start + len;
+    if (end <= 1440) out.push({ ...s, startMin: start, endMin: end });
+    else {
+      out.push({ ...s, startMin: start, endMin: 1440 });
+      out.push({ ...s, startMin: 0, endMin: end - 1440 });
+    }
+  }
+  return out.sort((a, b) => a.startMin - b.startMin);
+}
 
 interface NowTrack {
   title: string;
   artist: string | null;
+}
+
+interface Zeit {
+  /** Versatz der Ortszeit gegenüber UTC in Minuten. */
+  versatz: number;
+  /** Zonen-Kürzel, z. B. „MEZ". */
+  zone: string;
+  /** Zone für Intl (undefined = Browser). */
+  tz?: string;
 }
 
 export default function ScheduleView({
@@ -93,15 +132,18 @@ export default function ScheduleView({
   channels,
   events,
   weekdayLabels,
-  todayIdx,
 }: ScheduleViewProps) {
   const t = useTranslations('schedule');
+  const locale = useLocale();
   const [scope, setScope] = useState<Scope>('now');
 
   // Live-Uhr: Server-Zeitbasis + verstrichene Client-Zeit → sekundengenauer NOW.
   const mountRef = useRef<number>(Date.now());
   const [tick, setTick] = useState(0);
+  // Zone: erst die Rückfall-Zone (gleich auf Server und beim Hydrieren), dann die des Browsers.
+  const [tz, setTz] = useState<string | undefined>(RUECKFALL_ZONE);
   useEffect(() => {
+    setTz(undefined);
     const id = window.setInterval(() => setTick((x) => x + 1), 1000);
     return () => window.clearInterval(id);
   }, []);
@@ -113,6 +155,11 @@ export default function ScheduleView({
   const nowSecOfDay =
     nowDate.getUTCHours() * 3600 + nowDate.getUTCMinutes() * 60 + nowDate.getUTCSeconds();
   const nowMin = nowSecOfDay / 60;
+  const zeit: Zeit = {
+    versatz: zonenVersatz(nowDate, tz),
+    zone: zonenName(nowDate, locale, tz),
+    tz,
+  };
 
   // Laufende Tracks je Channel (Bonus über now-playing; Fallback = Genre-Block).
   const [nowTracks, setNowTracks] = useState<Record<string, NowTrack | null>>({});
@@ -143,8 +190,7 @@ export default function ScheduleView({
       if (!cancelled) setNowTracks(result);
     }
     load();
-    // Alle 20s auffrischen — nah am Radio-Poll, ohne Last zu erzeugen.
-    // Verdeckter Tab pollt nicht (Phase 5); beim Zurückkommen sofort einmal holen.
+    // Alle 20s auffrischen; verdeckter Tab pollt nicht, beim Zurückkommen sofort.
     const id = window.setInterval(() => {
       if (document.hidden) return;
       load();
@@ -170,7 +216,7 @@ export default function ScheduleView({
     <div>
       <style>{scheduleCss}</style>
 
-      {/* Segmented Control — der einzige Steuer-Reflex, bewusst schlicht */}
+      {/* Segmented Control, rechts die Uhr in Ortszeit mit Zone */}
       <div className="kbk-sched-tabs" role="tablist" aria-label={t('pageTitle')}>
         {scopes.map((s) => (
           <button
@@ -183,7 +229,9 @@ export default function ScheduleView({
             {s.label}
           </button>
         ))}
-        <span className="kbk-sched-utc">{t('legendAllTimesUtc')} · {hhmm(Math.floor(nowMin))}</span>
+        <span className="kbk-sched-utc" suppressHydrationWarning>
+          {t('localTime')} · {uhrzeit(nowDate, locale, tz)} {zeit.zone}
+        </span>
       </div>
 
       {scope === 'now' && (
@@ -192,16 +240,18 @@ export default function ScheduleView({
           nowMin={nowMin}
           nowSecOfDay={nowSecOfDay}
           nowTracks={nowTracks}
+          zeit={zeit}
           t={t}
         />
       )}
-      {scope === 'today' && <TodayScope channels={channels} nowMin={nowMin} t={t} />}
+      {scope === 'today' && <TodayScope channels={channels} nowMin={nowMin} zeit={zeit} t={t} />}
       {scope === 'week' && (
         <WeekScope
           events={events}
           weekdayLabels={weekdayLabels}
-          todayIdx={todayIdx}
+          nowMs={effectiveNowMs}
           sameEveryDay={sameEveryDay}
+          zeit={zeit}
           t={t}
         />
       )}
@@ -228,14 +278,17 @@ function NowScope({
   nowMin,
   nowSecOfDay,
   nowTracks,
+  zeit,
   t,
 }: {
   channels: ChannelData[];
   nowMin: number;
   nowSecOfDay: number;
   nowTracks: Record<string, NowTrack | null>;
-  t: ReturnType<typeof useTranslations>;
+  zeit: Zeit;
+  t: T;
 }) {
+  const v = zeit.versatz;
   return (
     <div className="kbk-sched-now">
       {channels.map((ch) => {
@@ -244,22 +297,20 @@ function NowScope({
         const track = nowTracks[ch.key];
 
         if (!cur) {
-          // Sender sendet gerade nicht (z.B. Tekno 2h an / 2h aus): ruhige,
-          // kleine Zeile mit Sendername und Startzeit, ohne Alarm-Wort.
-          const backAtMin = next ? next.startMin : null;
+          // Sender sendet gerade nicht (z. B. Tekno 2h an, 2h aus): gleich hohe,
+          // gedämpfte Karte mit Sendername und Startzeit, ohne Alarm-Wort.
           return (
             <div
               key={ch.key}
               className="kbk-obsidian kbk-sched-now-card is-off"
               style={obsidianFrameVars('#33363A')}
             >
-              <span className="kbk-sched-off-dot" />
-              <span className="kbk-sched-ch" style={{ color: 'rgba(255,255,255,0.55)' }}>
+              <span className="kbk-sched-now-genre" style={{ color: 'rgba(255,255,255,0.45)' }}>
                 {ch.label}
               </span>
-              {backAtMin != null && (
+              {next && (
                 <span className="kbk-sched-now-meta">
-                  {t('backAt', { time: `${hhmm(backAtMin)} UTC` })}
+                  {t('backAt', { time: hhmm(lokal(next.startMin, v)) })}
                 </span>
               )}
             </div>
@@ -267,6 +318,9 @@ function NowScope({
         }
 
         const secLeft = Math.round(cur.endMin * 60 - nowSecOfDay);
+        // Kanal nur nennen, wenn er nicht schon das Genre ist (Fund 43).
+        const kanalExtra = !gleich(ch.label, cur.genre);
+        const nextGleich = next ? gleich(next.genre, cur.genre) : false;
         return (
           <div
             key={ch.key}
@@ -274,24 +328,23 @@ function NowScope({
             style={obsidianFrameVars(cur.color)}
           >
             <div className="kbk-sched-now-head">
-              <span className="kbk-sched-ch" style={{ color: ch.accent }}>
-                {ch.label}
+              <span className="kbk-sched-now-genre" style={{ color: cur.color, textShadow: `0 0 16px ${cur.color}66` }}>
+                {cur.genre}
               </span>
               <span className="kbk-sched-live">
                 <span className="kbk-sched-live-dot" />
                 {t('onAir')}
               </span>
             </div>
-
-            <div className="kbk-sched-now-genre" style={{ color: cur.color, textShadow: `0 0 16px ${cur.color}66` }}>
-              {cur.genre}
-            </div>
+            {kanalExtra && (
+              <div className="kbk-sched-ch" style={{ color: ch.accent, marginBottom: 12 }}>
+                {ch.label}
+              </div>
+            )}
 
             {track && (
               <div className="kbk-sched-now-track">
-                <span className="kbk-sched-now-track-label" title={t('nowPlaying')}>
-                  <PixelIcon name="musicNote" size={16} alt={t('nowPlaying')} />
-                </span>
+                <PixelIcon name="musicNote" size={16} alt={t('nowPlaying')} />
                 <span className="kbk-sched-now-track-title">
                   {track.title}
                   {track.artist ? <span className="kbk-sched-now-track-artist"> · {track.artist}</span> : null}
@@ -300,7 +353,7 @@ function NowScope({
             )}
 
             <div className="kbk-sched-now-meta">
-              {hhmm(cur.startMin)}–{hhmm(cur.endMin)} UTC ·{' '}
+              {t('timeRange', { start: hhmm(lokal(cur.startMin, v)), end: hhmm(lokal(cur.endMin, v)) })} ·{' '}
               <span className="kbk-sched-count" style={{ color: cur.color }}>
                 {t('timeLeft', { time: fmtCountdown(secLeft) })}
               </span>
@@ -320,9 +373,13 @@ function NowScope({
             {next && (
               <div className="kbk-sched-next">
                 <span className="kbk-sched-next-label">{t('upNext')}</span>
-                <span className="kbk-sched-next-dot" style={{ background: next.color }} />
-                <span className="kbk-sched-next-genre">{next.genre}</span>
-                <span className="kbk-sched-next-time">{hhmm(next.startMin)}</span>
+                {!nextGleich && (
+                  <>
+                    <span className="kbk-sched-next-dot" style={{ background: next.color }} />
+                    <span className="kbk-sched-next-genre">{next.genre}</span>
+                  </>
+                )}
+                <span className="kbk-sched-next-time">{hhmm(lokal(next.startMin, v))}</span>
               </div>
             )}
           </div>
@@ -337,28 +394,47 @@ function NowScope({
 function TodayScope({
   channels,
   nowMin,
+  zeit,
   t,
 }: {
   channels: ChannelData[];
   nowMin: number;
-  t: ReturnType<typeof useTranslations>;
+  zeit: Zeit;
+  t: T;
 }) {
-  // Ausgewählter Block (Ausklapp-Detail) — key "chIdx-segIdx"
+  // Ausgewählter Block (Ausklapp-Detail): key "chIdx-segIdx"
   const [selected, setSelected] = useState<string | null>(null);
   // Dezimalzahl der Dauer in der gewählten Sprache (1.5 h / 1,5 h).
   const locale = useLocale();
-  const nowPct = (nowMin / 1440) * 100;
-  const ticks = [0, 4, 8, 12, 16, 20, 24];
+  const v = zeit.versatz;
+  const nowLokal = lokal(nowMin, v);
+  const nowPct = (nowLokal / 1440) * 100;
+
+  // Lanes in Ortszeit: verschoben, über Mitternacht geteilt.
+  const lanes = useMemo(
+    () => channels.map((ch) => ({ ...ch, segments: lokaleSegmente(ch.segments, v) })),
+    [channels, v],
+  );
+
+  // Legende nur mit Genres, die im Plan vorkommen (Fund 44).
+  const legende = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const ch of channels) for (const s of ch.segments) {
+      const g = normalizeGenre(s.genre);
+      if (!map.has(g)) map.set(g, s.color);
+    }
+    return [...map.entries()];
+  }, [channels]);
 
   const sel = useMemo(() => {
     if (!selected) return null;
     const [ci, si] = selected.split('-').map(Number);
-    const ch = channels[ci];
+    const ch = lanes[ci];
     const seg = ch?.segments[si];
     if (!ch || !seg) return null;
-    const live = nowMin >= seg.startMin && nowMin < seg.endMin;
+    const live = nowLokal >= seg.startMin && nowLokal < seg.endMin;
     return { ch, seg, live };
-  }, [selected, channels, nowMin]);
+  }, [selected, lanes, nowLokal]);
 
   return (
     <div
@@ -366,13 +442,13 @@ function TodayScope({
       style={obsidianFrameVars('#3FCF4A')}
     >
       <div className="kbk-sched-grid">
-        {/* Achse */}
+        {/* Achse: Beschriftung genau über den Rasterlinien der Lanes */}
         <div />
         <div className="kbk-sched-axis">
-          {ticks.map((h, i) => (
+          {[0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => (
             <span
               key={h}
-              className={`kbk-sched-tick${i % 2 === 1 ? ' odd' : ''}`}
+              className={`kbk-sched-tick${h % 6 === 0 ? '' : ' minor'}`}
               style={{
                 left: `${(h / 24) * 100}%`,
                 transform: h === 24 ? 'translateX(-100%)' : h === 0 ? 'none' : 'translateX(-50%)',
@@ -383,16 +459,16 @@ function TodayScope({
           ))}
         </div>
 
-        {channels.map((ch, ci) => (
+        {lanes.map((ch, ci) => (
           <TodayLane
             key={ch.key}
             ch={ch}
             ci={ci}
-            nowMin={nowMin}
+            nowLokal={nowLokal}
             nowPct={nowPct}
             selected={selected}
             onSelect={setSelected}
-            onAirLabel={t('onAir')}
+            t={t}
           />
         ))}
       </div>
@@ -403,9 +479,10 @@ function TodayScope({
           <button
             className="kbk-sched-detail-close"
             aria-label={t('closeDetails')}
+            title={t('closeDetails')}
             onClick={() => setSelected(null)}
           >
-            ×
+            <PixelIcon name="x" size={16} alt="" />
           </button>
           <div className="kbk-sched-detail-genre" style={{ color: sel.seg.color }}>
             {sel.seg.genre}
@@ -417,8 +494,13 @@ function TodayScope({
             )}
           </div>
           <div className="kbk-sched-detail-grid">
-            <Detail label={t('detailChannel')} value={sel.ch.label} color={sel.ch.accent} />
-            <Detail label={t('detailWindow')} value={`${hhmm(sel.seg.startMin)}–${hhmm(sel.seg.endMin)} UTC`} />
+            {!gleich(sel.ch.label, sel.seg.genre) && (
+              <Detail label={t('detailChannel')} value={sel.ch.label} color={sel.ch.accent} />
+            )}
+            <Detail
+              label={t('detailWindow')}
+              value={`${t('timeRange', { start: hhmm(sel.seg.startMin), end: hhmm(sel.seg.endMin) })} ${zeit.zone}`}
+            />
             <Detail
               label={t('detailLength')}
               value={`${(Math.round((sel.seg.endMin - sel.seg.startMin) / 60 * 10) / 10).toLocaleString(locale)} h`}
@@ -427,15 +509,15 @@ function TodayScope({
         </div>
       )}
 
-      {/* Legende */}
+      {/* Legende: Jetzt-Linie und nur die Genres, die vorkommen */}
       <div className="kbk-sched-legend">
         <span className="kbk-sched-legend-now">
           <span className="kbk-sched-legend-nowbar" />
-          {t('now')} · {hhmm(Math.floor(nowMin))} UTC
+          {t('now')} · {hhmm(nowLokal)} {zeit.zone}
         </span>
-        <LegendItem color="#E63B2E" label="Phonk" />
-        <LegendItem color="#3FCF4A" label="Brazilian Phonk" />
-        <LegendItem color="#F5D02E" label="Tekno" />
+        {legende.map(([genre, color]) => (
+          <LegendItem key={genre} color={color} label={genre} />
+        ))}
       </div>
     </div>
   );
@@ -444,19 +526,19 @@ function TodayScope({
 function TodayLane({
   ch,
   ci,
-  nowMin,
+  nowLokal,
   nowPct,
   selected,
   onSelect,
-  onAirLabel,
+  t,
 }: {
   ch: ChannelData;
   ci: number;
-  nowMin: number;
+  nowLokal: number;
   nowPct: number;
   selected: string | null;
   onSelect: (k: string | null) => void;
-  onAirLabel: string;
+  t: T;
 }) {
   return (
     <>
@@ -465,9 +547,10 @@ function TodayLane({
       </div>
       <div className="kbk-sched-lane">
         {ch.segments.map((s, si) => {
-          const live = nowMin >= s.startMin && nowMin < s.endMin;
+          const live = nowLokal >= s.startMin && nowLokal < s.endMin;
           const key = `${ci}-${si}`;
           const isSel = selected === key;
+          const spanne = t('timeRange', { start: hhmm(s.startMin), end: hhmm(s.endMin) });
           const leftPct = (s.startMin / 1440) * 100;
           const widthPct = ((s.endMin - s.startMin) / 1440) * 100;
           return (
@@ -475,21 +558,21 @@ function TodayLane({
               key={key}
               className={`kbk-sched-seg${isSel ? ' is-sel' : ''}`}
               onClick={() => onSelect(isSel ? null : key)}
+              aria-pressed={isSel}
+              aria-label={`${s.genre}, ${spanne}`}
               style={{
                 left: `${leftPct}%`,
                 width: `calc(${widthPct}% - 2px)`,
-                background: live ? `${s.color}55` : `${s.color}22`,
+                background: live ? `${s.color}77` : `${s.color}22`,
                 borderLeft: `2px solid ${s.color}`,
                 boxShadow: isSel
                   ? `inset 0 0 0 1px ${s.color}, 0 0 14px ${s.color}66`
                   : live
-                    ? `inset 0 0 12px ${s.color}55`
+                    ? `inset 0 0 12px ${s.color}88`
                     : 'none',
               }}
-              title={`${hhmm(s.startMin)}–${hhmm(s.endMin)} · ${s.genre}`}
-            >
-              {live && <span className="kbk-sched-onair">{onAirLabel}</span>}
-            </button>
+              title={`${spanne} · ${s.genre}`}
+            />
           );
         })}
         <div
@@ -527,47 +610,53 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 function WeekScope({
   events,
   weekdayLabels,
-  todayIdx,
+  nowMs,
   sameEveryDay,
+  zeit,
   t,
 }: {
   events: EventData[];
   weekdayLabels: string[];
-  todayIdx: number;
+  nowMs: number;
   sameEveryDay: boolean;
-  t: ReturnType<typeof useTranslations>;
+  zeit: Zeit;
+  t: T;
 }) {
-  // Wiederkehrende Events nach Montag-basiertem Wochentag gruppieren.
+  const locale = useLocale();
+  const v = zeit.versatz;
+  // Heute in Ortszeit, Montag-basiert (0 = Montag).
+  const heuteLokal = new Date(nowMs + v * 60_000);
+  const todayIdx = (heuteLokal.getUTCDay() + 6) % 7;
+
+  // Wiederkehrende Events nach Wochentag in Ortszeit gruppieren.
   const byDay = useMemo(() => {
     const map = new Map<number, EventData[]>();
     for (const e of events) {
       if (e.recurringDow == null) continue;
-      // recurringDow: 0=So..6=Sa → Montag-basiert: (dow+6)%7
-      const idx = (e.recurringDow + 6) % 7;
+      const total = (((e.recurringDow * 1440 + e.startMin + v) % 10080) + 10080) % 10080;
+      const dowLokal = Math.floor(total / 1440); // 0 = Sonntag
+      const idx = (dowLokal + 6) % 7;
       const arr = map.get(idx) ?? [];
       arr.push(e);
       map.set(idx, arr);
     }
     return map;
-  }, [events]);
+  }, [events, v]);
 
-  // Einmalige Events (kein Wochentags-Muster) gehören nicht in die 7-Tage-
-  // Rotation, würden sonst aber komplett verschwinden — sie kommen als
-  // datierte „Besondere Events"-Liste unter das Grid (whenLabel = Datum+Zeit).
+  // Einmalige Events: datierte Liste unter dem Raster, Datum in Ortszeit.
   const oneTime = useMemo(() => events.filter((e) => e.recurringDow == null), [events]);
+  const fmtWann = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: zeit.tz,
+  });
 
   return (
     <div className="kbk-sched-week-wrap">
-      {/* Kontext für die Wochen-Ansicht: erklärt, dass die Sender 24/7 laufen
-          und die Events das Unterscheidungsmerkmal sind. Zwei Formulierungen,
-          je nachdem ob die Rotation täglich identisch ist oder pro Wochentag
-          leicht variiert (Wochentags-Rotation, ADR-034). */}
-      <div
-        className="kbk-obsidian kbk-sched-week-note"
-        style={obsidianFrameVars('#3FCF4A')}
-      >
-        {sameEveryDay ? t('weekRotationNote') : t('weekRotationVaries')}
-      </div>
       <div className="kbk-sched-week">
         {weekdayLabels.map((label, idx) => {
           const dayEvents = byDay.get(idx) ?? [];
@@ -583,13 +672,18 @@ function WeekScope({
                 {isToday && <span className="kbk-sched-week-today">{t('today')}</span>}
               </div>
               {dayEvents.length === 0 ? (
-                <div className="kbk-sched-week-rot">{t('rotationOnly')}</div>
+                // Nur Rotation: ein Symbol statt „nur Rotation" an jedem Tag (Fund 45).
+                sameEveryDay && (
+                  <span className="kbk-sched-week-rot" title={t('rotation')}>
+                    <PixelIcon name="refresh" size={14} alt={t('rotation')} />
+                  </span>
+                )
               ) : (
                 dayEvents.map((e) => (
                   <div key={e.id} className="kbk-sched-week-event">
                     {e.isStream && <span className="kbk-sched-week-ev-dot" />}
                     <span className="kbk-sched-week-ev-time" style={{ color: e.color }}>
-                      {hhmm(e.startMin)}–{hhmm(e.endMin)}
+                      {t('timeRange', { start: hhmm(lokal(e.startMin, v)), end: hhmm(lokal(e.endMin, v)) })}
                     </span>
                     <span className="kbk-sched-week-ev-name">{e.label}</span>
                   </div>
@@ -612,7 +706,7 @@ function WeekScope({
               >
                 {e.isStream && <span className="kbk-sched-week-ev-dot" />}
                 <span className="kbk-sched-special-when" style={{ color: e.color }}>
-                  {e.whenLabel}
+                  {fmtWann.format(new Date(e.startMs))}
                 </span>
                 <span className="kbk-sched-special-name">{e.label}</span>
               </div>
@@ -650,16 +744,17 @@ const scheduleCss = `
 /* NOW */
 .kbk-sched-now { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .kbk-sched-now-card { border-radius: 14px; padding: 22px 24px; min-height: 160px; }
-.kbk-sched-now-card.is-off { opacity: 0.72; min-height: 0; padding: 12px 16px; display: flex; align-items: center; gap: 10px; align-self: start; }
-.kbk-sched-now-card.is-off .kbk-sched-now-meta { margin: 0 0 0 auto; }
-.kbk-sched-now-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.kbk-sched-now-card.is-off { opacity: 0.72; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.kbk-sched-now-card.is-off .kbk-sched-now-genre { margin-bottom: 0; }
+.kbk-sched-now-card.is-off .kbk-sched-now-meta { margin: 0; }
+.kbk-sched-now-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.kbk-sched-now-head .kbk-sched-now-genre { margin-bottom: 0; }
 .kbk-sched-ch { font-family: var(--font-display); font-size: 15px; font-weight: 900; letter-spacing: 0.14em; }
 .kbk-sched-live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #fff; }
 .kbk-sched-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #FF3B6B; box-shadow: 0 0 8px #FF3B6B; animation: kk-pulse 1s infinite; }
 .kbk-sched-off-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.25); }
 .kbk-sched-now-genre { font-family: var(--font-display); font-size: 30px; line-height: 1.05; letter-spacing: 0.01em; margin-bottom: 12px; }
-.kbk-sched-now-track { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
-.kbk-sched-now-track-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.16em; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+.kbk-sched-now-track { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; min-width: 0; }
 .kbk-sched-now-track-title { font-family: var(--font-body); font-size: 14px; font-weight: 600; color: #fff; }
 .kbk-sched-now-track-artist { color: rgba(255,255,255,0.55); font-weight: 400; }
 .kbk-sched-now-meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: rgba(255,255,255,0.55); margin-bottom: 12px; }
@@ -677,16 +772,19 @@ const scheduleCss = `
 .kbk-sched-grid { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
 .kbk-sched-axis { position: relative; height: 14px; }
 .kbk-sched-tick { position: absolute; font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; white-space: nowrap; }
+/* Rasterlinien unter den Lanes, genau unter den Achsen-Beschriftungen (alle 3 Stunden). */
 .kbk-sched-lane-label { font-family: var(--font-display); font-size: 12px; font-weight: 900; letter-spacing: 0.12em; }
-.kbk-sched-lane { position: relative; height: 42px; background: rgba(255,255,255,0.03); border-radius: 4px; }
+.kbk-sched-lane { position: relative; height: 42px; border-radius: 4px;
+  background-color: rgba(255,255,255,0.03);
+  background-image: repeating-linear-gradient(to right, rgba(255,255,255,0.12) 0, rgba(255,255,255,0.12) 1px, transparent 1px, transparent 12.5%);
+}
 .kbk-sched-seg { position: absolute; top: 0; bottom: 0; padding: 0; border: none; border-radius: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: box-shadow 0.15s ease, transform 0.15s ease; }
 .kbk-sched-seg:hover { transform: translateY(-1px); z-index: 3; }
 .kbk-sched-seg.is-sel { z-index: 4; }
-.kbk-sched-onair { font-family: var(--font-mono); font-size: 8px; font-weight: 900; letter-spacing: 0.12em; color: #0A0B0C; background: #fff; padding: 1px 4px; animation: kk-pulse 1s infinite; white-space: nowrap; }
 .kbk-sched-nowline { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.8); z-index: 2; pointer-events: none; }
 .kbk-sched-detail { position: relative; margin-top: 16px; padding: 16px 18px; border: 1px solid; border-radius: 10px; background: rgba(0,0,0,0.25); animation: kk-fadein 0.25s ease; }
-.kbk-sched-detail-close { position: absolute; top: 10px; right: 12px; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 20px; line-height: 1; cursor: pointer; }
-.kbk-sched-detail-close:hover { color: #fff; }
+.kbk-sched-detail-close { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; opacity: 0.6; }
+.kbk-sched-detail-close:hover { opacity: 1; }
 .kbk-sched-detail-genre { font-family: var(--font-display); font-size: 20px; letter-spacing: 0.02em; margin-bottom: 12px; display: flex; align-items: center; }
 .kbk-sched-detail-grid { display: flex; flex-wrap: wrap; gap: 22px; }
 .kbk-sched-detail-cell { display: flex; flex-direction: column; gap: 3px; }
@@ -700,13 +798,12 @@ const scheduleCss = `
 
 /* WEEK */
 .kbk-sched-week-wrap { display: flex; flex-direction: column; gap: 14px; }
-.kbk-sched-week-note { border-radius: 12px; padding: 14px 18px; font-family: var(--font-body); font-size: 13px; color: rgba(255,255,255,0.75); border-left: 3px solid var(--rasta-green); }
 .kbk-sched-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
 .kbk-sched-week-day { border-radius: 10px; padding: 14px 12px; min-height: 96px; display: flex; flex-direction: column; gap: 8px; }
 .kbk-sched-week-day.is-today { box-shadow: inset 0 0 0 1px rgba(63,207,74,0.5); }
 .kbk-sched-week-dow { font-family: var(--font-display); font-size: 13px; font-weight: 900; letter-spacing: 0.1em; color: #fff; display: flex; flex-direction: column; gap: 4px; }
 .kbk-sched-week-today { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; color: var(--rasta-green); }
-.kbk-sched-week-rot { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); margin-top: auto; }
+.kbk-sched-week-rot { margin-top: auto; opacity: 0.35; line-height: 0; }
 .kbk-sched-week-event { display: flex; flex-direction: column; gap: 2px; }
 .kbk-sched-week-ev-dot { width: 7px; height: 7px; border-radius: 50%; background: #FF3B6B; box-shadow: 0 0 6px #FF3B6B; animation: kk-pulse 1.2s infinite; }
 .kbk-sched-week-ev-time { font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
@@ -734,7 +831,7 @@ const scheduleCss = `
   .kbk-sched-grid { grid-template-columns: 46px 1fr; gap: 7px; }
   .kbk-sched-lane { height: 34px; }
   .kbk-sched-lane-label { font-size: 10px; }
-  .kbk-sched-tick.odd { display: none; }
+  .kbk-sched-tick.minor { display: none; }
   .kbk-sched-week { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .kbk-sched-week-day { min-height: auto; }
 }

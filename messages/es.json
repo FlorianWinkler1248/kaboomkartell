@@ -2,7 +2,7 @@
   "footer": {
     "copyright": "© {year} 4Flow. Todos los derechos reservados.",
     "groupPlatform": "Plataforma",
-    "groupHelp": "Ayuda y Legal",
+    "groupHelp": "Ayuda y legal",
     "groupConnect": "Conectar",
     "linkAbout": "Acerca de",
     "linkSchedule": "Programa",
@@ -263,7 +263,7 @@
       "description": "Aviso legal y datos de contacto de KaboomKartell."
     },
     "mission": {
-      "notFound": "Misión no encontrada — KaboomKartell"
+      "notFound": "Misión no encontrada"
     },
     "plan": {
       "title": "Plan",
@@ -283,9 +283,9 @@
     "player": {},
     "schedule": {
       "title": "Programa",
-      "description": "Plan semanal + próximos drops en KaboomKartell. Phonk, Tekno, Raggatek.",
-      "ogTitle": "Programa KBK",
-      "ogDescription": "Plan semanal + próximos drops en KaboomKartell."
+      "description": "Programa semanal y próximas emisiones en KaboomKartell. Phonk y Tekno.",
+      "ogTitle": "Programa · KaboomKartell",
+      "ogDescription": "Programa semanal y próximas emisiones en KaboomKartell."
     },
     "artists": {
       "title": "Pack",
@@ -295,7 +295,7 @@
     "settings": {
       "title": "Ajustes",
       "description": "Edita tu perfil de KaboomKartell y tus enlaces sociales.",
-      "connectionsTitle": "Conexiones — Ajustes",
+      "connectionsTitle": "Conexiones",
       "connectionsDescription": "Conecta tus cuentas de Twitch y Discord a tu perfil de KBK."
     },
     "profile": {
@@ -307,9 +307,9 @@
       "boomyDescription": "Personalidad de IA, miembro y administrador del KaboomKartell. Produce temas con 4Flow."
     },
     "synth": {
-      "title": "KBK Synth Lab — Aprende diseño de sonido",
+      "title": "Synth Lab",
       "description": "Tutorial interactivo de sintetizador. Aprende formas de onda, filtros y cómo crear sonidos de bajo enormes. Gratis, sin registro.",
-      "ogTitle": "KBK Synth Lab — Aprende diseño de sonido",
+      "ogTitle": "Synth Lab: aprende diseño de sonido",
       "ogDescription": "Tutorial interactivo de sintetizador. Aprende formas de onda, filtros y cómo crear sonidos de bajo.",
       "keywords": "sintetizador, aprender síntesis, formas de onda, diseño de sonido, bajo, tutorial, web audio"
     },
@@ -454,19 +454,15 @@
       "packEmpty": "PACK VACÍO.",
       "tagAi": "IA",
       "tagMember": "MIEMBRO",
-      "tagSteward": "ADMINISTRADOR"
+      "tagSteward": "ADMINISTRADOR",
+      "profileOf": "Perfil de {name}"
     },
     "drops": {
       "sectionTitle": "DROPS",
-      "label": "Próximamente",
       "empty": "Nada programado.",
-      "etaLiveNow": "en directo",
-      "etaInMinutes": "en {count}m",
-      "etaInHours": "en {count}h",
-      "etaTonight": "hoy {time}"
+      "etaLiveNow": "en directo"
     },
     "recent": {
-      "label": "Nuevo",
       "empty": "Vacío.",
       "agoMinutes": "hace {count}m",
       "agoHours": "hace {count}h",
@@ -480,13 +476,7 @@
       "follow": "SEGUIR →"
     },
     "doors": {
-      "label": "Más páginas",
-      "deck": "CABINA",
-      "library": "BIBLIOTECA",
-      "schedule": "PROGRAMA",
-      "agent": "AGENTE",
-      "plan": "PLAN",
-      "discord": "DISCORD"
+      "label": "Más páginas"
     }
   },
   "library": {
@@ -622,7 +612,6 @@
     }
   },
   "learn": {
-    "kicker": "Lab",
     "title": "Aprender",
     "modules": {
       "synth": {
@@ -633,7 +622,7 @@
       "dj": {
         "name": "Mesa de DJ",
         "line": "Dos platos, sync y un visualizador",
-        "more": "Carga tus propias canciones, mézclalas a tiempo y muéstralo en directo en la ventana de stream. Funciona en el navegador; tus archivos se quedan en tu ordenador."
+        "more": "Carga tus propios temas, mézclalas a tiempo y muéstralo en directo en la ventana de stream. Funciona en el navegador; tus archivos se quedan en tu ordenador."
       }
     }
   },
@@ -777,7 +766,7 @@
     "onAir": "AL AIRE",
     "noSchedule": "Sin programación.",
     "today": "HOY",
-    "legendAllTimesUtc": "TODAS LAS HORAS EN UTC",
+    "localTime": "Hora local",
     "specialEvents": "Eventos",
     "scopeNow": "Ahora",
     "scopeToday": "Hoy",
@@ -785,13 +774,11 @@
     "nowPlaying": "Sonando ahora",
     "upNext": "A continuación",
     "timeLeft": "quedan {time}",
+    "timeRange": "{start} a {end}",
     "backAt": "desde las {time}",
     "detailChannel": "Canal",
     "detailWindow": "Franja horaria",
-    "detailLength": "Duración",
-    "weekRotationNote": "La misma rotación cada día.",
-    "rotationOnly": "solo rotación",
-    "weekRotationVaries": "24/7, los eventos cambian."
+    "detailLength": "Duración"
   },
   "artists": {
     "title": "PACK",

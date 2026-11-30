@@ -3,7 +3,8 @@ import MusicTabs from '@/components/kbk/MusicTabs';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { SectionTitle } from '@/components/kbk/SectionTitle';
+import { genreAccent, normalizeGenre } from '@/lib/constants';
+import { Raster } from '@/components/kbk/Raster';
 import ScheduleView, {
   type ChannelData,
   type EventData,
@@ -20,21 +21,21 @@ import ScheduleView, {
  * (heute, UTC) für die Segmente; der Wochen-Scope zeigt nur, was sich
  * unterscheidet — die Events.
  *
- * Kein Player auf dieser Seite — die Musik läuft über den Mini-Player im Layout.
+ * Kein Player auf dieser Seite; die Musik läuft über den Mini-Player im Layout.
+ *
+ * Sichtung 30.11.2026: Zeiten gehen als UTC-Minuten und Millisekunden an die
+ * Insel, die sie in der Ortszeit des Besuchers zeigt. Die Überschrift steht nur
+ * für Screenreader da: der aktive Reiter SENDEPLAN darüber ist schon der Titel
+ * (kein doppeltes Wort, Fund 29/47). Seite im Seitenraster (Raster).
  */
 
-const GREEN = '#3FCF4A';
 const RED = '#E63B2E';
 const YELLOW = '#F5D02E';
 const PURPLE = '#9146FF';
 
+/** Genre-Farbe aus der einen Quelle (GENRE_ACCENT), Phonk-Rot als Rückfall. */
 function colorForGenre(genre: string | null | undefined): string {
-  const g = (genre ?? '').toUpperCase();
-  if (g.includes('BRAZILIAN') || g.includes('RAGGA')) return GREEN;
-  if (g.includes('PHONK')) return RED;
-  // TEKNO und Altwert HARDTEK (vor der Migration genre_tekno) → gelb.
-  if (g.includes('TEKNO') || g.includes('HARDTEK') || g.includes('FRENCHCORE')) return YELLOW;
-  return RED;
+  return genreAccent(genre) ?? RED;
 }
 function channelForGenre(genre: string | null | undefined): 'phonk' | 'hardtek' {
   const g = (genre ?? '').toLowerCase();
@@ -111,7 +112,7 @@ export default async function SchedulePage() {
         startMin,
         endMin: segEndMin(s.endHour, s.endMin, startMin),
         color: colorForGenre(s.pool?.genre),
-        genre: s.pool?.genre ?? s.label ?? t('rotation'),
+        genre: s.pool?.genre ? normalizeGenre(s.pool.genre) : (s.label ?? t('rotation')),
       };
       if (channelForGenre(s.pool?.genre) === 'hardtek') hardtekSegs.push(seg);
       else phonkSegs.push(seg);
@@ -119,17 +120,12 @@ export default async function SchedulePage() {
     phonkSegs.sort((a, b) => a.startMin - b.startMin);
     hardtekSegs.sort((a, b) => a.startMin - b.startMin);
 
-    const fmtDate = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', timeZone: 'UTC' });
-    const fmtDay = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-    const dayLabel = (dow: number) => fmtDay.format(new Date(Date.UTC(2024, 0, 7 + dow))).toUpperCase();
     events = evRows
       .map((e) => {
         const rec = (e as { recurringDayOfWeek?: number | null }).recurringDayOfWeek ?? null;
         const isStream = e.eventType !== 'POOL';
         const startMin = toMin(e.startTime.getUTCHours(), e.startTime.getUTCMinutes());
         const endMin = toMin(e.endTime.getUTCHours(), e.endTime.getUTCMinutes());
-        const timeStr = `${String(Math.floor(startMin / 60)).padStart(2, '0')}:${String(startMin % 60).padStart(2, '0')}`;
-        const when = rec != null ? `${dayLabel(rec)} ${timeStr}` : `${fmtDate.format(e.startTime)} ${timeStr}`;
         return {
           id: e.id,
           label: e.title,
@@ -138,7 +134,7 @@ export default async function SchedulePage() {
           recurringDow: rec,
           startMin,
           endMin,
-          whenLabel: when,
+          startMs: e.startTime.getTime(),
         };
       })
       .sort((a, b) => a.startMin - b.startMin);
@@ -147,7 +143,6 @@ export default async function SchedulePage() {
   }
 
   const now = new Date();
-  const todayIdx = (now.getUTCDay() + 6) % 7; // 0=Montag
   // Wochentags-Kürzel Mo..So (Montag-basiert), lokalisiert.
   const fmtDay = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const weekdayLabels = Array.from({ length: 7 }, (_, i) =>
@@ -160,9 +155,9 @@ export default async function SchedulePage() {
   ];
 
   return (
-    <div style={{ padding: '40px 24px 80px' }}>
+    <Raster style={{ paddingBlock: '40px 80px' }}>
       <MusicTabs />
-      <SectionTitle level={1} title={t('pageTitle')} />
+      <h1 className="sr-only">{t('pageTitle')}</h1>
       {/* ORB + TREAD warten in der Leerstelle — neutral, ohne Rahmen/Linien
           (Design-Regel 12.07., Workflow kbk-dance-sprites). */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 18, marginTop: 4, paddingRight: 10 }}>
@@ -189,9 +184,8 @@ export default async function SchedulePage() {
           channels={channels}
           events={events}
           weekdayLabels={weekdayLabels}
-          todayIdx={todayIdx}
         />
       )}
-    </div>
+    </Raster>
   );
 }

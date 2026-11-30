@@ -10,7 +10,7 @@
  * enterRadioMode, radioMode, activeChannels, audio.currentTrack).
  *
  * Layout per CSS (kein matchMedia mehr, damit beim Hydrieren nichts springt):
- * breit zwei Spalten (Inhalt | Wolf 340px), schmal (≤768px) eine Spalte mit
+ * breit zwei Spalten (Inhalt | Wolf 300px), schmal (≤768px) eine Spalte mit
  * Überschrift, by, Ton-Knopf samt Titel, darunter der Wolf kleiner.
  */
 
@@ -23,6 +23,7 @@ import { useTrackAiTag } from '@/hooks/useTrackAiTag';
 import { bildQuelle } from '@/components/ui/SafeImg';
 import LogoMark from './LogoMark';
 import { PixelIcon } from './icons';
+import { Tag } from './Tag';
 import HeroVisualizer from '@/components/visualizer/HeroVisualizer';
 
 const GREEN = '#3FCF4A';
@@ -33,7 +34,7 @@ const YELLOW = '#F5D02E';
 // egal ob schon ein Titel geladen ist (kein Springen).
 const SOUND_BUTTON_PX = 72;
 const COVER_PX = 48;
-const WOLF_PX = 340;
+const WOLF_PX = 300;
 
 // Responsive Regeln nur für den Hero, bewusst hier statt in globals.css.
 const HERO_CSS = `
@@ -115,7 +116,10 @@ export default function Hero() {
       className="kbk-hero"
       style={{
         position: 'relative',
-        padding: '60px 24px 40px',
+        // Waagerechter Abstand kommt vom Seitenraster (kbk-raster am Raster unten).
+        // Unten knapp, damit VOTE im ersten Bild ganz oder gar nicht steht
+        // (Sichtung 30.11.2026, Fund 20).
+        padding: '40px 0 8px',
         overflow: 'hidden',
       }}
     >
@@ -158,7 +162,7 @@ export default function Hero() {
         />
       </div>
 
-      <div className="kbk-hero-grid">
+      <div className="kbk-hero-grid kbk-raster">
         <div style={{ minWidth: 0 }}>
           {/* Sendestatus als reiner Punkt: grün pulsierend live, gelb ruhig sonst */}
           <span
@@ -343,27 +347,14 @@ function SoundRow() {
             >
               {track?.title ?? ''}
             </span>
-            {/* KI-Tag oder Mensch-Tag (track-display.ts: trackTag) */}
+            {/* KI-Tag oder Mensch-Tag: der eine Tag-Baustein (Tag.tsx). */}
             {track && aiTag.tag && (
-              <span
-                aria-label={aiTag.label ? tPlayer('mini.aiTag', { label: tPlayer('tagAi') }) : undefined}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '2px 7px',
-                  borderRadius: 999,
-                  background: `rgba(${aiTag.tag.rgb},0.92)`,
-                  color: aiTag.tag.ink,
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 9,
-                  fontWeight: 700,
-                  letterSpacing: '0.18em',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-              >
-                {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
-                {aiTag.tag.kind === 'ai' ? tPlayer('tagAi') : aiTag.tag.label}
+              <span aria-label={aiTag.label ? tPlayer('mini.aiTag', { label: tPlayer('tagAi') }) : undefined}>
+                <Tag
+                  kind="origin"
+                  origin={aiTag.tag.kind}
+                  label={aiTag.tag.kind === 'ai' ? tPlayer('tagAi') : undefined}
+                />
               </span>
             )}
           </div>

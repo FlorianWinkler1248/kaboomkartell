@@ -40,6 +40,24 @@ const sectionHeading: React.CSSProperties = {
   textTransform: 'uppercase',
 };
 
+/**
+ * Die Display-Schrift hat kein Paragrafenzeichen und zeigt statt „§" ein „S"
+ * (Sichtung 30.11.2026, Fund 67). Das Zeichen steht deshalb in der Mono-Schrift,
+ * der Rest der Überschrift bleibt in der Display-Schrift; der Text bleibt gleich.
+ */
+function mitParagraf(text: string): React.ReactNode {
+  if (!text.includes('§')) return text;
+  return text.split(/(§+)/).map((teil, i) =>
+    teil.startsWith('§') ? (
+      <span key={i} style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+        {teil}
+      </span>
+    ) : (
+      teil
+    ),
+  );
+}
+
 const bodyText: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
   fontSize: 13,
@@ -118,7 +136,7 @@ export default async function ImprintPage() {
 
       {/* Verantwortlich */}
       <section className="kbk-obsidian framed" style={cardStyle}>
-        <h2 style={sectionHeading}>{t('responsibleHeading')}</h2>
+        <h2 style={sectionHeading}>{mitParagraf(t('responsibleHeading'))}</h2>
         <p style={bodyText}>
           Florian Winkler<br />
           {t('responsibleContactRef')}

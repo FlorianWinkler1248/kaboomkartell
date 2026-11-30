@@ -129,7 +129,8 @@ body {
 }
 .kbk-skip-link:focus {
   top: 12px;
-  outline: 2px solid #fff;
+  /* Fokusfarbe wie überall (:focus-visible weiter unten): Rasta-Grün. */
+  outline: 2px solid var(--rasta-green);
   outline-offset: 2px;
 }
 
@@ -906,8 +907,8 @@ img[src*="/icons/pixel/"],
   .kbk-nav-wide { display: none !important; }
   .kbk-nav-narrow { display: flex !important; }
   .kbk-navbar-row {
-    padding: 5px 12px !important;
-    gap: 10px !important;
+    padding-block: 5px !important;
+    gap: 8px !important;
   }
 }
 
@@ -926,6 +927,11 @@ img[src*="/icons/pixel/"],
   .kbk-navbar-brand-name {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* Seit der Sprachschalter auch am Handy in der Kopfzeile steht (Sichtung
+     30.11.2026, Fund 72): engere Zeile, damit „EST. 2026" ganz bleibt. */
+  .kbk-navbar-brand-tag {
+    letter-spacing: 0.08em !important;
   }
 }
 
@@ -956,7 +962,7 @@ img[src*="/icons/pixel/"],
   }
   /* Hero auf Mobile: kompakteres Padding und kein Watermark-Overflow */
   .kbk-hero {
-    padding: 32px 16px 24px !important;
+    padding: 28px 0 8px !important;
   }
   .kbk-hero-watermark {
     display: none !important;
@@ -1528,11 +1534,10 @@ a:hover > .kbk-live-knopf {
   margin-top: 48px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(10, 11, 12, 0.6);
-  padding: 40px 24px 32px;
+  padding: 40px 0 32px;
 }
+/* Waagerecht im Seitenraster (kbk-raster), linke Kante wie der Inhalt. */
 .kbk-footer-inner {
-  max-width: 1080px;
-  margin: 0 auto;
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 32px;
@@ -1549,14 +1554,6 @@ a:hover > .kbk-live-knopf {
   letter-spacing: 0.12em;
   color: #fff;
 }
-.kbk-footer-tagline {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.55);
-  margin: 0;
-  max-width: 320px;
-}
 .kbk-footer-copy {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1567,6 +1564,7 @@ a:hover > .kbk-live-knopf {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 .kbk-footer-heading {
   font-family: var(--font-display);
@@ -1576,6 +1574,7 @@ a:hover > .kbk-live-knopf {
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.35);
   margin: 0 0 4px;
+  white-space: nowrap;
 }
 .kbk-footer-link {
   font-family: var(--font-mono);
@@ -1585,8 +1584,25 @@ a:hover > .kbk-live-knopf {
   transition: color 0.15s ease;
   width: fit-content;
 }
-.kbk-footer-link:hover {
+.kbk-footer-link:hover,
+.kbk-footer-icon:hover {
   color: #3fcf4a;
+}
+/* Verbinden: nur Symbole, 44 px Tippfläche, festes Raster 4 + 3. */
+.kbk-footer-icons {
+  list-style: none;
+  margin: 0 0 0 -10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 4px;
+}
+.kbk-footer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
 }
 /* Tablet: 2 Spalten, Brand über volle Breite. */
 @media (max-width: 1023px) {
@@ -1597,7 +1613,7 @@ a:hover > .kbk-live-knopf {
     grid-column: 1 / -1;
   }
 }
-/* Smartphone: eine Spalte, größere Tap-Targets. */
+/* Smartphone: eine Spalte, Textlinks mit 44 px Tippfläche, Symbole in einer Reihe. */
 @media (max-width: 767px) {
   .kbk-footer-inner {
     grid-template-columns: 1fr;
@@ -1606,8 +1622,20 @@ a:hover > .kbk-live-knopf {
   .kbk-footer-brand {
     grid-column: auto;
   }
+  .kbk-footer-group {
+    gap: 0;
+  }
   .kbk-footer-link {
-    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .kbk-footer-icons {
+    /* Eine Reihe aus sieben, schrumpft bis 320 px Breite statt umzubrechen. */
+    grid-template-columns: repeat(7, minmax(36px, 44px));
+  }
+  .kbk-footer-icon {
+    width: 100%;
   }
 }
 
@@ -1633,7 +1661,7 @@ a:hover > .kbk-live-knopf {
   transition: transform 0.15s ease;
 }
 .kbk-lab-karte:hover,
-.kbk-lab-karte:focus-visible { transform: translateY(-2px); outline: none; }
+.kbk-lab-karte:focus-visible { transform: translateY(-2px); }
 .kbk-lab-bild {
   position: relative;
   display: block;
@@ -1718,4 +1746,57 @@ a:hover > .kbk-live-knopf {
     content-visibility: auto;
     contain-intrinsic-size: auto 720px;
   }
+}
+
+/* =====================================================================
+   Seitenraster (Sichtung 30.11.2026, Funde 19, 26, 49, 57)
+   Ein Container für Kopfzeile, Startseiten-Abschnitte, Seitenköpfe und
+   Fußzeile: gleiche linke Kante, gleiche Höchstbreite. Baustein dazu:
+   components/kbk/Raster.tsx. Senkrechte Abstände setzt der Aufrufer.
+   ===================================================================== */
+.kbk-raster {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  .kbk-raster {
+    padding-inline: 16px;
+  }
+}
+
+/* Abschnitte der Startseite: gleicher Abstand oben und unten, Kopf darüber. */
+.kbk-home-section {
+  padding-block: 20px;
+}
+.kbk-home-section > .kbk-section-title {
+  margin-bottom: 16px;
+}
+.kbk-leer {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.1em;
+  margin: 0;
+}
+
+/* Pack-Karten (components/kbk/PackCard.tsx): füllen die Breite, höchstens
+   drei Spalten, am Handy eine. */
+.kbk-pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+@media (min-width: 1100px) {
+  .kbk-pack-grid {
+    grid-template-columns: repeat(auto-fit, minmax(calc((100% - 24px) / 3), 1fr));
+  }
+}
+.kbk-pack-card {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.kbk-pack-card:hover {
+  transform: translateY(-1px);
 }

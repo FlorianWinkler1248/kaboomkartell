@@ -263,7 +263,7 @@
       "description": "Imprint and contact details for KaboomKartell."
     },
     "mission": {
-      "notFound": "Mission not found — KaboomKartell"
+      "notFound": "Mission not found"
     },
     "plan": {
       "title": "Plan",
@@ -283,9 +283,9 @@
     "player": {},
     "schedule": {
       "title": "Schedule",
-      "description": "Weekly timetable + upcoming drops on KaboomKartell. Phonk, Tekno, Raggatek.",
-      "ogTitle": "KBK Schedule",
-      "ogDescription": "Weekly timetable + upcoming drops on KaboomKartell."
+      "description": "Weekly schedule and upcoming shows on KaboomKartell. Phonk and Tekno.",
+      "ogTitle": "Schedule · KaboomKartell",
+      "ogDescription": "Weekly schedule and upcoming shows on KaboomKartell."
     },
     "artists": {
       "title": "Pack",
@@ -295,7 +295,7 @@
     "settings": {
       "title": "Settings",
       "description": "Edit your KaboomKartell profile and social links.",
-      "connectionsTitle": "Connections — Settings",
+      "connectionsTitle": "Connections",
       "connectionsDescription": "Connect your Twitch and Discord accounts to your KBK profile."
     },
     "profile": {
@@ -307,9 +307,9 @@
       "boomyDescription": "AI persona, member and steward of KaboomKartell. Produces tracks with 4Flow."
     },
     "synth": {
-      "title": "KBK Synth Lab — Learn Sound Design",
+      "title": "Synth Lab",
       "description": "Interactive synthesizer tutorial. Learn waveforms, filters, and how to build massive bass sounds. Free, no signup required.",
-      "ogTitle": "KBK Synth Lab — Learn Sound Design",
+      "ogTitle": "Synth Lab: learn sound design",
       "ogDescription": "Interactive synthesizer tutorial. Learn waveforms, filters, and how to build bass sounds.",
       "keywords": "synthesizer, learn synthesis, waveforms, sound design, bass, tutorial, web audio"
     },
@@ -454,19 +454,15 @@
       "packEmpty": "PACK EMPTY.",
       "tagAi": "AI",
       "tagMember": "MEMBER",
-      "tagSteward": "STEWARD"
+      "tagSteward": "STEWARD",
+      "profileOf": "Profile of {name}"
     },
     "drops": {
       "sectionTitle": "DROPS",
-      "label": "Up next",
       "empty": "Nothing scheduled.",
-      "etaLiveNow": "live now",
-      "etaInMinutes": "in {count}m",
-      "etaInHours": "in {count}h",
-      "etaTonight": "tonight {time}"
+      "etaLiveNow": "live now"
     },
     "recent": {
-      "label": "New",
       "empty": "Empty.",
       "agoMinutes": "{count}m ago",
       "agoHours": "{count}h ago",
@@ -480,13 +476,7 @@
       "follow": "FOLLOW →"
     },
     "doors": {
-      "label": "More pages",
-      "deck": "DECK",
-      "library": "LIBRARY",
-      "schedule": "SCHEDULE",
-      "agent": "AGENT",
-      "plan": "PLAN",
-      "discord": "DISCORD"
+      "label": "More pages"
     }
   },
   "library": {
@@ -622,7 +612,6 @@
     }
   },
   "learn": {
-    "kicker": "Lab",
     "title": "Learn",
     "modules": {
       "synth": {
@@ -632,7 +621,7 @@
       },
       "dj": {
         "name": "DJ Deck",
-        "line": "Two decks, sync and a visualiser",
+        "line": "Two decks, sync and a visualizer",
         "more": "Load your own tracks, mix them on the beat and show it live in the stream window. Runs in the browser; your files stay on your computer."
       }
     }
@@ -777,7 +766,7 @@
     "onAir": "ON AIR",
     "noSchedule": "No schedule.",
     "today": "TODAY",
-    "legendAllTimesUtc": "ALL TIMES UTC",
+    "localTime": "Local time",
     "specialEvents": "Events",
     "scopeNow": "Now",
     "scopeToday": "Today",
@@ -785,13 +774,11 @@
     "nowPlaying": "Now playing",
     "upNext": "Up next",
     "timeLeft": "{time} left",
+    "timeRange": "{start} to {end}",
     "backAt": "from {time}",
     "detailChannel": "Channel",
     "detailWindow": "Time slot",
-    "detailLength": "Length",
-    "weekRotationNote": "Same rotation every day.",
-    "rotationOnly": "rotation only",
-    "weekRotationVaries": "24/7, events vary."
+    "detailLength": "Length"
   },
   "artists": {
     "title": "PACK",
