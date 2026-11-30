@@ -13,7 +13,9 @@
  *       Der Altwert „Hardtek" erscheint als TEKNO. `label` ist optional.
  *   <Tag kind="role" label={t('roleChief')} />
  *       Rollen-Tag (CHEF, MITGLIED, VERWALTER …), neutral weiß, damit es nicht
- *       mit den Genre-Farben verwechselt wird. Schlüssel: home.wolfpack.*
+ *       mit den Genre-Farben verwechselt wird. Schlüssel: home.wolfpack.*,
+ *       Zuordnung aus lib/pack.ts (packRoleKeys). Optional `icon` (Pixel-Satz),
+ *       etwa discordLogo für den verknüpften Discord-Namen im Profil.
  *   <Tag kind="origin" origin="ai" label={t('tagAi')} />
  *       Herkunfts-Tag mit Symbol. KI-Wort je Sprache aus player.tagAi
  *       (AI, KI, IA); HUMAN bleibt in jeder Sprache gleich (Rückfall, wenn
@@ -28,8 +30,11 @@ import { genreAccent, normalizeGenre } from '@/lib/constants';
 import { TRACK_TAGS, trackTag, type TrackTagKind } from '@/lib/track-display';
 import { PixelIcon } from '@/components/kbk/icons';
 
-/** Neutrale Farbe für Rollen und unbekannte Genres. */
-export const TAG_NEUTRAL = 'rgba(255,255,255,0.78)';
+/**
+ * Neutrale Farbe für Rollen und unbekannte Genres. Als Hex (Weiß zu 78 % auf
+ * Schwarz), damit Aufrufer einen Alpha-Anhang setzen können (`${farbe}40`).
+ */
+export const TAG_NEUTRAL = '#C7C7C7';
 
 /** Höhe aller Tags in px, für Zeilen, die sich danach ausrichten. */
 export const TAG_HEIGHT = 18;
@@ -48,7 +53,7 @@ interface Common {
 export type TagProps = Common &
   (
     | { kind: 'genre'; genre: string; label?: string }
-    | { kind: 'role'; label: string }
+    | { kind: 'role'; label: string; icon?: string }
     | { kind: 'origin'; origin: TrackTagKind; label?: string }
   );
 
@@ -70,6 +75,7 @@ export function Tag(props: TagProps) {
   } else if (props.kind === 'role') {
     color = TAG_NEUTRAL;
     text = props.label;
+    icon = props.icon ?? null;
   } else {
     const def = TRACK_TAGS[props.origin];
     color = def.color;

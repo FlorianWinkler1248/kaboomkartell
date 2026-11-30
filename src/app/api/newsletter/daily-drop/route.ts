@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
 
   const discordEmbed = {
     title: tracks.length === 1 ? `New drop: ${tracks[0].title}` : `${tracks.length} fresh drops`,
-    description: tracks.map((t) => `• **${t.title}** — ${t.artist}`).join('\n'),
+    description: tracks.map((t) => `• **${t.title}** · ${t.artist}`).join('\n'),
     url: `${base}/?ref=drop`,
     color: hexToDiscordColor(BOOMY_PURPLE),
     timestamp: now.toISOString(),

@@ -20,7 +20,7 @@
 import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/db';
 import { BOT_USERNAMES, isBotUser, normalizeGenre } from '@/lib/constants';
-import { packAccent, type PackMember } from '@/lib/pack';
+import { packAccent, packGenres, type PackMember } from '@/lib/pack';
 import { sortNewestFirst } from '@/lib/track-order';
 
 export const HOME_CACHE_TAG = 'home';
@@ -72,9 +72,7 @@ const loadPackMembers = unstable_cache(
         avatarUrl: u.avatarUrl,
         role: u.role,
         isBot: isBotUser(u.username),
-        genres: GENRE_ORDER.filter((g) => genres.has(g)).concat(
-          [...genres].filter((g) => !GENRE_ORDER.includes(g)).sort(),
-        ),
+        genres: packGenres(genres),
         createdAt: u.createdAt.getTime(),
       };
     });
@@ -82,9 +80,6 @@ const loadPackMembers = unstable_cache(
   ['home-pack-members-v2'],
   { revalidate: PACK_TTL, tags: [HOME_CACHE_TAG, 'home-pack'] },
 );
-
-/** Feste Reihenfolge der Genre-Tags, an jedem Ort gleich. */
-const GENRE_ORDER: string[] = ['Phonk', 'Brazilian Phonk', 'Tekno', 'Raggatek'];
 
 type PackMemberRow = Omit<PackMember, 'accent'> & { createdAt: number };
 

@@ -373,7 +373,7 @@ export default function ReleaseCalendarPage() {
 
   // === Titel-String ===
   const headerTitle = viewMode === 'week'
-    ? `${formatDE(weekDays[0])} — ${formatDE(weekDays[6])} ${weekDays[6].getFullYear()}`
+    ? `${formatDE(weekDays[0])} bis ${formatDE(weekDays[6])} ${weekDays[6].getFullYear()}`
     : `${MONTH_NAMES[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`;
 
   // === Slot-Pill: schmaler Indikator im Kalender, Details per Hover-Popover ===
@@ -873,7 +873,7 @@ export default function ReleaseCalendarPage() {
                     onChange={e => setFormData(prev => ({ ...prev, assigneeId: e.target.value }))}
                     className={cn(adminSelectClass, 'w-full py-2.5')}
                   >
-                    <option value="">— No assignee —</option>
+                    <option value="">No assignee</option>
                     {assignableUsers.map(u => (
                       <option key={u.id} value={u.id}>{u.displayName || u.username} ({u.role})</option>
                     ))}

@@ -366,7 +366,7 @@ export default function ProcessLibraryView() {
                   {detail.actualLang === 'de-fallback' && (
                     <div className="flex items-center gap-2 p-2 mb-3 bg-rasta-yellow/10 border border-rasta-yellow/40 rounded-lg text-xs text-rasta-yellow">
                       <AlertCircle size={14} className="shrink-0" />
-                      English translation not available — showing German original.
+                      English translation not available: showing German original.
                     </div>
                   )}
                   <div className="flex flex-wrap gap-1.5 mb-3">

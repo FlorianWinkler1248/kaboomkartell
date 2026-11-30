@@ -45,13 +45,13 @@ export function adminErrorResponse(error: unknown, logLabel: string): NextRespon
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === 'P2025') {
       return NextResponse.json(
-        { success: false, error: 'Not found — the record no longer exists.' },
+        { success: false, error: 'Not found: the record no longer exists.' },
         { status: 404 }
       );
     }
     if (error.code === 'P2002') {
       return NextResponse.json(
-        { success: false, error: 'Conflict — an entry with this value already exists.' },
+        { success: false, error: 'Conflict: an entry with this value already exists.' },
         { status: 409 }
       );
     }

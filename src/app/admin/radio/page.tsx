@@ -435,7 +435,7 @@ export default function AdminRadioPage() {
                   const startM = g.startMinutes % 60
                   const endH = Math.floor(g.endMinutes / 60)
                   const endM = g.endMinutes % 60
-                  return `${DAY_LABELS[g.dayOfWeek]} ${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}–${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`
+                  return `${DAY_LABELS[g.dayOfWeek]} ${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')}-${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`
                 })
                 .join(', ')}
               {gaps.length > 3 ? ` (+${gaps.length - 3} more)` : ''}
@@ -566,7 +566,7 @@ export default function AdminRadioPage() {
                 {eventForm.eventType === 'TWITCH' && (
                   <p className="text-xs text-muted mt-1">
                     Tip: must be{' '}
-                    <code className="font-mono">https://www.twitch.tv/&lt;channel&gt;</code> — the
+                    <code className="font-mono">https://www.twitch.tv/&lt;channel&gt;</code>: the
                     player parses the channel login from the URL.
                   </p>
                 )}
@@ -585,7 +585,7 @@ export default function AdminRadioPage() {
                 onChange={(e) => setEventForm({ ...eventForm, subgenre: e.target.value })}
                 className={cn(adminSelectClass, 'w-full')}
               >
-                <option value="">— no override (channel default)</option>
+                <option value="">no override (channel default)</option>
                 <option value="raggatek">raggatek (green accent instead of tekno yellow)</option>
                 <option value="brazilian-phonk">brazilian-phonk (green accent instead of phonk red)</option>
               </select>
@@ -655,7 +655,7 @@ export default function AdminRadioPage() {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}{' '}
-                      –{' '}
+                      -{' '}
                       {new Date(event.endTime).toLocaleTimeString('en-GB', {
                         hour: '2-digit',
                         minute: '2-digit',

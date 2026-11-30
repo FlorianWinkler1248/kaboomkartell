@@ -330,7 +330,7 @@ export default function AdminArtistProfilesPage() {
       await navigator.clipboard.writeText(text)
       toast({ message: 'Copied to clipboard.', type: 'success' })
     } catch {
-      toast({ message: 'Copy failed — select the text manually.', type: 'error' })
+      toast({ message: 'Copy failed: select the text manually.', type: 'error' })
     }
   }
 
@@ -374,7 +374,7 @@ export default function AdminArtistProfilesPage() {
             </div>
             <div>
               <label className="block text-sm text-muted mb-1">
-                Slug <span className="opacity-60">(optional — auto from name)</span>
+                Slug <span className="opacity-60">(optional: auto from name)</span>
               </label>
               <input
                 type="text"
@@ -466,7 +466,7 @@ export default function AdminArtistProfilesPage() {
         </div>
       ) : profiles.length === 0 ? (
         <AdminCard className="text-center py-10 text-muted text-sm">
-          No artist profiles yet — create the first one for the outreach.
+          No artist profiles yet: create the first one for the outreach.
         </AdminCard>
       ) : (
         <AdminCard padding="none" className="overflow-x-auto">
@@ -631,7 +631,7 @@ export default function AdminArtistProfilesPage() {
                 </p>
                 <div>
                   <label className="block text-sm text-muted mb-1">
-                    Expires in days <span className="opacity-60">(1–90, default 14)</span>
+                    Expires in days <span className="opacity-60">(1 to 90, default 14)</span>
                   </label>
                   <input
                     type="number"
@@ -658,7 +658,7 @@ export default function AdminArtistProfilesPage() {
                     die DB hält den Hash. Einmal zu = weg. */}
                 <div className="flex items-start gap-2 text-sm text-rasta-yellow">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-                  <p>Shown once — copy now. Closing this dialog discards the token.</p>
+                  <p>Shown once: copy now. Closing this dialog discards the token.</p>
                 </div>
                 <div>
                   <label className="block text-xs text-muted mb-1">Claim URL (send this to the artist)</label>
@@ -698,7 +698,7 @@ export default function AdminArtistProfilesPage() {
                 </p>
                 <div className="flex justify-end">
                   <AdminButton variant="ghost" onClick={closeInvite}>
-                    Done — token copied
+                    Done: token copied
                   </AdminButton>
                 </div>
               </>

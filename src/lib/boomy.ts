@@ -249,7 +249,7 @@ const RELEASE_CLOSERS = [
   'tell me how it lands.',
   "this one's for the night shift.",
   'ride it out with me.',
-  'pure heat — drop a vote.',
+  'pure heat. drop a vote.',
 ] as const;
 
 const GENRE_FLAVOR: Record<string, readonly string[]> = {
@@ -280,7 +280,7 @@ export function composeReleaseAnnouncement(opts: {
     ? ` (${pickRandom(GENRE_FLAVOR[flavorGenre])})`
     : '';
 
-  return `${opener} — ${verb} "${opts.title}"${flavor}. ${closer}`;
+  return `${opener}: ${verb} "${opts.title}"${flavor}. ${closer}`;
 }
 
 /**
@@ -310,7 +310,7 @@ export function composeUploadHype(opts: {
 }): string {
   const opener = pickRandom(UPLOAD_HYPE_OPENERS);
   const closer = pickRandom(UPLOAD_HYPE_CLOSERS);
-  const flavor = opts.genre ? ` — ${opts.genre.toLowerCase()} territory` : '';
+  const flavor = opts.genre ? `, ${opts.genre.toLowerCase()} territory` : '';
 
   return `${opener}: ${opts.artistDisplayName} just dropped "${opts.title}"${flavor}. ${closer}`;
 }

@@ -9,7 +9,7 @@
     "linkLibrary": "Bibliothek",
     "linkArtists": "Pack",
     "linkLearn": "Lernen",
-    "linkHelp": "Hilfe-Center",
+    "linkHelp": "Hilfe",
     "linkImprint": "Impressum",
     "linkPrivacy": "Datenschutz",
     "linkEmail": "E-Mail",
@@ -289,7 +289,7 @@
       "description": "Profil von {name} auf KaboomKartell.",
       "ogTitle": "{name} · KaboomKartell",
       "ogDescription": "Schau dir das Profil von {name} auf KaboomKartell an.",
-      "boomyDescription": "KI-Persönlichkeit, Mitglied und Verwalter des KaboomKartell. Produziert Lieder mit 4Flow."
+      "boomyDescription": "KI-Persönlichkeit, Mitglied und Verwalter des KaboomKartell. Produziert Tracks mit 4Flow."
     },
     "synth": {
       "title": "Synth Lab",
@@ -352,7 +352,7 @@
         "label": "LÄUFT",
         "items": {
           "1": "Radio rund um die Uhr",
-          "2": "Abstimmung über das übernächste Lied",
+          "2": "Abstimmung über den übernächsten Track",
           "3": "DJ-Pult im Browser",
           "4": "Zugang für KI-Agenten (MCP)"
         }
@@ -456,7 +456,7 @@
     },
     "socials": {
       "sectionLabel": "LINKS",
-      "sectionTitle": "DAS WOLFPACK LEBT ÜBERALL",
+      "sectionTitle": "DAS PACK LEBT ÜBERALL",
       "soon": "BALD",
       "buildingIt": "WIRD GEBAUT",
       "follow": "FOLGEN →"
@@ -522,7 +522,7 @@
   "showcase": {
     "sectionLabel": "FREUNDE DES HAUSES",
     "sectionTitle": "ARTIST SHOWCASE",
-    "subtitle": "handverlesene drops von freunden des hauses. jeder play läuft über den eigenen soundcloud-player des artists — und zählt dort.",
+    "subtitle": "handverlesene drops von freunden des hauses. jeder play läuft über den eigenen soundcloud-player des artists und zählt dort.",
     "openPlaylist": "PLAYLIST ÖFFNEN",
     "listenOn": "SOUNDCLOUD",
     "playVia": "{title} über SoundCloud abspielen",
@@ -650,7 +650,7 @@
       "get_schedule": "Kommende Slots und Sendungen",
       "get_next_drop": "Der nächste Drop mit Countdown",
       "get_crowd_control": "Die 5 Tracks der laufenden Abstimmung",
-      "vote_track": "Über das übernächste Lied abstimmen (Token aus /settings/agent-access)",
+      "vote_track": "Über den übernächsten Track abstimmen (Token aus /settings/agent-access)",
       "search_tracks": "Tracks nach Titel, Künstler oder Genre suchen",
       "get_track": "Track-Details inklusive aiDisclosure",
       "list_playlists": "Alle Playlists",
@@ -717,7 +717,7 @@
     },
     "resume": {
       "label": "ZUM FORTSETZEN TIPPEN",
-      "aria": "Dein Browser hat die Wiedergabe gestoppt — tippen, um das Radio fortzusetzen"
+      "aria": "Dein Browser hat die Wiedergabe gestoppt. Tippen, um das Radio fortzusetzen"
     },
     "mode": {
       "regionLabel": "Player-Steuerung",
@@ -731,7 +731,7 @@
       "title": "WARTESCHLANGE",
       "open": "Warteschlange zeigen",
       "close": "Warteschlange ausblenden",
-      "empty": "Die Warteschlange ist leer — wähl einen Titel oder eine Playlist.",
+      "empty": "Die Warteschlange ist leer. Wähl einen Track oder eine Playlist.",
       "nowPlaying": "Läuft gerade",
       "upNext": "ALS NÄCHSTES · {title}",
       "moveUp": "{title} nach oben schieben",
@@ -796,7 +796,7 @@
     "kicker": "/S/ EINSTELLUNGEN",
     "headingLead": "PROFIL-",
     "headingAccent": "EINSTELLUNGEN",
-    "lead": "Bearbeite dein Profil und deine Social-Links, damit das Wolfpack dich findet.",
+    "lead": "Bearbeite dein Profil und deine Social-Links, damit das Pack dich findet.",
     "trustTierLabel": "TRUST TIER",
     "navSecurity": "SICHERHEIT",
     "navConnections": "VERBINDUNGEN",
@@ -816,7 +816,7 @@
       "displayNameLabel": "ANZEIGENAME",
       "displayNamePlaceholder": "Wie sollen wir dich nennen?",
       "bioLabel": "BIO ({count}/{max})",
-      "bioPlaceholder": "Erzähl dem Wolfpack von dir..."
+      "bioPlaceholder": "Erzähl dem Pack von dir..."
     },
     "socialLinks": {
       "title": "SOCIAL-LINKS",
@@ -834,7 +834,7 @@
     },
     "newsletter": {
       "title": "NEWSLETTER",
-      "optIn": "Schick mir KaboomKartell-Updates per E-Mail. Kein Spam, nur News vom Wolfpack. Du kannst dich jederzeit abmelden."
+      "optIn": "Schick mir KaboomKartell-Updates per E-Mail. Kein Spam, nur News vom Pack. Du kannst dich jederzeit abmelden."
     },
     "viewPublicProfile": "Öffentliches Profil ansehen →",
     "saveProfile": "PROFIL SPEICHERN",

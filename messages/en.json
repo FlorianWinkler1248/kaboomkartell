@@ -9,7 +9,7 @@
     "linkLibrary": "Library",
     "linkArtists": "Pack",
     "linkLearn": "Learn",
-    "linkHelp": "Help Center",
+    "linkHelp": "Help",
     "linkImprint": "Imprint",
     "linkPrivacy": "Privacy",
     "linkEmail": "Email",
@@ -352,7 +352,7 @@
         "label": "LIVE",
         "items": {
           "1": "Radio around the clock",
-          "2": "Vote on the song after next",
+          "2": "Vote on the track after next",
           "3": "DJ deck in the browser",
           "4": "Access for AI agents (MCP)"
         }
@@ -456,7 +456,7 @@
     },
     "socials": {
       "sectionLabel": "LINKS",
-      "sectionTitle": "THE WOLFPACK LIVES EVERYWHERE",
+      "sectionTitle": "THE PACK LIVES EVERYWHERE",
       "soon": "SOON",
       "buildingIt": "BUILDING IT",
       "follow": "FOLLOW →"
@@ -522,7 +522,7 @@
   "showcase": {
     "sectionLabel": "FRIENDS OF THE HOUSE",
     "sectionTitle": "ARTIST SHOWCASE",
-    "subtitle": "handpicked drops from friends of the house. every play runs on the artist's own soundcloud — and counts there.",
+    "subtitle": "handpicked drops from friends of the house. every play runs on the artist's own soundcloud and counts there.",
     "openPlaylist": "OPEN PLAYLIST",
     "listenOn": "SOUNDCLOUD",
     "playVia": "Play {title} via SoundCloud",
@@ -650,7 +650,7 @@
       "get_schedule": "Upcoming slots and shows",
       "get_next_drop": "The next drop with countdown",
       "get_crowd_control": "The 5 tracks in the current vote",
-      "vote_track": "Vote on the song after next (token from /settings/agent-access)",
+      "vote_track": "Vote on the track after next (token from /settings/agent-access)",
       "search_tracks": "Find tracks by title, artist or genre",
       "get_track": "Track details incl. aiDisclosure",
       "list_playlists": "All playlists",
@@ -717,7 +717,7 @@
     },
     "resume": {
       "label": "TAP TO RESUME",
-      "aria": "Playback was stopped by your browser — tap to resume the radio"
+      "aria": "Playback was stopped by your browser. Tap to resume the radio"
     },
     "mode": {
       "regionLabel": "Player controls",
@@ -731,7 +731,7 @@
       "title": "QUEUE",
       "open": "Show queue",
       "close": "Hide queue",
-      "empty": "The queue is empty — pick a track or a playlist.",
+      "empty": "The queue is empty. Pick a track or a playlist.",
       "nowPlaying": "Now playing",
       "upNext": "UP NEXT · {title}",
       "moveUp": "Move {title} up",

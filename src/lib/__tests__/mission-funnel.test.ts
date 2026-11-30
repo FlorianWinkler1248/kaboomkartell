@@ -309,7 +309,7 @@ describe('mission-funnel — buildArtistApplicationEmail', () => {
     const username = 'evil\r\nBcc: spam@example.com'
     const message = 'Header injection attempt via message, twenty chars.'
     const { subject } = buildArtistApplicationEmail(username, message, [])
-    expect(subject).toBe('KaboomKartell — New artist application')
+    expect(subject).toBe('KaboomKartell · New artist application')
     expect(subject).not.toContain(username)
     expect(subject).not.toContain(message)
   })

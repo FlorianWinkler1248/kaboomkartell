@@ -19,8 +19,7 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getRecentReleases } from '@/lib/home-data';
 import { PixelIcon } from '@/components/kbk/icons';
-import { Tag } from '@/components/kbk/Tag';
-import { genreAccent } from '@/lib/constants';
+import { Tag, genreColor } from '@/components/kbk/Tag';
 import { formatArtistDisplay } from '@/lib/track-display';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
@@ -85,7 +84,7 @@ export default async function RecentReleasesSection() {
           {tracks.map((t) => {
             const cover = t.coverUrl || t.soundcloudArtwork || null;
             // Rahmen in der Genre-Farbe, neutral bei unbekanntem Genre.
-            const accent = genreAccent(t.genre) ?? '#8A8D91';
+            const accent = genreColor(t.genre);
             const artistName = formatArtistDisplay(t);
             const released = t.publishedAt ?? t.createdAt;
             return (

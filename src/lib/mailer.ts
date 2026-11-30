@@ -90,8 +90,8 @@ export function buildVerifyEmail(
   isResend = false,
 ): { subject: string; text: string; html: string } {
   const subject = isResend
-    ? 'KaboomKartell — Your new verification link'
-    : 'KaboomKartell — Verify your email';
+    ? 'KaboomKartell · Your new verification link'
+    : 'KaboomKartell · Verify your email';
 
   const intro = isResend
     ? `Here's a fresh verification link for your KaboomKartell account (valid for 24 hours):`
@@ -99,14 +99,14 @@ export function buildVerifyEmail(
   const text = `${intro}
 ${verifyUrl}
 
-Until you verify, your account is in T0 status — read-only. After verification you can vote, comment and earn your way up the Wolfpack.
+Until you verify, your account is in T0 status: read-only. After verification you can vote, comment and earn your way up the Wolfpack.
 
-If you didn't ${isResend ? 'request this' : 'sign up'}, ignore this email — no further action is required.
+If you didn't ${isResend ? 'request this' : 'sign up'}, ignore this email. No further action is required.
 
-— KaboomKartell`;
+KaboomKartell`;
 
   const headline = isResend
-    ? `Here's a fresh verification link — the old one may have expired or gotten lost:`
+    ? `Here's a fresh verification link. The old one may have expired or gotten lost:`
     : `Welcome to the wolfpack. One last step:`;
   const buttonLabel = isResend ? 'VERIFY EMAIL' : 'VERIFY EMAIL';
   const footnote = isResend
@@ -143,8 +143,8 @@ export function buildOtpEmail(
 ): { subject: string; text: string; html: string } {
   const isSetup = purpose === 'setup';
   const subject = isSetup
-    ? 'KaboomKartell — Confirm your 2FA setup'
-    : 'KaboomKartell — Your sign-in code';
+    ? 'KaboomKartell · Confirm your 2FA setup'
+    : 'KaboomKartell · Your sign-in code';
 
   const headlineText = isSetup
     ? `You're enabling email-based 2FA on your KaboomKartell account. Enter this code on the setup page to finish:`
@@ -158,7 +158,7 @@ export function buildOtpEmail(
 
 This code expires in 10 minutes. ${wrongPersonText}
 
-— KaboomKartell`;
+KaboomKartell`;
 
   const headlineHtml = isSetup ? `Confirm your 2FA setup:` : `Your sign-in code:`;
   const ctaLine = isSetup
@@ -166,7 +166,7 @@ This code expires in 10 minutes. ${wrongPersonText}
     : `Enter this code on the sign-in page to complete authentication.`;
   const footnote = isSetup
     ? `Valid for 10 minutes. If you didn't initiate this 2FA setup, ignore this email and review your account security.`
-    : `Valid for 10 minutes. If you didn't try to sign in — change your password immediately.`;
+    : `Valid for 10 minutes. If you didn't try to sign in, change your password immediately.`;
 
   const inner = `
     <p style="color:#fff; font-size:16px; line-height:1.5; margin:0 0 16px;">
@@ -191,15 +191,15 @@ This code expires in 10 minutes. ${wrongPersonText}
  * Uses inline styles (Email-Clients ignorieren oft externe CSS).
  */
 export function buildResetEmail(resetUrl: string): { subject: string; text: string; html: string } {
-  const subject = 'KaboomKartell — Reset your password';
+  const subject = 'KaboomKartell · Reset your password';
   const text = `You requested a password reset for your KaboomKartell account.
 
 Click this link to set a new password (valid for 1 hour):
 ${resetUrl}
 
-If you didn't request this, ignore this email — your password stays the same.
+If you didn't request this, ignore this email. Your password stays the same.
 
-— KaboomKartell`;
+KaboomKartell`;
 
   const html = `<!DOCTYPE html>
 <html>
@@ -220,7 +220,7 @@ If you didn't request this, ignore this email — your password stays the same.
         <span style="color:#3FCF4A; word-break:break-all;">${resetUrl}</span>
       </p>
       <p style="color:rgba(255,255,255,0.5); font-size:11px; line-height:1.5; margin:24px 0 0;">
-        This link expires in 1 hour. If you didn't request this, ignore this email — your password stays the same.
+        This link expires in 1 hour. If you didn't request this, ignore this email. Your password stays the same.
       </p>
     </td></tr>
   </table>
@@ -260,7 +260,7 @@ export function buildArtistApplicationEmail(
   message: string,
   links: string[],
 ): { subject: string; text: string; html: string } {
-  const subject = 'KaboomKartell — New artist application';
+  const subject = 'KaboomKartell · New artist application';
 
   const linksText = links.length > 0 ? links.map((l) => `• ${l}`).join('\n') : '(none)';
   const text = `New artist application on KaboomKartell.
@@ -275,7 +275,7 @@ ${linksText}
 
 Review it in the admin cockpit.
 
-— KaboomKartell`;
+KaboomKartell`;
 
   const linksHtml =
     links.length > 0
@@ -296,7 +296,7 @@ Review it in the admin cockpit.
     <p style="color:rgba(255,255,255,0.6); font-size:12px; margin:16px 0 4px; text-transform:uppercase; letter-spacing:0.1em;">Links</p>
     <ul style="margin:0 0 16px; padding-left:18px;">${linksHtml}</ul>
     <p style="color:rgba(255,255,255,0.5); font-size:11px; line-height:1.5; margin:24px 0 0;">
-      Review this application in the admin cockpit. One application per account — this is their shot.
+      Review this application in the admin cockpit. One application per account: this is their shot.
     </p>`;
   return { subject, text, html: wrapEmailHtml(inner) };
 }
@@ -315,11 +315,11 @@ export function buildDailyDropEmail(
   const n = tracks.length;
   const subject =
     n === 1
-      ? `KaboomKartell — new drop: ${tracks[0].title}`
-      : `KaboomKartell — ${n} fresh drops`;
+      ? `KaboomKartell · new drop: ${tracks[0].title}`
+      : `KaboomKartell · ${n} fresh drops`;
 
   const listText = tracks
-    .map((t) => `• "${t.title}" — ${t.artist}\n  ${base}/tracks/${t.slug}?ref=drop`)
+    .map((t) => `• "${t.title}" · ${t.artist}\n  ${base}/tracks/${t.slug}?ref=drop`)
     .join('\n');
   const text = `fresh on the KaboomKartell airwaves:
 
@@ -327,11 +327,11 @@ ${listText}
 
 tune in: ${base}/?ref=drop
 
-—
+
 you get these because you opted in. unsubscribe anytime:
 ${unsubscribeLink}
 
-— KaboomKartell`;
+KaboomKartell`;
 
   const rows = tracks
     .map(

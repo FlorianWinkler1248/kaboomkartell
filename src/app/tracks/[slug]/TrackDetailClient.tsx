@@ -13,6 +13,7 @@
  * unverändert.
  */
 
+import { Tag, genreColor } from '@/components/kbk/Tag';
 import { useCallback } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -20,7 +21,6 @@ import { showVanity } from '@/lib/vanity';
 import {
   Music2,
   Clock,
-  Disc3,
   Activity,
 } from 'lucide-react';
 import { PixelIcon } from '@/components/kbk/icons';
@@ -31,7 +31,6 @@ import AiBadge from '@/components/tracks/AiBadge';
 import VotingStats from '@/components/tracks/VotingStats';
 import { formatTime } from '@/lib/utils';
 import { SafeImg } from '@/components/ui/SafeImg';
-import { genreAccent } from '@/lib/constants';
 import { trackTag } from '@/lib/track-display';
 import AuraLikeButton from '@/components/kbk/AuraLikeButton';
 
@@ -82,8 +81,6 @@ interface TrackDetailClientProps {
 export default function TrackDetailClient({ track, relatedTracks }: TrackDetailClientProps) {
   const t = useTranslations('track');
   const tPlayer = useTranslations('player');
-  // Genre-Farbe aus derselben Quelle wie Bibliothek und Pack-Karten (Fund 38).
-  const genreColor = genreAccent(track.genre) ?? '#3FCF4A';
   const { audio, playlist, playTrackAtIndex, playTracks } = usePlayer();
   const { toast } = useToast();
 
@@ -138,7 +135,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
   }, [toast, t]);
 
   return (
-    <section className="kbk-seitenraster" style={{ minHeight: '70vh' }}>
+    <section className="kbk-raster kbk-seite" style={{ minHeight: '70vh' }}>
       <div style={{ width: '100%' }}>
         {/* Zurück zur Bibliothek: Pfeil-Symbol, das Wort steht in aria-label und title */}
         <Link
@@ -327,26 +324,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
 
               {/* Metadata-Pillen */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                {track.genre && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '6px 12px',
-                      background: `${genreColor}1A`,
-                      border: `1px solid ${genreColor}4D`,
-                      color: genreColor,
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 11,
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    <Disc3 size={12} />
-                    {track.genre}
-                  </span>
-                )}
+                {track.genre && <Tag kind="genre" genre={track.genre} style={{ alignSelf: 'center' }} />}
                 {track.bpm && track.bpm > 0 && (
                   <span
                     style={{
@@ -530,7 +508,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
             <div className="kbk-obsidian framed" style={{ padding: 6 }}>
               {relatedTracks.map((related) => {
                 const tag = trackTag(related.aiDisclosure);
-                const c = genreAccent(related.genre) ?? '#3FCF4A';
+                const c = genreColor(related.genre);
                 return (
                   <Link
                     key={related.id}
@@ -552,7 +530,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                         height: 48,
                         flexShrink: 0,
                         background: 'rgba(0,0,0,0.5)',
-                        border: `1px solid ${c}40`,
+                        border: `1px solid color-mix(in srgb, ${c} 25%, transparent)`,
                         overflow: 'hidden',
                         display: 'flex',
                         alignItems: 'center',
@@ -597,36 +575,11 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                           {related.artistName}
                         </span>
                         {tag && (
-                          <span
-                            style={{
-                              flexShrink: 0,
-                              background: tag.color,
-                              color: '#0A0B0C',
-                              padding: '1px 5px',
-                              fontWeight: 900,
-                              fontSize: 9,
-                              letterSpacing: '0.15em',
-                            }}
-                          >
-                            {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
-                          </span>
+                          <Tag kind="origin" origin={tag.kind} label={tag.kind === 'ai' ? tPlayer('tagAi') : undefined} />
                         )}
                       </div>
                     </div>
-                    {related.genre && (
-                      <span
-                        style={{
-                          flexShrink: 0,
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 10,
-                          letterSpacing: '0.15em',
-                          textTransform: 'uppercase',
-                          color: c,
-                        }}
-                      >
-                        {related.genre}
-                      </span>
-                    )}
+                    {related.genre && <Tag kind="genre" genre={related.genre} />}
                   </Link>
                 );
               })}

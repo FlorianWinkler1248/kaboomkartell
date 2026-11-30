@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            error: 'You already applied — one shot per account.',
+            error: 'You already applied. One shot per account.',
             code: 'already_applied',
           },
           { status: 409 }

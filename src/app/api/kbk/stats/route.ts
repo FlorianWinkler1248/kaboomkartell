@@ -86,7 +86,7 @@ export async function GET() {
         totalTracks: 0,
         artistCount: 0,
         aura24h: null,
-        uptimeLabel: '—',
+        uptimeLabel: '·',
       },
       { status: 200 } // Falls DB down — trotzdem leere Antwort damit Frontend nicht kippt
     );

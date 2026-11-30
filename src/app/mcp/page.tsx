@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Tag } from '@/components/kbk/Tag';
 import { getTranslations } from 'next-intl/server';
 import CopyPill from '@/components/kbk/CopyPill';
 import DanceSprite from '@/components/kbk/DanceSprite';
@@ -94,7 +95,7 @@ export default async function McpPage() {
   ];
 
   return (
-    <div className="kbk-seitenraster">
+    <div className="kbk-raster kbk-seite">
       <div>
         {/* Header */}
         <h1
@@ -162,17 +163,7 @@ export default async function McpPage() {
             }}
           >
             {badges.map((badge) => (
-              <span
-                key={badge}
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: 999,
-                  border: '1px solid rgba(139,92,246,0.35)',
-                  color: 'rgba(255,255,255,0.65)',
-                }}
-              >
-                {badge}
-              </span>
+              <Tag key={badge} kind="role" label={badge} />
             ))}
           </div>
         </div>

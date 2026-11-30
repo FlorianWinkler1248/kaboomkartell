@@ -236,7 +236,7 @@ export type CreateSoundcloudTrackInput = z.infer<typeof createSoundcloudTrackSch
 // Leerer String oder null -> null in DB (= Channel deaktivieren).
 const twitchChannelSchema = z
   .union([
-    z.string().trim().regex(/^[a-zA-Z0-9_]{4,25}$/, 'Must be 4–25 letters/digits/underscores'),
+    z.string().trim().regex(/^[a-zA-Z0-9_]{4,25}$/, 'Must be 4 to 25 letters/digits/underscores'),
     z.literal(''),
     z.null(),
   ])

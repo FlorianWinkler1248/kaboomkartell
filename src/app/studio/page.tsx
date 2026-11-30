@@ -74,7 +74,7 @@ export default function StudioDashboardPage() {
         kickerTag="/S/"
         kicker="ARTIST STUDIO"
         title="DASHBOARD"
-        description="Your profile, your tracks, your numbers — all in one place."
+        description="Your profile, your tracks, your numbers: all in one place."
         actions={
           profile?.isPublished ? (
             <Link href={`/artists/${profile.slug}`} target="_blank">
@@ -172,7 +172,7 @@ export default function StudioDashboardPage() {
           {/* Track-Liste mit echten Zahlen */}
           {tracks.length === 0 ? (
             <AdminCard className="text-center py-10 text-muted text-sm">
-              No tracks yet — head over to{' '}
+              No tracks yet. Head over to{' '}
               <Link href="/studio/upload" className="text-rasta-green hover:underline">
                 Upload
               </Link>{' '}

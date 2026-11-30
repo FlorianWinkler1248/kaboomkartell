@@ -286,7 +286,7 @@ export default function AdminSettingsPage() {
             <div>
               <p className="text-sm text-rasta-yellow mb-3">
                 The stored value could not be read as structured data. Fix the raw
-                value below and save — the structured fields will take over after
+                value below and save: the structured fields will take over after
                 that.
               </p>
               <textarea

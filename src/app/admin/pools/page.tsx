@@ -390,7 +390,7 @@ export default function AdminPoolsPage() {
                 onChange={(e) => setCreateForm({ ...createForm, ownerArtistId: e.target.value })}
                 className={cn(adminSelectClass, 'w-full')}
               >
-                <option value="">— (KBK default pool)</option>
+                <option value="">(KBK default pool)</option>
                 {artistOptions.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.displayName || a.username} (@{a.username})

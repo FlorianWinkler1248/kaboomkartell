@@ -115,7 +115,7 @@ export async function PUT(request: Request) {
         const trimmed = raw.trim().toLowerCase();
         if (!TWITCH_CHANNEL_REGEX.test(trimmed)) {
           return NextResponse.json(
-            { success: false, error: 'Twitch channel must be 4–25 letters/digits/underscores.' },
+            { success: false, error: 'Twitch channel must be 4 to 25 letters/digits/underscores.' },
             { status: 400 }
           );
         }

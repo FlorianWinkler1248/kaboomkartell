@@ -21,7 +21,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useTranslations } from 'next-intl';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { useToast } from '@/components/providers/ToastProvider';
-import { genreAccent } from '@/lib/constants';
+import { genreColor } from './Tag';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import {
   fetchPlayerGenres,
@@ -32,9 +32,6 @@ import {
   type PlayerGenreOption,
 } from '@/lib/player-queue-client';
 import type { PlayerTrack } from '@/types';
-
-/** Farbe für Genres ohne Haus-Farbe. */
-const NEUTRAL = '#B8BCC4';
 
 interface PlayerGenreStripProps {
   /** Player-Akzent (Lila) für „Alle". */
@@ -112,7 +109,7 @@ export default function PlayerGenreStrip({ accent, trailing }: PlayerGenreStripP
     ...genres.map((g) => ({
       key: g.genre,
       label: g.genre,
-      color: genreAccent(g.genre) ?? NEUTRAL,
+      color: genreColor(g.genre),
       count: g.count,
     })),
   ];

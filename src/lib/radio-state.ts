@@ -912,7 +912,7 @@ export async function castVote(
   const head = await getHead(channel)
   if (!head) return { status: 409, error: 'No active window' }
   if (head.decisionSeq !== decisionSeq) {
-    return { status: 409, error: 'Voting window changed — reload' }
+    return { status: 409, error: 'Voting window changed. Reload' }
   }
   if (head.lockedAt) return { status: 409, error: 'Voting closed for this track' }
 
@@ -921,7 +921,7 @@ export async function castVote(
   const current = await getPlay(channel, decisionSeq)
   if (!current) return { status: 409, error: 'No active window' }
   if (!isVotableDuration(current.startedAt, current.endsAt)) {
-    return { status: 409, error: 'This drop is too short to vote — the booth picks' }
+    return { status: 409, error: 'This drop is too short to vote. The booth picks' }
   }
   if (now.getTime() < windowStartMs(current.startedAt)) {
     return { status: 409, error: 'Voting opens shortly after the track starts' }

@@ -364,7 +364,7 @@ export default function AdminUsersPage() {
             <div className="p-4">
               {manageBadgesUser.role === 'ADMIN' && (
                 <div className="mb-3 p-2.5 rounded-lg bg-rasta-yellow/10 border border-rasta-yellow/30 text-xs text-rasta-yellow">
-                  Admin role implicitly grants all badges. Explicit toggles below are stored anyway —
+                  Admin role implicitly grants all badges. Explicit toggles below are stored anyway,
                   useful if the role is later demoted.
                 </div>
               )}

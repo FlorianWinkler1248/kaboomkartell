@@ -25,9 +25,9 @@ interface EditTrackModalProps {
 }
 
 const AI_OPTIONS = [
-  { value: AI_DISCLOSURE.HUMAN, label: 'Human — no AI' },
-  { value: AI_DISCLOSURE.AI_ASSISTED, label: 'Hybrid — 4Flow feat. Boomy' },
-  { value: AI_DISCLOSURE.AI_GENERATED, label: 'AI — Boomy-only' },
+  { value: AI_DISCLOSURE.HUMAN, label: 'Human: no AI' },
+  { value: AI_DISCLOSURE.AI_ASSISTED, label: 'Hybrid: 4Flow feat. Boomy' },
+  { value: AI_DISCLOSURE.AI_GENERATED, label: 'AI: Boomy-only' },
 ] as const;
 
 export default function EditTrackModal({
@@ -59,7 +59,7 @@ export default function EditTrackModal({
       return;
     }
     if (!genre) {
-      setError('Genre required — every track belongs to one of the 4 pools');
+      setError('Genre required: every track belongs to one of the 4 pools');
       return;
     }
 
@@ -224,7 +224,7 @@ export default function EditTrackModal({
             />
             <span className="text-sm">
               <span className="font-semibold">Public</span>
-              <span className="text-muted"> — eligible to air on the radio</span>
+              <span className="text-muted">: eligible to air on the radio</span>
             </span>
           </label>
 

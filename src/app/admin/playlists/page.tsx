@@ -289,7 +289,7 @@ export default function AdminPlaylistsPage() {
         kickerTag="/PL/"
         kicker="CURATED SETS"
         title="PLAYLISTS"
-        description={`${playlists.length} playlist${playlists.length === 1 ? '' : 's'} — manual picks and auto-rotations.`}
+        description={`${playlists.length} playlist${playlists.length === 1 ? '' : 's'}: manual picks and auto-rotations.`}
         actions={
           <AdminButton
             variant={showCreate ? 'ghost' : 'primary'}
@@ -614,7 +614,7 @@ export default function AdminPlaylistsPage() {
                               <p className="text-sm text-foreground truncate">{track.title}</p>
                               <p className="text-xs text-muted truncate">
                                 {formatArtistDisplay(track)}
-                                {track.genre ? ` — ${track.genre}` : ''}
+                                {track.genre ? ` · ${track.genre}` : ''}
                                 {track.bpm ? ` / ${track.bpm}bpm` : ''}
                               </p>
                             </div>

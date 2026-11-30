@@ -197,7 +197,7 @@ export default function VotesPage() {
         kickerTag="/V/"
         kicker="CROWD SIGNAL"
         title="VOTES"
-        description="Community voting statistics — Aura vs. Sus"
+        description="Community voting statistics: Aura vs. Sus"
       />
 
       {/* Übersichtskarten */}

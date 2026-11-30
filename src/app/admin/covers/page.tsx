@@ -21,7 +21,7 @@ export default function CoverGeneratorPage() {
         kickerTag="/C/"
         kicker="COVER FACTORY"
         title="PIXEL-ART COVERS"
-        description="Generates pixel-art covers for every published track that has no artwork yet. Jobs run against the cover generator — roughly 1-3 seconds per track."
+        description="Generates pixel-art covers for every published track that has no artwork yet. Jobs run against the cover generator: roughly 1-3 seconds per track."
       />
       <CoverGeneratorClient />
     </div>

@@ -9,6 +9,7 @@
  * Vulkanglas-Card, Hex-Farben). Funktional unverändert.
  */
 
+import { Tag } from '@/components/kbk/Tag';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -91,16 +92,6 @@ function toPlayerTrack(track: PlaylistTrackItem): PlayerTrack {
   };
 }
 
-// Type-Badge Farbschema (Inline-Hex statt Tailwind-Tokens)
-function typeBadgeColors(type: string): { bg: string; fg: string } {
-  if (type === 'showcase') return { bg: 'rgba(255,85,0,0.18)', fg: SOUNDCLOUD_ORANGE };
-  if (type === 'manual') return { bg: 'rgba(96,165,250,0.18)', fg: '#60A5FA' };
-  if (type === 'human-only') return { bg: 'rgba(63,207,74,0.18)', fg: '#3FCF4A' };
-  if (type.includes('weekly')) return { bg: 'rgba(63,207,74,0.18)', fg: '#3FCF4A' };
-  if (type.includes('monthly')) return { bg: 'rgba(168,85,247,0.18)', fg: '#A855F7' };
-  return { bg: 'rgba(245,208,46,0.18)', fg: '#F5D02E' };
-}
-
 export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistData }) {
   const t = useTranslations('pagesUi');
   const tl = useTranslations('playlists');
@@ -146,7 +137,6 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
     playTracks(playableTracks.map(toPlayerTrack), idx >= 0 ? idx : 0);
   };
 
-  const badgeColors = typeBadgeColors(playlist.type);
   const previewCovers = playlist.tracks
     .map((tr) => tr.coverUrl || tr.soundcloudArtwork)
     .filter((c): c is string => Boolean(c))
@@ -163,7 +153,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
           : null;
 
   return (
-    <section className="kbk-seitenraster" style={{ minHeight: '70vh' }}>
+    <section className="kbk-raster kbk-seite" style={{ minHeight: '70vh' }}>
       <div style={{ width: '100%' }}>
         {/* Zurück: Pfeil-Symbol, das Wort steht in aria-label und title */}
         <button
@@ -247,28 +237,18 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
               gap: 10,
             }}
           >
-            {/* Type-Badge */}
-            {typeLabel && (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  width: 'fit-content',
-                  padding: '4px 10px',
-                  background: badgeColors.bg,
-                  color: badgeColors.fg,
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10,
-                  letterSpacing: '0.2em',
-                  textTransform: 'uppercase',
-                  border: `1px solid ${badgeColors.fg}33`,
-                }}
-              >
-                {typeKey && <PixelIcon name="refresh" size={10} alt="" />}
-                {typeLabel}
-              </span>
-            )}
+            {/* Typ-Tag wie auf der Übersicht: der eine Tag-Baustein. */}
+            {typeLabel &&
+              (playlist.type === 'human-only' ? (
+                <Tag kind="origin" origin="human" style={{ width: 'fit-content' }} />
+              ) : (
+                <Tag
+                  kind="role"
+                  label={typeLabel}
+                  icon={typeKey ? 'refresh' : undefined}
+                  style={{ width: 'fit-content' }}
+                />
+              ))}
 
             {playlist.description && (
               <p
@@ -290,6 +270,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
+                alignItems: 'center',
                 gap: 14,
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11,
@@ -305,7 +286,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                   {formatTime(totalDuration)}
                 </span>
               )}
-              {playlist.genre && <span>{playlist.genre}</span>}
+              {playlist.genre && <Tag kind="genre" genre={playlist.genre} />}
             </div>
 
             {/* Play-All-Button (nur wenn abspielbare Tracks vorhanden) */}
@@ -516,19 +497,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                         {formatArtistDisplay(track)}
                       </span>
                       {tag && (
-                        <span
-                          style={{
-                            flexShrink: 0,
-                            background: tag.color,
-                            color: '#0A0B0C',
-                            padding: '1px 5px',
-                            fontWeight: 900,
-                            fontSize: 9,
-                            letterSpacing: '0.15em',
-                          }}
-                        >
-                          {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
-                        </span>
+                        <Tag kind="origin" origin={tag.kind} label={tag.kind === 'ai' ? tPlayer('tagAi') : undefined} />
                       )}
                     </div>
                   </div>
@@ -563,7 +532,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                     )}
                     {track.bpm && <span>{track.bpm} BPM</span>}
                     <span style={{ width: 48, textAlign: 'right' }}>
-                      {isSC ? '—' : formatTime(track.duration)}
+                      {isSC ? '' : formatTime(track.duration)}
                     </span>
                   </div>
 

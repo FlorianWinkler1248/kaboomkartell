@@ -5,7 +5,8 @@
  * Eine Karte je Mitglied, an beiden Orten gleich: Anfangsbuchstabe oder Avatar
  * in der Mitgliedsfarbe, Name, Rollen-Tags, Genre-Tags. Die ganze Karte ist ein
  * Link zum Profil. Server-tauglich (keine Hooks); Daten aus
- * lib/home-data.ts: getPackMembers, Rollenwörter aus home.wolfpack.
+ * lib/home-data.ts: getPackMembers, Rollen aus lib/pack.ts: packRoleKeys,
+ * Rollenwörter aus home.wolfpack. Das Profil nutzt dieselben Quellen.
  *
  * Verwendung:
  *   const t = await getTranslations('home.wolfpack');
@@ -15,20 +16,19 @@
 
 import Link from 'next/link';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
-import type { PackMember } from '@/lib/pack';
+import { packRoleKeys, type PackMember, type PackRoleKey } from '@/lib/pack';
 import { Tag } from '@/components/kbk/Tag';
 
 export interface PackLabels {
-  chief: string;
-  member: string;
-  steward: string;
-  artist: string;
-  mod: string;
+  /** Rollenwörter je Schlüssel aus home.wolfpack. */
+  roles: Record<PackRoleKey, string>;
   /** KI-Wort je Sprache (player.tagAi). */
   ai: string;
   /** aria-label des Profil-Links. */
   profileOf: (name: string) => string;
 }
+
+const ROLE_KEYS: PackRoleKey[] = ['roleChief', 'roleArtist', 'roleMod', 'roleWolf', 'tagMember', 'tagSteward'];
 
 /** Rollenwörter aus home.wolfpack plus KI-Wort. */
 export function packLabels(
@@ -36,22 +36,10 @@ export function packLabels(
   ai: string,
 ): PackLabels {
   return {
-    chief: t('roleChief'),
-    member: t('tagMember'),
-    steward: t('tagSteward'),
-    artist: t('roleArtist'),
-    mod: t('roleMod'),
+    roles: Object.fromEntries(ROLE_KEYS.map((k) => [k, t(k)])) as Record<PackRoleKey, string>,
     ai,
     profileOf: (name) => t('profileOf', { name }),
   };
-}
-
-function roleTags(m: PackMember, l: PackLabels): string[] {
-  // Boomy: KI, Mitglied, Verwalter (Flows Vorgabe); 4Flow: Chef.
-  if (m.isBot) return [l.member, l.steward];
-  if (m.role === 'ADMIN') return [l.chief];
-  if (m.role === 'HELFER') return [l.mod];
-  return [l.artist];
 }
 
 export function PackCard({ member: m, labels }: { member: PackMember; labels: PackLabels }) {
@@ -114,8 +102,8 @@ export function PackCard({ member: m, labels }: { member: PackMember; labels: Pa
         </span>
         <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           {m.isBot && <Tag kind="origin" origin="ai" label={labels.ai} />}
-          {roleTags(m, labels).map((r) => (
-            <Tag key={r} kind="role" label={r} />
+          {packRoleKeys(m).map((r) => (
+            <Tag key={r} kind="role" label={labels.roles[r]} />
           ))}
           {m.genres.map((g) => (
             <Tag key={g} kind="genre" genre={g} />

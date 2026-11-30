@@ -42,6 +42,7 @@ import { useMyPlaylist } from '@/components/providers/LikesProvider';
 import { consumePickIfMatches } from '@/lib/agency-picks';
 import type { PlayerTrack } from '@/types';
 import { useTrackAiTag } from '@/hooks/useTrackAiTag';
+import { Tag } from '@/components/kbk/Tag';
 import { useChannelAccent, CHANNEL_COLORS } from '@/hooks/useChannelAccent';
 import { extractTwitchChannelFromUrl } from '@/lib/twitch-url';
 import Link from 'next/link';
@@ -579,7 +580,7 @@ export default function MiniPlayer() {
                   aria-pressed={isActive}
                   aria-label={c.label}
                   title={`${c.label} ${isLive ? t('mini.channelLive') : t('mini.channelOffAir')}${
-                    isActive && channelAccent.isSubgenreOverride ? ` — ${channelAccent.label}` : ''
+                    isActive && channelAccent.isSubgenreOverride ? ` · ${channelAccent.label}` : ''
                   }`}
                   // v2.18 (re-apply v2.14): Channel-Tabs auf Obsidian +
                   // framed mit Pulse-Speed-Signal — Active=1s, Live=1.5s,
@@ -727,25 +728,10 @@ export default function MiniPlayer() {
                 {aiTag.tag && (
                   <span
                     aria-label={aiTag.label ? t('mini.aiTag', { label: t('tagAi') }) : undefined}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      padding: '2px 7px',
-                      borderRadius: 999,
-                      background: `rgba(${aiTag.tag.rgb},0.92)`,
-                      color: aiTag.tag.ink,
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 9,
-                      fontWeight: 700,
-                      letterSpacing: '0.18em',
-                      boxShadow: `0 2px 8px rgba(${aiTag.tag.rgb},0.35), 0 0 0 1px rgba(255,255,255,0.10) inset`,
-                      pointerEvents: 'none',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
+                    style={{ display: 'inline-flex', flexShrink: 0, pointerEvents: 'none' }}
                   >
                     {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
-                    {aiTag.tag.kind === 'ai' ? t('tagAi') : aiTag.tag.label}
+                    <Tag kind="origin" origin={aiTag.tag.kind} label={aiTag.tag.kind === 'ai' ? t('tagAi') : undefined} />
                   </span>
                 )}
                 {/* Mobile-Continuity (v3.1): Letzte Instanz, wenn der Browser das

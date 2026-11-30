@@ -56,7 +56,7 @@ export default function ClaimActions({
       });
       const json = await res.json().catch(() => null);
       if (json?.success) {
-        toast({ message: 'Profile claimed — welcome to the studio!', type: 'success' });
+        toast({ message: 'Profile claimed. Welcome to the studio!', type: 'success' });
         // refresh() zieht die Server-Session nach, bevor das Studio-Gate greift
         router.refresh();
         router.push('/studio');
@@ -65,7 +65,7 @@ export default function ClaimActions({
         setError(json?.error || 'Could not claim this profile.');
       }
     } catch {
-      setError('Network error — please try again.');
+      setError('Network error. Please try again.');
     } finally {
       setClaiming(false);
     }

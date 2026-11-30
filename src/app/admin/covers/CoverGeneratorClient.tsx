@@ -140,7 +140,7 @@ export default function CoverGeneratorClient() {
               className="h-4 w-4 accent-rasta-green cursor-pointer"
             />
             <span className="text-sm text-foreground font-mono">
-              FORCE — regenerate covers for tracks that already have one
+              FORCE: regenerate covers for tracks that already have one
             </span>
           </label>
           <label className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export default function CoverGeneratorClient() {
           {lastRun.errors && lastRun.errors.length > 0 && (
             <details className="mt-3">
               <summary className="text-xs text-rasta-red font-mono cursor-pointer uppercase tracking-widest">
-                {lastRun.errors.length} error{lastRun.errors.length === 1 ? '' : 's'} — details
+                {lastRun.errors.length} error{lastRun.errors.length === 1 ? '' : 's'}: details
               </summary>
               <ul className="mt-2 space-y-1 text-xs font-mono text-muted">
                 {lastRun.errors.slice(0, 20).map((err, i) => (

@@ -135,7 +135,7 @@ export default function StudioUploadPage() {
       return
     }
     if (!aiDisclosure) {
-      toast({ message: 'AI disclosure is required — be honest with the pack.', type: 'error' })
+      toast({ message: 'AI disclosure is required. Be honest with the pack.', type: 'error' })
       return
     }
     setSubmitting(true)
@@ -401,7 +401,7 @@ export default function StudioUploadPage() {
               </label>
               {coverMode === 'sprite' && (
                 <p className="text-xs text-muted ml-6 -mt-1">
-                  Sprite generation available after submitting — use the sprite button on My
+                  Sprite generation available after submitting: use the sprite button on My
                   Tracks (max 5 per hour).
                 </p>
               )}

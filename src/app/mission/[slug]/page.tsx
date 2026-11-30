@@ -160,7 +160,7 @@ export default async function MissionDetailPage({ params }: PageProps) {
 
   return (
     // Seitenraster wie /plan; die Textspalte bleibt lesbar schmal (linksbündig).
-    <section className="kbk-seitenraster">
+    <section className="kbk-raster kbk-seite">
       <div style={{ maxWidth: 860 }}>
       <Link
         href="/plan"

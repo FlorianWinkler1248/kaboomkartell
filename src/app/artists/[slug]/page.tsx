@@ -17,6 +17,7 @@ import prisma from '@/lib/db';
 import { formatTime } from '@/lib/utils';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
+import { PixelIcon } from '@/components/kbk/icons';
 import ArtistSoundcloudList, { type ScTrackItem } from './ArtistSoundcloudList';
 import { cache } from 'react';
 import { NEWEST_TRACK_ORDER } from '@/lib/track-order';
@@ -67,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: profile.name,
     description: profile.bio ?? undefined,
     openGraph: {
-      title: `${profile.name} — KaboomKartell`,
+      title: `${profile.name} · KaboomKartell`,
       ...(profile.bio && { description: profile.bio }),
       ...(profile.avatarUrl && { images: [{ url: profile.avatarUrl }] }),
     },
@@ -390,7 +391,7 @@ export default async function PublicArtistPage({ params }: PageProps) {
             margin: 0,
           }}
         >
-          —
+          <PixelIcon name="musicNote" size={24} alt="" style={{ opacity: 0.5 }} />
         </p>
       )}
     </main>

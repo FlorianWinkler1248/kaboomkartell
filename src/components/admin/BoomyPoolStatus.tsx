@@ -132,7 +132,7 @@ export default function BoomyPoolStatus({ variant = 'full', reloadToken = 0 }: P
         <div>
           <h2 className="font-heading font-semibold text-lg flex items-center gap-2">
             <Bot size={18} className="text-violet-400" />
-            Release Queue — {stats.waitingTracks} AI track{stats.waitingTracks !== 1 && 's'} queued
+            Release Queue: {stats.waitingTracks} AI track{stats.waitingTracks !== 1 && 's'} queued
           </h2>
           <p className="text-xs text-muted mt-0.5">
             Boomy releases one queued AI track every {stats.releaseIntervalDays} days. Alert threshold: {stats.threshold} tracks.
@@ -181,7 +181,7 @@ export default function BoomyPoolStatus({ variant = 'full', reloadToken = 0 }: P
               Release queue below threshold ({stats.threshold} tracks)
             </p>
             <p className="text-xs text-muted mt-0.5">
-              Only {stats.waitingTracks} AI track{stats.waitingTracks !== 1 && 's'} waiting — upload more to keep Boomy dropping.
+              Only {stats.waitingTracks} AI track{stats.waitingTracks !== 1 && 's'} waiting: upload more to keep Boomy dropping.
             </p>
           </div>
         </div>

@@ -155,7 +155,7 @@ export default function SlotQuickCreateModal({
               <option value="">Select pool...</option>
               {pools.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} — {p.trackCount} track{p.trackCount === 1 ? '' : 's'}
+                  {p.name}: {p.trackCount} track{p.trackCount === 1 ? '' : 's'}
                   {p.genre ? ` (${p.genre})` : ''}
                 </option>
               ))}
@@ -223,10 +223,10 @@ export default function SlotQuickCreateModal({
               </div>
               <p className="text-[11px] text-muted mt-1.5">
                 {form.repeatDays.length === 0
-                  ? 'Pick one or more days — slot is created once per selected day.'
+                  ? 'Pick one or more days: slot is created once per selected day.'
                   : form.repeatDays.length === 1
                     ? '1 day selected.'
-                    : `${form.repeatDays.length} days selected — creates ${form.repeatDays.length} slots.`}
+                    : `${form.repeatDays.length} days selected: creates ${form.repeatDays.length} slots.`}
               </p>
             </div>
           )}

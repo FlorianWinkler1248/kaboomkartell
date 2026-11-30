@@ -1,8 +1,9 @@
 /**
- * Pack: Daten-Form und Kartenfarbe der Mitglieder (Sichtung 30.11.2026, Fund 16).
+ * Pack: die eine Quelle für Mitglieder-Daten, Rollen, Genres und Kartenfarbe
+ * (Sichtung 30.11.2026, Fund 16; zusammengeführt mit lib/pack-tags in Runde 2).
  *
- * Startseite und /artists zeigen dieselben Karten (components/kbk/PackCard.tsx)
- * aus derselben Abfrage (lib/home-data.ts: getPackMembers). Die Farbe hängt am
+ * Startseite, /artists und Profil zeigen dieselben Rollen und Genres aus
+ * derselben Abfrage (lib/home-data.ts: getPackMembers). Die Farbe hängt am
  * Mitglied, nicht an der Position auf der Seite: 4Flow grün, Boomy lila wie das
  * KI-Tag, alle weiteren abwechselnd gelb und rot.
  *
@@ -20,10 +21,40 @@ export interface PackMember {
   role: string;
   /** KI-Mitglied (Boomy). */
   isBot: boolean;
-  /** Genres der öffentlichen Titel in fester Reihenfolge (Phonk, Brazilian Phonk, Tekno, Raggatek). */
+  /** Genres der öffentlichen Titel in fester Reihenfolge (packGenres). */
   genres: string[];
   /** Kartenfarbe als Hex. */
   accent: string;
+}
+
+/**
+ * Rollen-Schlüssel im Katalog home.wolfpack. Das KI-Tag ist kein Rollen-Tag,
+ * sondern ein Herkunfts-Tag (Tag kind="origin") und steht davor.
+ */
+export type PackRoleKey = 'roleChief' | 'roleArtist' | 'roleMod' | 'roleWolf' | 'tagMember' | 'tagSteward';
+
+/**
+ * Rollen eines Mitglieds. Boomy: Mitglied und Verwalter (Flows Vorgabe);
+ * ADMIN (4Flow): Chef; HELFER: Mod; wer öffentliche Tracks hat: Künstler;
+ * sonst Wolf.
+ */
+export function packRoleKeys(m: { role: string; isBot: boolean }, hasTracks = true): PackRoleKey[] {
+  if (m.isBot) return ['tagMember', 'tagSteward'];
+  if (m.role === 'ADMIN') return ['roleChief'];
+  if (m.role === 'HELFER') return ['roleMod'];
+  if (m.role === 'KUENSTLER' || hasTracks) return ['roleArtist'];
+  return ['roleWolf'];
+}
+
+/** Feste Reihenfolge der Genre-Tags, an jedem Ort gleich. */
+export const PACK_GENRE_ORDER: readonly string[] = ['Phonk', 'Brazilian Phonk', 'Tekno', 'Raggatek'];
+
+/** Genres in fester Reihenfolge, unbekannte alphabetisch dahinter, ohne Doppel. */
+export function packGenres(genres: Iterable<string>): string[] {
+  const set = new Set(genres);
+  return PACK_GENRE_ORDER.filter((g) => set.has(g)).concat(
+    [...set].filter((g) => !PACK_GENRE_ORDER.includes(g)).sort(),
+  );
 }
 
 const GREEN = '#3FCF4A';

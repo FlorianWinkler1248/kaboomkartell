@@ -346,7 +346,7 @@ export class GuestVoteStore {
     }
     if (b && b.decisionSeq > decisionSeq) {
       // Veralteter (gecachter) Blick auf den Kopf: nie das neuere Fenster verdrängen.
-      return { status: 409, error: 'Voting window changed — reload' }
+      return { status: 409, error: 'Voting window changed. Reload' }
     }
     if (!b || b.decisionSeq < decisionSeq) {
       if (!b && this.buckets.size >= this.maxBuckets) {
@@ -517,9 +517,9 @@ export function validateGuestVote(
   nowMs: number,
 ): { status: number; error?: string } {
   if (!snap) return { status: 409, error: 'No active window' }
-  if (snap.decisionSeq !== decisionSeq) return { status: 409, error: 'Voting window changed — reload' }
+  if (snap.decisionSeq !== decisionSeq) return { status: 409, error: 'Voting window changed. Reload' }
   if (snap.locked || nowMs >= snap.windowEndMs) return { status: 409, error: 'Voting closed for this track' }
-  if (!snap.votable) return { status: 409, error: 'This drop is too short to vote — the booth picks' }
+  if (!snap.votable) return { status: 409, error: 'This drop is too short to vote. The booth picks' }
   if (nowMs < snap.windowStartMs) return { status: 409, error: 'Voting opens shortly after the track starts' }
   if (!snap.candidateIds.includes(candidateTrackId)) return { status: 400, error: 'Not a current candidate' }
   return { status: 200 }

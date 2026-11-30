@@ -46,7 +46,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     }
     if (profile.userId) {
       return NextResponse.json(
-        { success: false, error: 'Profile is already claimed — no invite needed.' },
+        { success: false, error: 'Profile is already claimed: no invite needed.' },
         { status: 409 }
       );
     }
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({
       success: true,
-      message: 'Invite created. The token is shown ONCE — copy it now.',
+      message: 'Invite created. The token is shown ONCE: copy it now.',
       data: {
         token,
         claimPath: `/claim/${token}`,

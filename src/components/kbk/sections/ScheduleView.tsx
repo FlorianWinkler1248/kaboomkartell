@@ -23,6 +23,7 @@
  * client-seitig über /api/radio/now-playing nachgeladen (mit Rückfall).
  */
 
+import { Tag } from '@/components/kbk/Tag';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
@@ -374,10 +375,7 @@ function NowScope({
               <div className="kbk-sched-next">
                 <span className="kbk-sched-next-label">{t('upNext')}</span>
                 {!nextGleich && (
-                  <>
-                    <span className="kbk-sched-next-dot" style={{ background: next.color }} />
-                    <span className="kbk-sched-next-genre">{next.genre}</span>
-                  </>
+                  <Tag kind="genre" genre={next.genre} />
                 )}
                 <span className="kbk-sched-next-time">{hhmm(lokal(next.startMin, v))}</span>
               </div>

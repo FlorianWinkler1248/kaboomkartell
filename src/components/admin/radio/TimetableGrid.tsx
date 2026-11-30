@@ -194,7 +194,7 @@ export default function TimetableGrid({
                       >
                         <div className="min-w-0 flex-1">
                           <div className="text-[10px] font-mono opacity-75">
-                            {pad(slot.startHour)}:{pad(slot.startMin)} –{' '}
+                            {pad(slot.startHour)}:{pad(slot.startMin)} -{' '}
                             {pad(slot.endHour)}:{pad(slot.endMin)}
                           </div>
                           <div className="text-sm font-semibold truncate">
@@ -280,7 +280,7 @@ export default function TimetableGrid({
                           top: `${topRem}rem`,
                           height: `${Math.max(0.5, heightRem)}rem`,
                         }}
-                        title={`Gap — ${critical ? 'CRITICAL (within 24h)' : 'warning'}`}
+                        title={`Gap: ${critical ? 'CRITICAL (within 24h)' : 'warning'}`}
                       />
                     )
                   })}
@@ -311,10 +311,10 @@ export default function TimetableGrid({
                           e.stopPropagation()
                           onSlotClick(slot)
                         }}
-                        title={`${slot.label || slot.pool.name}\n${slot.pool.name}\n${pad(slot.startHour)}:${pad(slot.startMin)} – ${pad(slot.endHour)}:${pad(slot.endMin)}${slot.priority ? `\nPriority: ${slot.priority}` : ''}`}
+                        title={`${slot.label || slot.pool.name}\n${slot.pool.name}\n${pad(slot.startHour)}:${pad(slot.startMin)} - ${pad(slot.endHour)}:${pad(slot.endMin)}${slot.priority ? `\nPriority: ${slot.priority}` : ''}`}
                       >
                         <span className="text-[10px] font-mono opacity-75 leading-tight">
-                          {pad(slot.startHour)}:{pad(slot.startMin)}–{pad(slot.endHour)}:{pad(slot.endMin)}
+                          {pad(slot.startHour)}:{pad(slot.startMin)}-{pad(slot.endHour)}:{pad(slot.endMin)}
                         </span>
                         <span className="text-[11px] font-semibold leading-tight truncate">
                           {slot.label || slot.pool.name}

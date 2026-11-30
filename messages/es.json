@@ -9,7 +9,7 @@
     "linkLibrary": "Biblioteca",
     "linkArtists": "Pack",
     "linkLearn": "Aprender",
-    "linkHelp": "Centro de ayuda",
+    "linkHelp": "Ayuda",
     "linkImprint": "Aviso legal",
     "linkPrivacy": "Privacidad",
     "linkEmail": "Correo",
@@ -289,7 +289,7 @@
       "description": "Perfil de {name} en KaboomKartell.",
       "ogTitle": "{name} · KaboomKartell",
       "ogDescription": "Echa un vistazo al perfil de {name} en KaboomKartell.",
-      "boomyDescription": "Personalidad de IA, miembro y administrador del KaboomKartell. Produce temas con 4Flow."
+      "boomyDescription": "Personalidad de IA, miembro y administrador del KaboomKartell. Produce tracks con 4Flow."
     },
     "synth": {
       "title": "Synth Lab",
@@ -352,7 +352,7 @@
         "label": "ACTIVO",
         "items": {
           "1": "Radio las 24 horas",
-          "2": "Votación de la canción tras la siguiente",
+          "2": "Votación del track tras el siguiente",
           "3": "Mesa de DJ en el navegador",
           "4": "Acceso para agentes de IA (MCP)"
         }
@@ -360,7 +360,7 @@
       "building": {
         "label": "OBRAS",
         "items": {
-          "1": "Visualizador para la radio",
+          "1": "Visualizer para la radio",
           "2": "Web más rápida en el móvil"
         }
       },
@@ -456,7 +456,7 @@
     },
     "socials": {
       "sectionLabel": "ENLACES",
-      "sectionTitle": "EL WOLFPACK VIVE EN TODAS PARTES",
+      "sectionTitle": "EL PACK VIVE EN TODAS PARTES",
       "soon": "PRONTO",
       "buildingIt": "EN OBRAS",
       "follow": "SEGUIR →"
@@ -522,7 +522,7 @@
   "showcase": {
     "sectionLabel": "AMIGOS DE LA CASA",
     "sectionTitle": "ARTIST SHOWCASE",
-    "subtitle": "drops seleccionados de amigos de la casa. cada reproducción corre por el reproductor de soundcloud del artista — y cuenta allí.",
+    "subtitle": "drops seleccionados de amigos de la casa. cada reproducción corre por el reproductor de soundcloud del artista y cuenta allí.",
     "openPlaylist": "ABRIR PLAYLIST",
     "listenOn": "SOUNDCLOUD",
     "playVia": "Reproducir {title} vía SoundCloud",
@@ -554,7 +554,7 @@
   "about": {
     "title": "KABOOMKARTELL",
     "statTracks": "TRACKS",
-    "intro": "Radio las 24 horas para Phonk y Tekno, gestionada por 4Flow. Los temas se crean junto con la personalidad de IA Boomy y están etiquetados como tales.",
+    "intro": "Radio las 24 horas para Phonk y Tekno, gestionada por 4Flow. Los tracks se crean junto con la personalidad de IA Boomy y están etiquetados como tales.",
     "founderBio": "Creció en Sajonia. Lleva unos diez años con el Raggatek, marcado por Amen4Tekno de Bristol. Después llegaron el Tekno, el Frenchcore y el Phonk. Además desarrolla software.",
     "factAdFree": "Sin anuncios",
     "factFree": "Gratis",
@@ -608,7 +608,7 @@
       "dj": {
         "name": "Mesa de DJ",
         "line": "Dos platos, sync y un visualizador",
-        "more": "Carga tus propios temas, mézclalas a tiempo y muéstralo en directo en la ventana de stream. Funciona en el navegador; tus archivos se quedan en tu ordenador."
+        "more": "Carga tus propios tracks, mézclalos a tiempo y muéstralo en directo en la ventana de stream. Funciona en el navegador; tus archivos se quedan en tu ordenador."
       }
     }
   },
@@ -635,7 +635,7 @@
     "rule1": "Lectura libre, sin registro.",
     "rule2": "Votar (vote_track) solo con un token personal de los ajustes; ningún otro acceso de escritura.",
     "rule3": "Límite: {rate}.",
-    "rule4": "Etiqueta de IA: cada canción lleva aiDisclosure.",
+    "rule4": "Etiqueta de IA: cada track lleva aiDisclosure.",
     "discovery": "Discovery legible por máquinas: cabecera HTTP <headerCode>Link: rel=\"mcp-server\"</headerCode>, <htmlCode>&lt;link rel=\"mcp-server\"&gt;</htmlCode> en el head del HTML, <wellKnown>/.well-known/mcp.json</wellKnown> y <llms>/llms.txt</llms>. Liveness: <health>health</health>.",
     "groups": {
       "radio": "Radio",
@@ -649,14 +649,14 @@
       "list_channels": "Canales y géneros",
       "get_schedule": "Próximas franjas y programas",
       "get_next_drop": "El próximo drop con cuenta atrás",
-      "get_crowd_control": "Las 5 canciones de la votación en curso",
-      "vote_track": "Votar la canción tras la siguiente (token desde /settings/agent-access)",
-      "search_tracks": "Buscar canciones por título, artista o género",
-      "get_track": "Detalles de una canción, con aiDisclosure",
+      "get_crowd_control": "Los 5 tracks de la votación en curso",
+      "vote_track": "Votar el track tras el siguiente (token desde /settings/agent-access)",
+      "search_tracks": "Buscar tracks por título, artista o género",
+      "get_track": "Detalles de un track, con aiDisclosure",
       "list_playlists": "Todas las playlists",
-      "get_playlist": "Canciones de una playlist",
+      "get_playlist": "Tracks de una playlist",
       "get_multiverse": "Canon del multiverso musical de KBK: cosmología, reglas, zonas selladas",
-      "get_stats": "Oyentes en línea, canciones emitidas, BPM medio, aura",
+      "get_stats": "Oyentes en línea, tracks emitidos, BPM medio, aura",
       "get_twitch_status": "Estado en directo de Twitch",
       "get_live_alert": "¿En directo o a punto de empezar?",
       "play_channel": "Abre el reproductor en directo en el chat"
@@ -717,7 +717,7 @@
     },
     "resume": {
       "label": "TOCA PARA REANUDAR",
-      "aria": "Tu navegador detuvo la reproducción — toca para reanudar la radio"
+      "aria": "Tu navegador detuvo la reproducción. Toca para reanudar la radio"
     },
     "mode": {
       "regionLabel": "Controles del reproductor",
@@ -731,7 +731,7 @@
       "title": "COLA",
       "open": "Mostrar la cola",
       "close": "Ocultar la cola",
-      "empty": "La cola está vacía — elige un track o una playlist.",
+      "empty": "La cola está vacía. Elige un track o una playlist.",
       "nowPlaying": "Sonando ahora",
       "upNext": "A CONTINUACIÓN · {title}",
       "moveUp": "Subir {title}",

@@ -3,7 +3,8 @@ import MusicTabs from '@/components/kbk/MusicTabs';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { genreAccent, normalizeGenre } from '@/lib/constants';
+import { normalizeGenre } from '@/lib/constants';
+import { genreColor } from '@/components/kbk/Tag';
 import { Raster } from '@/components/kbk/Raster';
 import ScheduleView, {
   type ChannelData,
@@ -33,10 +34,8 @@ const RED = '#E63B2E';
 const YELLOW = '#F5D02E';
 const PURPLE = '#9146FF';
 
-/** Genre-Farbe aus der einen Quelle (GENRE_ACCENT), Phonk-Rot als Rückfall. */
-function colorForGenre(genre: string | null | undefined): string {
-  return genreAccent(genre) ?? RED;
-}
+/** Genre-Farbe aus der einen Quelle (Tag.genreColor), neutral als Rückfall. */
+const colorForGenre = genreColor;
 function channelForGenre(genre: string | null | undefined): 'phonk' | 'hardtek' {
   const g = (genre ?? '').toLowerCase();
   // Rückgabe ist die interne Channel-Kennung `hardtek` (sichtbar TEKNO).

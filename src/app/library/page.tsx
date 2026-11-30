@@ -1,7 +1,8 @@
 import DanceSprite from '@/components/kbk/DanceSprite';
 import MusicTabs from '@/components/kbk/MusicTabs';
 import prisma from '@/lib/db'
-import { genreAccent, normalizeGenre, toGenre } from '@/lib/constants'
+import { normalizeGenre, toGenre } from '@/lib/constants'
+import { Tag, genreColor } from '@/components/kbk/Tag'
 import { formatTime } from '@/lib/utils'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -60,11 +61,6 @@ const PAGE_SIZE = 25;
 // und Abspielen (globals.css, .kbk-library-row).
 const LIBRARY_COLUMNS = 'minmax(0, 1fr) 7rem 4rem 4.5rem 5rem';
 
-// Genre → Akzentfarbe aus der einen Quelle (constants.genreAccent), dieselbe
-// wie auf Track-Seite und Pack-Karten. Unbekannt = Venom-Green.
-function genreColor(genre: string | null): string {
-  return genreAccent(genre) ?? '#3FCF4A'
-}
 
 export default async function LibraryPage({
   searchParams,
@@ -233,7 +229,7 @@ export default async function LibraryPage({
   return (
     // kbk-falz-reserve: Wenige Treffer machen die Seite am Handy kürzer als
     // das Ladegerüst; ohne Reserve springt die Fußzeile dann ins erste Bild.
-    <section className="kbk-falz-reserve kbk-seitenraster">
+    <section className="kbk-falz-reserve kbk-raster kbk-seite">
       <MusicTabs />
       <LibraryQueue
         tracks={queue}
@@ -381,7 +377,7 @@ export default async function LibraryPage({
                         height: 40,
                         flexShrink: 0,
                         background: 'rgba(0,0,0,0.4)',
-                        border: `1px solid ${c}40`,
+                        border: `1px solid color-mix(in srgb, ${c} 25%, transparent)`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -445,38 +441,17 @@ export default async function LibraryPage({
                         >
                           {artistName}
                         </span>
+                        {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
                         {tag && (
-                          <span
-                            style={{
-                              flexShrink: 0,
-                              background: tag.color,
-                              color: '#0A0B0C',
-                              padding: '1px 5px',
-                              fontWeight: 900,
-                              fontSize: 9,
-                              letterSpacing: '0.15em',
-                            }}
-                          >
-                            {/* KI-Tag je Sprache (AI/KI/IA), HUMAN bleibt überall gleich. */}
-                            {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
-                          </span>
+                          <Tag kind="origin" origin={tag.kind} label={tag.kind === 'ai' ? tPlayer('tagAi') : undefined} />
                         )}
                       </div>
                     </div>
                   </div>
 
                   {/* Genre */}
-                  <span
-                    className="kbk-hide-on-mobile"
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 10,
-                      color: c,
-                      letterSpacing: '0.15em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {track.genre || ''}
+                  <span className="kbk-hide-on-mobile">
+                    {track.genre && <Tag kind="genre" genre={track.genre} />}
                   </span>
 
                   {/* BPM */}

@@ -800,7 +800,7 @@ export default function AdminMissionsPage() {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm text-muted mb-1">Body * <span className="opacity-60">(Markdown — full instructions incl. how to report back)</span></label>
+                  <label className="block text-sm text-muted mb-1">Body * <span className="opacity-60">(Markdown: full instructions incl. how to report back)</span></label>
                   <textarea
                     value={missionForm.body}
                     onChange={(e) => setMissionForm({ ...missionForm, body: e.target.value })}
@@ -814,7 +814,7 @@ export default function AdminMissionsPage() {
                   <label className="block text-sm text-muted">
                     Translations{' '}
                     <span className="opacity-60">
-                      (optional — empty fields fall back to the English content above)
+                      (optional: empty fields fall back to the English content above)
                     </span>
                   </label>
                   {MISSION_TRANSLATION_LOCALES.map((locale) => {
@@ -884,7 +884,7 @@ export default function AdminMissionsPage() {
                   })}
                 </div>
                 <div>
-                  <label className="block text-sm text-muted mb-1">Action URL <span className="opacity-60">(e.g. donation link — public button)</span></label>
+                  <label className="block text-sm text-muted mb-1">Action URL <span className="opacity-60">(e.g. donation link: public button)</span></label>
                   <input
                     type="text"
                     value={missionForm.actionUrl}
@@ -980,7 +980,7 @@ export default function AdminMissionsPage() {
             </div>
           ) : missions.length === 0 ? (
             <AdminCard className="text-center py-10 text-muted text-sm">
-              No missions yet — hang the first task on the blackboard.
+              No missions yet: hang the first task on the blackboard.
             </AdminCard>
           ) : (
             <AdminCard padding="none" className="overflow-x-auto">
@@ -1241,7 +1241,7 @@ export default function AdminMissionsPage() {
             </div>
           ) : socials.length === 0 ? (
             <AdminCard className="text-center py-10 text-muted text-sm">
-              No social accounts yet — add the first one for the pack to follow.
+              No social accounts yet: add the first one for the pack to follow.
             </AdminCard>
           ) : (
             <AdminCard padding="none" className="overflow-x-auto">
@@ -1395,7 +1395,7 @@ function MissionRow({
               {mission.progressCurrent} {mission.progressUnit || ''}
             </span>
           ) : (
-            <span className="text-xs text-muted">—</span>
+            <span className="text-xs text-muted">·</span>
           )}
         </td>
         <td className="px-4 py-3">

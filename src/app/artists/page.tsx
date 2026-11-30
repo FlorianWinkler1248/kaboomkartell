@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import { BOT_USERNAMES, normalizeGenre } from '@/lib/constants';
 import { getPackMembers } from '@/lib/home-data';
-import { packAccent, type PackMember } from '@/lib/pack';
+import { packAccent, packGenres, type PackMember } from '@/lib/pack';
 import { PackGrid, packLabels } from '@/components/kbk/PackCard';
 import { Raster } from '@/components/kbk/Raster';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
@@ -67,7 +67,7 @@ async function loadCrew(pack: PackMember[]): Promise<PackMember[]> {
       for (const pt of tr.poolTracks) if (pt.pool?.genre) genres.add(normalizeGenre(pt.pool.genre));
     }
     const m = { username: u.username, name: u.displayName?.trim() || u.username, avatarUrl: u.avatarUrl, role: u.role, isBot: false };
-    return { ...m, genres: [...genres].sort(), accent: packAccent(m, i + 1) };
+    return { ...m, genres: packGenres(genres), accent: packAccent(m, i + 1) };
   });
 }
 

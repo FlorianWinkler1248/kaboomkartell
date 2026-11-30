@@ -160,9 +160,9 @@ export default function AdminSubmissionsPage() {
       if (json.success) {
         const messages: Record<ReviewAction, string> = {
           APPROVE: opts.publish
-            ? 'Approved and published — track is live in the pool.'
+            ? 'Approved and published: track is live in the pool.'
             : 'Approved (not published yet).',
-          REQUEST_CHANGES: 'Changes requested — the artist can re-submit.',
+          REQUEST_CHANGES: 'Changes requested: the artist can re-submit.',
           REJECT: 'Submission rejected.',
         }
         toast({ message: messages[action], type: 'success' })
@@ -206,7 +206,7 @@ export default function AdminSubmissionsPage() {
     if (notePanel.action === 'REQUEST_CHANGES') {
       // Pflicht-Notiz: ohne Feedback weiß der Artist nicht, WAS er ändern soll
       if (!noteText.trim()) {
-        toast({ message: 'A note is required — tell the artist what to change.', type: 'error' })
+        toast({ message: 'A note is required: tell the artist what to change.', type: 'error' })
         return
       }
       submitReview(s, 'REQUEST_CHANGES', { note: noteText })
@@ -228,7 +228,7 @@ export default function AdminSubmissionsPage() {
         kickerTag="/S/"
         kicker="ARTIST ECOSYSTEM"
         title="SUBMISSIONS"
-        description="Review queue of studio uploads — listen, then approve, request changes or reject."
+        description="Review queue of studio uploads: listen, then approve, request changes or reject."
       />
 
       {/* Status-Tabs mit Count-Badges */}
@@ -257,7 +257,7 @@ export default function AdminSubmissionsPage() {
       ) : filtered.length === 0 ? (
         <AdminCard className="text-center py-10 text-muted text-sm">
           {tab === 'ALL'
-            ? 'No submissions yet — the studio inbox is empty.'
+            ? 'No submissions yet: the studio inbox is empty.'
             : `No submissions with status ${STATUS_LABELS[tab]}.`}
         </AdminCard>
       ) : (
@@ -385,7 +385,7 @@ function SubmissionRow({
         </td>
         <td className="px-4 py-3">
           <div className="text-xs text-secondary whitespace-nowrap">
-            {t.genre || '—'}
+            {t.genre || '·'}
             {t.bpm !== null && ` · ${t.bpm} BPM`}
             {` · ${formatTime(t.duration)}`}
           </div>

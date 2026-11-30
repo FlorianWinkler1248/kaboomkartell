@@ -9,7 +9,7 @@
     "linkLibrary": "Bibliothèque",
     "linkArtists": "Pack",
     "linkLearn": "Apprendre",
-    "linkHelp": "Centre d'aide",
+    "linkHelp": "Aide",
     "linkImprint": "Mentions légales",
     "linkPrivacy": "Confidentialité",
     "linkEmail": "E-mail",
@@ -289,7 +289,7 @@
       "description": "Profil de {name} sur KaboomKartell.",
       "ogTitle": "{name} · KaboomKartell",
       "ogDescription": "Découvre le profil de {name} sur KaboomKartell.",
-      "boomyDescription": "Personnalité IA, membre et intendant du KaboomKartell. Produit des morceaux avec 4Flow."
+      "boomyDescription": "Personnalité IA, membre et intendant du KaboomKartell. Produit des tracks avec 4Flow."
     },
     "synth": {
       "title": "Synth Lab",
@@ -360,7 +360,7 @@
       "building": {
         "label": "CHANTIER",
         "items": {
-          "1": "Visualiseur pour la radio",
+          "1": "Visualizer pour la radio",
           "2": "Site plus rapide sur mobile"
         }
       },
@@ -456,7 +456,7 @@
     },
     "socials": {
       "sectionLabel": "LIENS",
-      "sectionTitle": "LE WOLFPACK VIT PARTOUT",
+      "sectionTitle": "LE PACK VIT PARTOUT",
       "soon": "BIENTÔT",
       "buildingIt": "EN CONSTRUCTION",
       "follow": "SUIVRE →"
@@ -522,7 +522,7 @@
   "showcase": {
     "sectionLabel": "AMIS DE LA MAISON",
     "sectionTitle": "ARTIST SHOWCASE",
-    "subtitle": "des drops choisis par des amis de la maison. chaque lecture passe par le lecteur soundcloud de l'artiste — et compte chez lui.",
+    "subtitle": "des drops choisis par des amis de la maison. chaque lecture passe par le lecteur soundcloud de l'artiste et compte chez lui.",
     "openPlaylist": "OUVRIR LA PLAYLIST",
     "listenOn": "SOUNDCLOUD",
     "playVia": "Lire {title} via SoundCloud",
@@ -554,7 +554,7 @@
   "about": {
     "title": "KABOOMKARTELL",
     "statTracks": "TRACKS",
-    "intro": "Radio 24 h sur 24 pour la Phonk et la Tekno, animée par 4Flow. Les morceaux naissent avec la personnalité IA Boomy et sont tagués en conséquence.",
+    "intro": "Radio 24 h sur 24 pour la Phonk et la Tekno, animée par 4Flow. Les tracks naissent avec la personnalité IA Boomy et sont tagués en conséquence.",
     "founderBio": "A grandi en Saxe. De la Raggatek depuis une dizaine d’années, marqué par Amen4Tekno de Bristol. La Tekno, le Frenchcore et la Phonk sont venus ensuite. Il développe aussi des logiciels.",
     "factAdFree": "Sans pub",
     "factFree": "Gratuit",
@@ -608,7 +608,7 @@
       "dj": {
         "name": "Platine DJ",
         "line": "Deux platines, sync et un visualiseur",
-        "more": "Charge tes propres morceaux, mixe-les en rythme et montre-le en direct dans la fenêtre de stream. Tourne dans le navigateur ; tes fichiers restent sur ton ordinateur."
+        "more": "Charge tes propres tracks, mixe-les en rythme et montre-le en direct dans la fenêtre de stream. Tourne dans le navigateur ; tes fichiers restent sur ton ordinateur."
       }
     }
   },
@@ -717,7 +717,7 @@
     },
     "resume": {
       "label": "TOUCHER POUR REPRENDRE",
-      "aria": "Ton navigateur a arrêté la lecture — touche pour reprendre la radio"
+      "aria": "Ton navigateur a arrêté la lecture. Touche pour reprendre la radio"
     },
     "mode": {
       "regionLabel": "Commandes du lecteur",
@@ -731,7 +731,7 @@
       "title": "FILE D’ATTENTE",
       "open": "Afficher la file",
       "close": "Masquer la file",
-      "empty": "La file est vide — choisis un track ou une playlist.",
+      "empty": "La file est vide. Choisis un track ou une playlist.",
       "nowPlaying": "En cours de lecture",
       "upNext": "À SUIVRE · {title}",
       "moveUp": "Monter {title}",

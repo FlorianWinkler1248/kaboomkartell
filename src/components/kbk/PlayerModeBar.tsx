@@ -45,7 +45,7 @@ const PlayerQueueDrawer = dynamic(() => import('./PlayerQueueDrawer'), { ssr: fa
 /** Sekunden → m:ss. Unbekannte Dauer (0/NaN) wird zu „–:––", nicht zu „0:00" —
  *  sonst behauptet die Anzeige eine Länge, die noch niemand kennt. */
 function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '–:––';
+  if (!Number.isFinite(seconds) || seconds <= 0) return '-:--';
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m}:${s.toString().padStart(2, '0')}`;

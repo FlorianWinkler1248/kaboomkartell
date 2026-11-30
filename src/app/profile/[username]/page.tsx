@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
+import { Tag, genreColor } from '@/components/kbk/Tag';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { DISCORD_INVITE_URL, genreAccent, isBotUser, normalizeGenre } from '@/lib/constants';
+import { BOOMY_PURPLE, DISCORD_INVITE_URL, isBotUser, normalizeGenre } from '@/lib/constants';
 import { MCP_PAGE_PATH } from '@/lib/site-links';
 import { PixelIcon } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
 import { formatArtistDisplay, trackTag } from '@/lib/track-display';
-import { packAccent, packTags } from '@/lib/pack-tags';
+import { packGenres, packRoleKeys } from '@/lib/pack';
+import { getPackMembers } from '@/lib/home-data';
 import { cache } from 'react';
 
 /**
@@ -19,7 +21,7 @@ import { cache } from 'react';
  * Umbau 30.11.2026 (Funde 50, 51, 53, 55): EIN Aufbau für alle Profile, auch
  * für Boomy (vorher eigene Komponente mit runden Ecken, anderen Abschnitten
  * und anderem Datum). Kopf mit Rollen-Tags aus derselben Quelle wie die
- * Pack-Karten (lib/pack-tags), Genres aus den Pools der öffentlichen Tracks
+ * Pack-Karten (lib/pack.ts, getPackMembers), Genres aus den Pools der öffentlichen Tracks
  * (wie /artists), eine Symbolreihe mit aria-label und title, darunter Tracks
  * (Hauptkünstler oder feat., gezählt wie der Künstler-Filter der Bibliothek)
  * und Beiträge. Bio und Beiträge kommen unverändert aus der Datenbank.
@@ -134,12 +136,14 @@ export default async function ProfilePage({ params }: PageProps) {
     }),
   ]);
 
-  const genres = Array.from(
-    new Set(poolGenres.map((p) => p.genre).filter((g): g is string => Boolean(g)).map((g) => normalizeGenre(g))),
-  ).sort();
-
-  const accent = packAccent(user);
-  const tags = packTags(user);
+  // Pack-Mitglied: Rollen, Genres und Farbe genau wie auf seiner Pack-Karte.
+  const packMember = (await getPackMembers().catch(() => [])).find((m) => m.username === user.username);
+  const genres =
+    packMember?.genres ??
+    packGenres(poolGenres.map((p) => p.genre).filter((g): g is string => Boolean(g)).map((g) => normalizeGenre(g)));
+  const roleKeys = packRoleKeys({ role: user.role, isBot: isBoomy }, trackCount > 0);
+  // Außerhalb des Packs: Rot wie die übrigen Karten, die nicht Chef oder Boomy sind.
+  const accent = packMember?.accent ?? (isBoomy ? BOOMY_PURPLE : '#E63B2E');
   const displayName = user.displayName || user.username;
   const discordHandle = user.linkedAccounts[0]?.providerName ?? null;
   const memberSince = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(user.createdAt);
@@ -178,20 +182,6 @@ export default async function ProfilePage({ params }: PageProps) {
   const avatarSrc = user.avatarUrl || (!isBoomy && user.role === 'ADMIN' ? '/images/logo-4flow.png' : null);
   const avatarFallback = <PixelIcon name={isBoomy ? 'bot' : 'user'} size={48} alt="" />;
 
-  const tagStyle = (color: string): React.CSSProperties => ({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 4,
-    fontFamily: 'var(--font-mono)',
-    fontSize: 10,
-    fontWeight: 700,
-    color,
-    border: `1px solid ${color}80`,
-    padding: '3px 8px',
-    letterSpacing: '0.15em',
-    whiteSpace: 'nowrap',
-  });
-
   const iconLinkStyle: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -221,7 +211,7 @@ export default async function ProfilePage({ params }: PageProps) {
   };
 
   return (
-    <section className="kbk-seitenraster">
+    <section className="kbk-raster kbk-seite">
       {/* Kopf */}
       <div
         className="kbk-obsidian framed"
@@ -269,22 +259,15 @@ export default async function ProfilePage({ params }: PageProps) {
 
             {/* Rollen-Tags (wie Pack-Karten), dann Genres aus den Daten */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-              {tags.map((tag) => (
-                <span key={tag.key} style={tagStyle(tag.color)}>
-                  {tag.ai && <PixelIcon name="bot" size={12} alt="" />}
-                  {tTags(tag.key)}
-                </span>
+              {isBoomy && <Tag kind="origin" origin="ai" label={tPlayer('tagAi')} />}
+              {roleKeys.map((k) => (
+                <Tag key={k} kind="role" label={tTags(k)} />
               ))}
               {genres.map((g) => (
-                <span key={g} style={tagStyle(genreAccent(g) ?? '#fff')}>
-                  {g.toUpperCase()}
-                </span>
+                <Tag key={g} kind="genre" genre={g} />
               ))}
               {discordHandle && (
-                <span style={tagStyle('#5865F2')} title={t('discordVerifiedTitle')}>
-                  <PixelIcon name="discordLogo" size={12} alt="" />
-                  {discordHandle}
-                </span>
+                <Tag kind="role" icon="discordLogo" label={discordHandle} title={t('discordVerifiedTitle')} />
               )}
             </div>
 
@@ -377,7 +360,7 @@ export default async function ProfilePage({ params }: PageProps) {
             <div className="kbk-obsidian framed">
               {tracks.map((track) => {
                 const tag = trackTag(track.aiDisclosure);
-                const c = genreAccent(track.genre) ?? '#3FCF4A';
+                const c = genreColor(track.genre);
                 const date = track.publishedAt ?? track.createdAt;
                 return (
                   <Link
@@ -400,7 +383,7 @@ export default async function ProfilePage({ params }: PageProps) {
                         height: 44,
                         flexShrink: 0,
                         background: 'rgba(0,0,0,0.4)',
-                        border: `1px solid ${c}40`,
+                        border: `1px solid color-mix(in srgb, ${c} 25%, transparent)`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -445,19 +428,7 @@ export default async function ProfilePage({ params }: PageProps) {
                           {formatArtistDisplay(track)}
                         </span>
                         {tag && (
-                          <span
-                            style={{
-                              flexShrink: 0,
-                              background: tag.color,
-                              color: '#0A0B0C',
-                              padding: '1px 5px',
-                              fontWeight: 900,
-                              fontSize: 9,
-                              letterSpacing: '0.15em',
-                            }}
-                          >
-                            {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
-                          </span>
+                          <Tag kind="origin" origin={tag.kind} label={tag.kind === 'ai' ? tPlayer('tagAi') : undefined} />
                         )}
                       </div>
                     </div>
@@ -471,7 +442,9 @@ export default async function ProfilePage({ params }: PageProps) {
                       }}
                     >
                       {track.genre && (
-                        <div style={{ color: c, textTransform: 'uppercase' }}>{track.genre}</div>
+                        <div style={{ marginBottom: 4 }}>
+                          <Tag kind="genre" genre={track.genre} />
+                        </div>
                       )}
                       <time dateTime={date.toISOString()} style={{ color: 'rgba(255,255,255,0.4)' }}>
                         {dateFormat.format(date)}

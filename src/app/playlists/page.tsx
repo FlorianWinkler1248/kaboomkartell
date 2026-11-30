@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Tag } from '@/components/kbk/Tag';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
@@ -154,7 +155,8 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
           </div>
         )}
 
-        {/* Typ-Badge (Rotationen mit Symbol, weil sie sich selbst erneuern) */}
+        {/* Typ-Tag (Rotationen mit Symbol, weil sie sich selbst erneuern): der
+            eine Tag-Baustein, auf dunklem Grund, damit er auf dem Cover lesbar bleibt. */}
         {typeLabel && (
           <div
             style={{
@@ -162,20 +164,14 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
               bottom: 10,
               right: 10,
               display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              background: c,
-              color: '#0A0B0C',
-              padding: '4px 8px',
-              fontFamily: 'var(--font-display)',
-              fontSize: 9,
-              fontWeight: 900,
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
+              background: 'rgba(10,11,12,0.88)',
             }}
           >
-            {typeKey && <PixelIcon name="refresh" size={10} alt="" />}
-            {typeLabel}
+            {playlist.type === HUMAN_ONLY_PLAYLIST.type ? (
+              <Tag kind="origin" origin="human" />
+            ) : (
+              <Tag kind="role" label={typeLabel} icon={typeKey ? 'refresh' : undefined} />
+            )}
           </div>
         )}
       </div>
@@ -218,6 +214,7 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
         <div
           style={{
             display: 'flex',
+            alignItems: 'center',
             gap: 10,
             marginTop: 12,
             fontFamily: 'var(--font-mono)',
@@ -228,7 +225,7 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
           }}
         >
           <span>{t('trackCount', { count: playlist.trackCount })}</span>
-          {playlist.genre && <span>{playlist.genre.toUpperCase()}</span>}
+          {playlist.genre && <Tag kind="genre" genre={playlist.genre} />}
         </div>
       </div>
     </Link>
@@ -244,7 +241,7 @@ export default async function PlaylistsPage() {
   const regularPlaylists = playlists.filter((p) => p.type !== 'showcase');
 
   return (
-    <section className="kbk-seitenraster">
+    <section className="kbk-raster kbk-seite">
       <MusicTabs />
       {/* Der Reiter nennt die Seite; die Überschrift bleibt für Vorleser. */}
       <h1 className="sr-only">{t('sectionTitle')}</h1>

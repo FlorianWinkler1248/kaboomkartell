@@ -260,7 +260,7 @@ export default function StudioProfilePage() {
               </div>
             </div>
             <p className="text-xs text-muted">
-              Name and slug are fixed — if you need a change, ask Flow.
+              Name and slug are fixed. If you need a change, ask Flow.
             </p>
           </AdminCard>
 

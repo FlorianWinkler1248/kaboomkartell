@@ -7,7 +7,10 @@
  * Kante also genau bei 24 px wie auf den Unterseiten mit `padding: 24px`.
  *
  * Die Maße stehen nur in globals.css (Klasse `kbk-raster`), damit auch reine
- * CSS-Stellen sie nutzen können. Verwendung:
+ * CSS-Stellen sie nutzen können. Unterseiten nehmen dazu `kbk-seite` für den
+ * senkrechten Abstand (Runde 2: das frühere `kbk-seitenraster` ist darin
+ * aufgegangen); Kartenraster wie `kbk-karten-raster` liegen innerhalb.
+ * Verwendung:
  *   <Raster as="section" style={{ paddingBlock: 20 }}>…</Raster>
  *   oder className="kbk-raster" an einem eigenen Element.
  * Senkrechte Abstände setzt der Aufrufer, waagerechte nie.

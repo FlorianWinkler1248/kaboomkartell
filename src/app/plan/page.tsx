@@ -52,7 +52,7 @@ export default async function PlanPage() {
 
   return (
     // Seitenraster wie Bibliothek und Playlists (Fund 57).
-    <div className="kbk-seitenraster">
+    <div className="kbk-raster kbk-seite">
       <SectionTitle level={1} title={t('title')} />
 
       {/* Stand */}

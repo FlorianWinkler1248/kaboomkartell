@@ -73,7 +73,7 @@ export default async function ClaimLandingPage({ params }: PageProps) {
               margin: 0,
             }}
           >
-            This invite link is not valid anymore — it may have expired or the
+            This invite link is not valid anymore. It may have expired or the
             artist spot was already claimed. If you think this is a mistake,
             reach out to Flow and ask for a fresh invite.
           </p>
@@ -162,7 +162,7 @@ export default async function ClaimLandingPage({ params }: PageProps) {
           >
             Flow set this artist spot up for you. Claim it to take over your
             public artist page, manage your profile and submit tracks through
-            the studio — every drop still goes through Flow&apos;s review
+            the studio. Every drop still goes through Flow&apos;s review
             before it hits the radio.
           </p>
 
@@ -178,7 +178,7 @@ export default async function ClaimLandingPage({ params }: PageProps) {
                 margin: '14px 0 0',
               }}
             >
-              You need a verified account to claim — after logging in you land
+              You need a verified account to claim. After logging in you land
               right back here.
             </p>
           )}

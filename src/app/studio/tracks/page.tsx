@@ -133,7 +133,7 @@ export default function StudioTracksPage() {
       if (json.success) {
         toast({
           message: wasChangesRequested
-            ? 'Changes saved — track re-submitted for review.'
+            ? 'Changes saved. Track re-submitted for review.'
             : 'Track updated.',
           type: 'success',
         })
@@ -156,7 +156,7 @@ export default function StudioTracksPage() {
       const res = await fetch(`/api/studio/tracks/${track.id}/sprite`, { method: 'POST' })
       const json = await res.json().catch(() => null)
       if (res.status === 429) {
-        toast({ message: 'Sprite rate limit reached (5 per hour) — try again later.', type: 'error' })
+        toast({ message: 'Sprite rate limit reached (5 per hour). Try again later.', type: 'error' })
         return
       }
       if (res.status === 503) {
@@ -196,7 +196,7 @@ export default function StudioTracksPage() {
         </div>
       ) : tracks.length === 0 ? (
         <AdminCard className="text-center py-10 text-muted text-sm">
-          No tracks yet — submit your first one via Upload.
+          No tracks yet. Submit your first one via Upload.
         </AdminCard>
       ) : (
         <AdminCard padding="none" className="overflow-x-auto">
@@ -239,7 +239,7 @@ export default function StudioTracksPage() {
                             {track.title}
                           </div>
                           <div className="text-xs text-muted font-mono">
-                            {track.isrc || '—'}
+                            {track.isrc || '·'}
                           </div>
                         </div>
                       </div>

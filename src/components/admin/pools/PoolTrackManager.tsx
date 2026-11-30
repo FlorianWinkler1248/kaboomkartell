@@ -339,7 +339,7 @@ export default function PoolTrackManager({
         {/* Footer-Hinweis */}
         <div className="px-5 py-2.5 border-t border-border shrink-0 text-[11px] text-muted flex items-center gap-2">
           <ArrowUpDown size={10} />
-          Track order in pool is not significant — the radio engine shuffles on play.
+          Track order in pool is not significant: the radio engine shuffles on play.
         </div>
       </AdminCard>
     </div>

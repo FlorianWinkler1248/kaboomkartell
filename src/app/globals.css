@@ -1852,24 +1852,21 @@ a:hover > .kbk-live-knopf {
   }
 }
 
-/* === Seitenraster der Unterseiten (30.11.2026) ===
-   Höchstbreite 1400px Inhalt plus 24px Rand, linke Kante wie die Bibliothek.
-   Am Handy 16px Rand (wie .kbk-page-section). */
-.kbk-seitenraster {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1448px;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 40px 24px;
+/* === Seite im Seitenraster (Runde 2, 30.11.2026) ===
+   Waagerecht gilt nur .kbk-raster (oben): eine linke Kante, eine Höchstbreite
+   für Kopfzeile, Startseite, Unterseiten und Fußzeile. .kbk-seite setzt nur
+   den senkrechten Abstand der Unterseiten; immer zusammen mit .kbk-raster
+   (oder dem Baustein Raster) verwenden. */
+.kbk-seite {
+  padding-block: 40px;
 }
 @media (max-width: 768px) {
-  .kbk-seitenraster {
-    padding: 28px 16px;
+  .kbk-seite {
+    padding-block: 28px;
   }
 }
 
-/* Kartenraster: Karten gleicher Breite von links, nie eine einzelne
+/* Kartenraster innerhalb des Seitenrasters: Karten gleicher Breite von links, nie eine einzelne
    bildschirmbreite Karte; am Handy zwei Spalten. */
 .kbk-karten-raster {
   display: grid;

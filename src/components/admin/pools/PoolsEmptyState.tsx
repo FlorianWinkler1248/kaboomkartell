@@ -32,7 +32,7 @@ export default function PoolsEmptyState({ onCreate }: PoolsEmptyStateProps) {
         <h2 className="text-xl font-bold text-foreground">No pools yet</h2>
         <p className="text-sm text-muted max-w-md mx-auto">
           Pools are shuffled collections of tracks that the radio engine plays.
-          Think of them as rotations — one pool per vibe.
+          Think of them as rotations: one pool per vibe.
         </p>
       </div>
 

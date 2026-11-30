@@ -33,6 +33,7 @@ import { usePlayer } from '@/components/providers/PlayerProvider';
 import { trackTag } from '@/lib/track-display';
 import { formatTime } from '@/lib/utils';
 import { PixelIcon } from './icons';
+import { Tag } from './Tag';
 
 interface PlayerQueueDrawerProps {
   accent: string;
@@ -184,9 +185,12 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
                   }}
                 >
                   {isCurrent && (
-                    <span style={{ color: accent, marginRight: 6 }} aria-label={t('queue.nowPlaying')}>
-                      ▶
-                    </span>
+                    <PixelIcon
+                      name="play"
+                      size={12}
+                      alt={t('queue.nowPlaying')}
+                      style={{ marginRight: 6, verticalAlign: '-1px' }}
+                    />
                   )}
                   {track.title}
                 </span>
@@ -206,19 +210,7 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
                     {track.artist}
                   </span>
                   {tag && (
-                    <span
-                      style={{
-                        flexShrink: 0,
-                        background: tag.color,
-                        color: '#0A0B0C',
-                        padding: '0 4px',
-                        fontWeight: 900,
-                        fontSize: 8,
-                        letterSpacing: '0.15em',
-                      }}
-                    >
-                      {tag.label}
-                    </span>
+                    <Tag kind="origin" origin={tag.kind} label={tag.kind === 'ai' ? t('tagAi') : undefined} />
                   )}
                 </span>
               </span>
@@ -230,7 +222,7 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
                   color: 'rgba(255,255,255,0.55)',
                 }}
               >
-                {track.duration > 0 ? formatTime(track.duration) : '–:––'}
+                {track.duration > 0 ? formatTime(track.duration) : ''}
               </span>
             </button>
 

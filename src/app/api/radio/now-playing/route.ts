@@ -213,7 +213,7 @@ export async function GET(request: NextRequest) {
         channel,
         message: channel
           ? `Channel "${channel}" is off air right now`
-          : 'No active slot — schedule has a gap',
+          : 'No active slot: schedule has a gap',
       })
     }
 

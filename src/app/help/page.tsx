@@ -25,7 +25,7 @@ export default async function HelpPage() {
   const t = await getTranslations('help');
 
   return (
-    <section className="kbk-seitenraster">
+    <section className="kbk-raster kbk-seite">
       {/* Ohne Kürzel und Werbetext: nur die Überschrift (Funde 1, 51). */}
       <SectionTitle level={1} title={t('title')} />
       <div style={{ marginTop: 20 }}>

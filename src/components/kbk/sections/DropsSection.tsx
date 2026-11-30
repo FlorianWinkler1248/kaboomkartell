@@ -17,7 +17,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { getDropsData } from '@/lib/home-data';
-import { genreAccent, normalizeGenre } from '@/lib/constants';
+import { normalizeGenre } from '@/lib/constants';
 import { PixelIcon } from '@/components/kbk/icons';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
@@ -101,7 +101,7 @@ export default async function DropsSection() {
                   href="/schedule"
                   className="kbk-obsidian framed kbk-sendung"
                   style={{
-                    ...obsidianFrameVars(genreAccent(k.genre) ?? '#8A8D91'),
+                    ...obsidianFrameVars(farbe),
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 10,
