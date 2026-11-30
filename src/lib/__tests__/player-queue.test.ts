@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest'
 import {
   identityOrder, shuffledOrder, currentTrackIndex, nextCursor, prevCursor,
   upNextIndices, withShuffle, withRemovedTrack, withReorderedTracks,
-  withAppendedTracks, type QueueState,
+  withAppendedTracks, persistWindow, type QueueState,
 } from '../player-queue'
 
 /** Basis: 5 Titel, ungemischt, Cursor auf dem ersten. */
@@ -160,5 +160,35 @@ describe('Queue bearbeiten', () => {
     const after = withAppendedTracks(shuffled, 1)
     expect(after.order[after.order.length - 1]).toBe(5)
     expect(currentTrackIndex(after)).toBe(currentTrackIndex(shuffled))
+  })
+})
+
+describe('persistWindow (Speichern im Browser)', () => {
+  it('kurze Warteschlange: alles', () => {
+    expect(persistWindow(25, 24, 200)).toEqual({ start: 0, end: 25 })
+    expect(persistWindow(0, -1, 200)).toEqual({ start: 0, end: 0 })
+  })
+
+  it('lange Warteschlange, laufender Titel vorn: die ersten max', () => {
+    expect(persistWindow(500, 3, 200)).toEqual({ start: 0, end: 200 })
+  })
+
+  it('laufender Titel hinter max: Ausschnitt enthält ihn, mit Vorlauf', () => {
+    expect(persistWindow(500, 250, 200)).toEqual({ start: 240, end: 440 })
+    // Am Ende geklemmt: der Ausschnitt rutscht nicht über die Liste hinaus.
+    expect(persistWindow(500, 450, 200)).toEqual({ start: 300, end: 500 })
+  })
+
+  it('immer genau max Titel und der laufende darin', () => {
+    for (const current of [0, 199, 200, 290, 299, 499]) {
+      const w = persistWindow(500, current, 200)
+      expect(w.end - w.start).toBe(200)
+      expect(current).toBeGreaterThanOrEqual(w.start)
+      expect(current).toBeLessThan(w.end)
+    }
+  })
+
+  it('ungültiger Zeiger zählt als Anfang', () => {
+    expect(persistWindow(500, -1, 200)).toEqual({ start: 0, end: 200 })
   })
 })

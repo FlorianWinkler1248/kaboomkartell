@@ -45,6 +45,13 @@ export interface UseAudioPlayerReturn {
    *  `loadedmetadata` auf einen FRISCH berechneten Wert (ersetzt Blind-Seeks). */
   play: (track: PlayerTrack, getStartSec?: () => number) => void;
   pause: () => void;
+  /**
+   * Titel bereitlegen, OHNE abzuspielen (30.11.2026): Quelle und Anzeige
+   * wechseln, die Wiedergabe steht. `resume()` spielt ihn dann ab. Für den
+   * Einstieg in den Player, der nicht ungefragt loslaufen soll. Nur der
+   * Player-Modus ruft das; das Radio nutzt weiter `play()`.
+   */
+  cue: (track: PlayerTrack) => void;
   resume: () => void;
   togglePlay: () => void;
   seek: (timeInSeconds: number) => void;
@@ -290,6 +297,25 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     setDuration(0);
   }, []);
 
+  const cue = useCallback((track: PlayerTrack) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    // Ein noch ausstehendes play() eines früheren Wechsels verliert damit seinen Anspruch.
+    ++playTokenRef.current;
+    intendsToPlayRef.current = false;
+    audio.pause();
+    audio.src = track.url;
+    audio.playbackRate = 1;
+    playbackRateRef.current = 1;
+    applyPreservesPitch(audio);
+    setIsStalled(false);
+    setPlaybackBlocked(false);
+    setIsPlaying(false);
+    setCurrentTrack(track);
+    setCurrentTime(0);
+    setDuration(0);
+  }, []);
+
   /**
    * Pausiert den aktuellen Track.
    */
@@ -463,6 +489,7 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     audioRef,
     play,
     pause,
+    cue,
     resume,
     togglePlay,
     seek,

@@ -751,6 +751,22 @@
       "moveDown": "Descendre {title}",
       "remove": "Retirer {title} de la file"
     },
+    "genres": {
+      "all": "Tout",
+      "label": "Genre dans le lecteur",
+      "play": "Lire {genre} ({count})",
+      "error": "Non chargé"
+    },
+    "list": {
+      "open": "Ouvrir la liste",
+      "close": "Fermer la liste",
+      "search": "Rechercher",
+      "noMatches": "Aucun résultat"
+    },
+    "entry": {
+      "label": "LECTEUR",
+      "open": "Ouvrir le lecteur"
+    },
     "autoSwitch": {
       "message": "{from} fait une pause. Passage à {to} dans",
       "cancel": "Annuler",

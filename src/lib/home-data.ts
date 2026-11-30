@@ -21,6 +21,7 @@ import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/db';
 import { BOT_USERNAMES, isBotUser, normalizeGenre } from '@/lib/constants';
 import { packAccent, type PackMember } from '@/lib/pack';
+import { sortNewestFirst } from '@/lib/track-order';
 
 export const HOME_CACHE_TAG = 'home';
 
@@ -112,11 +113,12 @@ const loadRecentReleases = unstable_cache(
   async () => {
     // „Latest from each artist": mehr Titel holen als nötig, dann je Künstler
     // nur den jüngsten behalten (Flows Vorgabe 30.04.2026).
-    const candidates = await prisma.track.findMany({
-      where: { isPublic: true },
-      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-      take: 80,
-      select: {
+    //
+    // Neueste = publishedAt, bei leerem Feld createdAt (30.11.2026). SQLite
+    // stellt leere Werte bei „desc" ans Ende, und Prisma kennt kein COALESCE im
+    // orderBy; deshalb zwei Abfragen (mit und ohne publishedAt), zusammengeführt
+    // und im Speicher nach releaseDate sortiert.
+    const select = {
         id: true,
         title: true,
         slug: true,
@@ -130,8 +132,22 @@ const loadRecentReleases = unstable_cache(
         featuringArtist: { select: { username: true, displayName: true } },
         // ADR-041: Profil-Name externer Künstler (formatArtistDisplay-Priorität)
         artistProfile: { select: { name: true } },
-      },
-    });
+    } as const;
+    const [published, unpublished] = await Promise.all([
+      prisma.track.findMany({
+        where: { isPublic: true, publishedAt: { not: null } },
+        orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+        take: 80,
+        select,
+      }),
+      prisma.track.findMany({
+        where: { isPublic: true, publishedAt: null },
+        orderBy: { createdAt: 'desc' },
+        take: 80,
+        select,
+      }),
+    ]);
+    const candidates = sortNewestFirst([...published, ...unpublished]).slice(0, 80);
 
     const seen = new Set<string>();
     const latest: typeof candidates = [];

@@ -168,7 +168,10 @@ body.kbk-has-miniplayer {
      Radio:  [Logo] [Titel/Artist] [PHONK|TEKNO] [Ton] [AURA+] [Mehr]
      Player: [Fortschritt] / [Cover] [Titel/Artist] [Play] [Vor] [Radio] [Mehr]
    Was nicht passt, liegt hinter „Mehr" in einer Klappe über der Zeile.
-   Knöpfe 40px breit und 44px hoch, damit der Titel Luft behält. */
+   30.11.2026 (Sichtung Funde 12 bis 14): jede Tippfläche mindestens 44x44;
+   damit der Titel trotzdem Platz behält, fallen schmal das Logo (Radio, sein
+   Einschalten übernimmt der Ton-Knopf) und das Cover (Player, es öffnet nur
+   die Liste, die oben einen eigenen Knopf hat) weg. */
 @media (max-width: 768px) {
   :root {
     --kbk-playerbar-h: 64px;
@@ -177,14 +180,17 @@ body.kbk-has-miniplayer {
   .kbk-mini-wide { display: none !important; }
   .kbk-mini-narrow { display: flex !important; }
   .kbk-mini-btn {
-    width: 40px !important;
-    min-width: 40px !important;
+    width: 44px !important;
+    min-width: 44px !important;
     height: 44px !important;
     padding: 0 !important;
   }
+  /* Der Regler füllt den Rest der Klappe und ragt nie über den Rand
+     (Inline-Stil der Leiste setzt Breite und flex-shrink, daher !important). */
   .kbk-mini-more-volume {
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
   }
 
   /* Radio-Gesicht */
@@ -197,8 +203,7 @@ body.kbk-has-miniplayer {
   }
   .kbk-miniplayer-row > * { order: 5; }
   .kbk-miniplayer-row > .kbk-miniplayer-logo {
-    order: 1;
-    width: 36px !important;
+    display: none !important;
   }
   .kbk-miniplayer-row > .kbk-miniplayer-track {
     order: 2;
@@ -208,8 +213,8 @@ body.kbk-has-miniplayer {
   }
   .kbk-miniplayer-row > .kbk-miniplayer-channels { order: 3; }
   .kbk-miniplayer-row .kbk-miniplayer-channels button {
-    min-height: 32px !important;
-    min-width: 0 !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     padding: 0 5px !important;
     font-size: 9px !important;
     letter-spacing: 0.06em !important;
@@ -238,8 +243,7 @@ body.kbk-has-miniplayer {
     padding: 0 8px !important;
   }
   .kbk-playerbar-row .kbk-playerbar-cover {
-    width: 40px !important;
-    height: 40px !important;
+    display: none !important;
   }
   .kbk-playerbar-row .kbk-playerbar-title { flex: 1 1 0 !important; }
   .kbk-playerbar-row .kbk-playerbar-transport { gap: 6px !important; }
@@ -248,11 +252,41 @@ body.kbk-has-miniplayer {
     height: 44px !important;
   }
   .kbk-playerbar-row .kbk-playerbar-back {
-    min-width: 40px !important;
+    min-width: 44px !important;
     padding: 0 !important;
     justify-content: center;
   }
   .kbk-playerbar-back-label { display: none !important; }
+}
+
+/* === Genre-Reihe der Player-Leiste (30.11.2026) ===
+   Schmale Zeile zwischen Fortschritt und Bedienzeile: Genre-Reiter (waagerecht
+   wischbar, wenn sie nicht in die Breite passen) und der Knopf „Liste". Die
+   Reiter nutzen die Obsidian-Rahmen der Sender-Reiter, pulsen aber nicht:
+   Pulsen heißt „sendet gerade", ein Genre im Player sendet nicht.
+   Die Leiste wird dadurch höher; PlayerModeBar setzt dafür die Body-Klasse
+   `kbk-playerbar-genres`, damit der Seiten-Abstand unten mitwächst. */
+.kbk-genre-scroller {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.kbk-genre-scroller::-webkit-scrollbar { display: none; }
+.kbk-obsidian.framed.kbk-genre-chip::before,
+.kbk-obsidian.framed.kbk-channel-quiet::before {
+  animation: none;
+  will-change: auto;
+  opacity: 0;
+}
+body.kbk-has-miniplayer.kbk-playerbar-genres {
+  --kbk-playerbar-h: 126px;
+}
+@media (max-width: 768px) {
+  body.kbk-has-miniplayer.kbk-playerbar-genres {
+    --kbk-playerbar-h: 118px;
+  }
+  .kbk-playerbar-genre-row {
+    padding: 4px 8px 0 !important;
+  }
 }
 
 /* === Tablet-Forms-Centering (v2.6) ===

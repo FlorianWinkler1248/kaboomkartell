@@ -212,3 +212,26 @@ export function withAppendedTracks(state: QueueState, addedCount: number): Queue
   const added = Array.from({ length: addedCount }, (_, i) => start + i)
   return { ...state, order: [...state.order, ...added] }
 }
+
+/**
+ * Ausschnitt einer Warteschlange zum Speichern im Browser.
+ *
+ * Gespeichert werden höchstens `max` Titel. Früher waren es stur die ersten
+ * `max`; seit Genre-Wechsel und „Alle abspielen" ganze Auswahlen laden (bis zu
+ * 500 Titel), stand der laufende Titel oft dahinter, und nach einem Neuladen
+ * landete der Hörer beim ersten Titel statt bei seinem. Jetzt enthält der
+ * Ausschnitt immer den laufenden Titel, mit bis zu `history` Titeln davor.
+ *
+ * Liefert `[start, end)` als Positionen in der Liste.
+ */
+export function persistWindow(
+  length: number,
+  currentIndex: number,
+  max: number,
+  history = 10,
+): { start: number; end: number } {
+  if (length <= max) return { start: 0, end: Math.max(0, length) }
+  const current = currentIndex >= 0 && currentIndex < length ? currentIndex : 0
+  const start = Math.min(Math.max(0, current - history), length - max)
+  return { start, end: start + max }
+}

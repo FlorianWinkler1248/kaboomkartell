@@ -197,6 +197,11 @@ export default function CrowdControlSection() {
         cache: 'no-store',
       });
       const json = await res.json();
+      // Antwort für einen inzwischen verlassenen Channel verwerfen (30.11.2026):
+      // Nach dem Antippen eines Channels ohne Sendung und dem Rückwechsel konnte
+      // dessen späte Antwort (active:false) den frischen Stand überschreiben,
+      // und der Abschnitt blieb bis zum nächsten Abruf verschwunden.
+      if (ch !== channelRef.current) return null;
       if (json?.success) {
         const next = json.data as CrowdControlState;
         setState(next);

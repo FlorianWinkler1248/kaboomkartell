@@ -17,6 +17,7 @@ import { toGenre, genrePoolSlug } from '@/lib/constants';
 import { getAbsolutePath } from '@/lib/storage';
 import { tryGetMp3Duration } from '@/lib/mp3-duration';
 import { djCorsHeaders } from '@/lib/dj-cors';
+import { publishedAtOnCreate } from '@/lib/track-publish';
 
 /**
  * GET /api/tracks - Publizierte Tracks auflisten
@@ -219,6 +220,8 @@ export async function POST(request: NextRequest) {
           aiDisclosure: body.aiDisclosure || null,
           aiSource: body.aiSource || null,
           isPublic: body.isPublic === true,
+          // Öffentlich angelegt heißt jetzt veröffentlicht (lib/track-publish.ts).
+          publishedAt: publishedAtOnCreate(body.isPublic === true),
           duration: 0,
           artistId: scResult.data.artistId || session.user.id,
           uploaderId: session.user.id,
@@ -308,6 +311,9 @@ export async function POST(request: NextRequest) {
         aiDisclosure: aiDisclosure || null,
         aiSource: aiSource || null,
         isPublic: isPublic === true,
+        // Öffentlich hochgeladen heißt jetzt veröffentlicht; sonst stand der
+        // Track in der Bibliothek unter „Neu" ganz hinten (lib/track-publish.ts).
+        publishedAt: publishedAtOnCreate(isPublic === true),
         artistId: artistId || session.user.id,
         uploaderId: session.user.id,
         // Hybrid-Regel: ai_assisted trägt Boomy als Feature, Hauptkünstler

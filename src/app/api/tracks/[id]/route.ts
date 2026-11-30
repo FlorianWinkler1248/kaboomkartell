@@ -17,6 +17,7 @@ import { coverFieldsChanged, ensureTrackCover } from '@/lib/track-cover';
 import { auth } from '@/lib/auth';
 import { updateTrackSchema } from '@/lib/validations';
 import { slugify } from '@/lib/utils';
+import { publishedAtOnUpdate } from '@/lib/track-publish';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -112,6 +113,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     // Slug aktualisieren wenn Titel sich ändert
     const updateData: Record<string, unknown> = { ...result.data };
+    // Wird der Track öffentlich und hat noch kein publishedAt, bekommt er es
+    // jetzt; ein vorhandenes bleibt (lib/track-publish.ts).
+    Object.assign(updateData, publishedAtOnUpdate(existing, result.data.isPublic));
     // Hybrid-Regel: Wird der Track auf ai_assisted gestellt, trägt er Boomy
     // als Feature; ein schon gesetztes Featuring bleibt. Stand Boomy als
     // Hauptkünstler drin, übernimmt der Admin diese Rolle.

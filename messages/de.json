@@ -704,7 +704,7 @@
     },
     "mini": {
       "loading": "Lädt…",
-      "offAir": "OFF AIR — Sender wählen",
+      "offAir": "OFF AIR · Sender wählen",
       "regionLabel": "KaboomKartell Mini-Player",
       "tuneIn": "Einschalten",
       "chooseChannel": "Sender wählen",
@@ -718,9 +718,9 @@
     },
     "vote": {
       "markAura": "AURA+ vergeben",
-      "auraTitle": "AURA+ — feiere diesen Track",
+      "auraTitle": "AURA+: feiere diesen Track",
       "markSus": "SUS vergeben",
-      "susTitle": "SUS — als verdächtig melden",
+      "susTitle": "SUS: als verdächtig melden",
       "auraAnonTitle": "In deine Playlist speichern",
       "loginRequired": "Anmelden zum Abstimmen."
     },
@@ -750,6 +750,22 @@
       "moveUp": "{title} nach oben schieben",
       "moveDown": "{title} nach unten schieben",
       "remove": "{title} aus der Warteschlange entfernen"
+    },
+    "genres": {
+      "all": "Alle",
+      "label": "Genre im Player",
+      "play": "{genre} abspielen ({count})",
+      "error": "Nicht geladen"
+    },
+    "list": {
+      "open": "Liste öffnen",
+      "close": "Liste schließen",
+      "search": "Suchen",
+      "noMatches": "Keine Treffer"
+    },
+    "entry": {
+      "label": "PLAYER",
+      "open": "Player öffnen"
     },
     "autoSwitch": {
       "message": "{from} macht Pause. Wechsel zu {to} in",

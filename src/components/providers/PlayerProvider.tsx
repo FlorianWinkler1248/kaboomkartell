@@ -26,6 +26,7 @@ import { VOTING_CONFIG } from '@/lib/constants';
 import { pickAutoSwitchTarget, computeSwitchAtMs } from '@/lib/channel-autoswitch';
 import type { SyncStatus } from '@/lib/radio-sync-control';
 import { shallowEqualObject } from '@/lib/stable-state';
+import { persistWindow } from '@/lib/player-queue';
 import type { PlayerTrack } from '@/types';
 
 /**
@@ -42,6 +43,18 @@ import type { PlayerTrack } from '@/types';
  */
 export type PlaybackMode = 'radio' | 'player';
 
+export interface PlayTracksOptions {
+  /** Herkunft der Warteschlange, siehe `queueSource`. */
+  source?: string | null;
+}
+
+export interface ReplaceQueueOptions {
+  /** Neue Herkunft; ohne Angabe bleibt die bisherige. */
+  source?: string | null;
+  /** Nur tauschen, wenn genau dieser Titel noch läuft. */
+  expectedCurrentId?: string;
+}
+
 interface PlayerContextType {
   audio: UseAudioPlayerReturn;
   playlist: UsePlaylistReturn;
@@ -56,8 +69,27 @@ interface PlayerContextType {
   removeFromQueue: (trackId: string) => void;
   // Convenience-Methoden
   playTrackAtIndex: (index: number) => void;
-  /** ADR-041: Playlist ERSETZEN + sofort ab Index spielen (kein Stale-Read). */
-  playTracks: (tracks: PlayerTrack[], index?: number) => void;
+  /** ADR-041: Playlist ERSETZEN + sofort ab Index spielen (kein Stale-Read).
+   *  `options.source` merkt, woher die Warteschlange kommt (z.B. `genre:Tekno`);
+   *  ohne Angabe ist die Herkunft danach unbekannt (null). */
+  playTracks: (tracks: PlayerTrack[], index?: number, options?: PlayTracksOptions) => void;
+  /**
+   * Warteschlange austauschen, OHNE die Wiedergabe anzufassen (30.11.2026).
+   * Für das Nachladen einer ganzen Auswahl, nachdem schon ein Titel läuft: der
+   * laufende Titel muss in `tracks` vorkommen und bleibt der laufende. Mit
+   * `expectedCurrentId` greift der Tausch nur, wenn noch genau dieser Titel
+   * läuft (der Hörer kann inzwischen weitergeklickt haben). Liefert, ob
+   * getauscht wurde.
+   */
+  replaceQueue: (tracks: PlayerTrack[], options?: ReplaceQueueOptions) => boolean;
+  /** Herkunft der Warteschlange (z.B. `genre:Tekno`, `genre:` für alle), sonst null. */
+  queueSource: string | null;
+  /**
+   * In den Player wechseln, OHNE loszuspielen (30.11.2026, Sichtung Fund 6):
+   * der Titel liegt bereit, Play startet ihn. Ohne `tracks` die vorhandene
+   * Warteschlange am gemerkten Titel, sonst `tracks` ab `index`.
+   */
+  enterPlayer: (tracks?: PlayerTrack[], index?: number, options?: PlayTracksOptions) => void;
   handleTogglePlay: () => void;
   handleNext: () => void;
   handlePrev: () => void;
@@ -105,8 +137,10 @@ const DEFAULT_CHANNEL = 'phonk';
 /** Die einzigen echten Sender. Alles andere gehört nicht in die Channel-Auswahl. */
 const RADIO_CHANNELS: readonly string[] = ['phonk', 'hardtek'];
 const QUEUE_STORAGE_KEY = 'kbk_queue';
-/** Deckel gegen aufgeblähten localStorage — 200 Titel sind mehr als jede
- *  realistische Warteschlange und bleiben weit unter dem 5-MB-Limit. */
+/** Deckel gegen aufgeblähten localStorage: 200 Titel (rund 50 KB) bleiben weit
+ *  unter dem 5-MB-Limit. Längere Warteschlangen (Genre-Wechsel, „Alle
+ *  abspielen", bis 500 Titel) werden als Ausschnitt um den laufenden Titel
+ *  gespeichert (persistWindow), nicht als ihre ersten 200. */
 const QUEUE_STORAGE_MAX = 200;
 
 const PlayerContext = createContext<PlayerContextType | null>(null);
@@ -148,6 +182,15 @@ function useShallowStable<T extends object>(value: T): T {
 export default function PlayerProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const playlist = usePlaylist();
+  // Letzter Stand für Aufrufe nach einem await (replaceQueue).
+  const playlistRef = useRef(playlist);
+  playlistRef.current = playlist;
+  // Herkunft der Warteschlange (Genre-Reiter der Player-Leiste). Ändert sich
+  // nur beim Tausch der Warteschlange, nie im Sekundentakt.
+  const [queueSource, setQueueSource] = useState<string | null>(null);
+  // Liegt ein Titel nur bereit (enterPlayer)? Dann startet Play ihn über
+  // playTrackAtIndex: zählt als Wiedergabe und weckt den Analyser.
+  const cuedRef = useRef(false);
   // Refs für onTrackEnd-Callback (damit aktuelle Werte im Closure verfügbar sind)
   const radioModeRef = useRef(false);
   const radioHandleEndedRef = useRef<(() => void) | null>(null);
@@ -378,9 +421,11 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
         currentIndex?: number;
         shuffleEnabled?: boolean;
         repeatMode?: 'off' | 'all' | 'one';
+        source?: string | null;
       };
       if (!Array.isArray(stored.tracks) || stored.tracks.length === 0) return;
       restorePendingRef.current = true;
+      setQueueSource(typeof stored.source === 'string' ? stored.source : null);
       playlist.restoreQueue({
         tracks: stored.tracks.slice(0, QUEUE_STORAGE_MAX),
         currentIndex: stored.currentIndex ?? 0,
@@ -408,7 +453,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       // Lokal per Drag & Drop hinzugefügte Dateien fliegen raus: ihre
       // `blob:`-Adresse ist nach einem Reload ungültig, der Titel stünde als
       // stummer Eintrag in der Warteschlange.
-      const persistable = playlist.tracks.filter((t) => !t.isLocal).slice(0, QUEUE_STORAGE_MAX);
+      const persistable = playlist.tracks.filter((t) => !t.isLocal);
       if (persistable.length === 0) {
         window.localStorage.removeItem(QUEUE_STORAGE_KEY);
         return;
@@ -416,18 +461,21 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       // Der Zeiger muss auf denselben Titel zeigen wie vor dem Filtern —
       // sonst landet der Hörer nach dem Reload bei einem anderen Stück.
       const currentTrackId = playlist.tracks[playlist.currentIndex]?.id;
-      const currentIndex = Math.max(0, persistable.findIndex((t) => t.id === currentTrackId));
+      const currentInPersistable = persistable.findIndex((t) => t.id === currentTrackId);
+      // Höchstens QUEUE_STORAGE_MAX Titel, und zwar die um den laufenden herum.
+      const { start, end } = persistWindow(persistable.length, currentInPersistable, QUEUE_STORAGE_MAX);
       window.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify({
-        tracks: persistable,
-        currentIndex,
+        tracks: persistable.slice(start, end),
+        currentIndex: Math.max(0, currentInPersistable - start),
         shuffleEnabled: playlist.shuffleEnabled,
         repeatMode: playlist.repeatMode,
+        source: queueSource,
       }));
     } catch {
       // Speicher voll oder gesperrt (Privat-Modus) — kein Grund, irgendetwas
       // abzubrechen; die Warteschlange lebt dann nur für diese Sitzung.
     }
-  }, [playlist.tracks, playlist.currentIndex, playlist.shuffleEnabled, playlist.repeatMode]);
+  }, [playlist.tracks, playlist.currentIndex, playlist.shuffleEnabled, playlist.repeatMode, queueSource]);
 
   // Volume-Persistenz: jede Änderung in localStorage speichern (debounce-frei,
   // setItem ist billig). Beim nächsten Reload bleibt der Wert erhalten — auch
@@ -541,6 +589,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     (index: number) => {
       const track = playlistStable.tracks[index];
       if (!track) return;
+      cuedRef.current = false;
 
       // Wenn der User explizit einen Track wählt (z.B. von der Track-Detail-Page),
       // muss der Radio-Modus exiten — sonst überschreibt der Sync-Loop innerhalb
@@ -586,14 +635,16 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   // Radio-Modus weiterlaufen, obwohl die UI schon umgeschaltet hat. Hier
   // kommt der Track als Argument — kein Read aus dem State nötig.
   const playTracks = useCallback(
-    (tracks: PlayerTrack[], index: number = 0) => {
+    (tracks: PlayerTrack[], index: number = 0, options?: PlayTracksOptions) => {
       const track = tracks[index];
       if (!track) return;
+      cuedRef.current = false;
 
       if (radioStable.radioMode) {
         radioStable.exitRadioMode();
       }
 
+      setQueueSource(options?.source ?? null);
       playlistStable.setTracks(tracks);
       playlistStable.setCurrentIndex(index);
       playlistStable.markAsPlayed(track.id);
@@ -620,14 +671,63 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     [playlistStable, audioStable, radioStable, analyserStable]
   );
 
+  // Warteschlange tauschen, laufender Titel bleibt (siehe Typ-Kommentar).
+  // Liest den Stand über playlistRef: Aufrufer kommen nach einem await.
+  const replaceQueue = useCallback(
+    (tracks: PlayerTrack[], options?: ReplaceQueueOptions): boolean => {
+      const pl = playlistRef.current;
+      const currentId = pl.tracks[pl.currentIndex]?.id;
+      if (!currentId) return false;
+      if (options?.expectedCurrentId && options.expectedCurrentId !== currentId) return false;
+      const index = tracks.findIndex((t) => t.id === currentId);
+      if (index < 0) return false;
+      pl.restoreQueue({
+        tracks,
+        currentIndex: index,
+        shuffleEnabled: pl.shuffleEnabled,
+        repeatMode: pl.repeatMode,
+      });
+      if (options && 'source' in options) setQueueSource(options.source ?? null);
+      return true;
+    },
+    []
+  );
+
+  // In den Player ohne Wiedergabe (siehe Typ-Kommentar).
+  const enterPlayer = useCallback(
+    (tracks?: PlayerTrack[], index: number = 0, options?: PlayTracksOptions) => {
+      const pl = playlistRef.current;
+      let track: PlayerTrack | undefined;
+      if (tracks) {
+        track = tracks[index];
+        if (!track) return;
+        setQueueSource(options?.source ?? null);
+        pl.setTracks(tracks);
+        pl.setCurrentIndex(index);
+      } else {
+        const at = Math.max(0, pl.currentIndex);
+        track = pl.tracks[at];
+        if (!track) return;
+        pl.setCurrentIndex(at);
+      }
+      if (radioStable.radioMode) radioStable.exitRadioMode();
+      cuedRef.current = true;
+      if (track.isSoundcloud) audioStable.pause();
+      else audioStable.cue(track);
+    },
+    [radioStable, audioStable]
+  );
+
   // Toggle Play/Pause
   const handleTogglePlay = useCallback(() => {
-    if (!audioStable.currentTrack && playlistStable.tracks.length > 0) {
+    if (cuedRef.current && playlistStable.currentIndex >= 0) {
+      playTrackAtIndex(playlistStable.currentIndex);
+    } else if (!audioStable.currentTrack && playlistStable.tracks.length > 0) {
       playTrackAtIndex(0);
     } else {
       audioStable.togglePlay();
     }
-  }, [audioStable, playlistStable.tracks.length, playTrackAtIndex]);
+  }, [audioStable, playlistStable.tracks.length, playlistStable.currentIndex, playTrackAtIndex]);
 
   // Next
   const handleNext = useCallback(() => {
@@ -674,6 +774,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   const removeFromQueue = useCallback((trackId: string) => {
     const { removedWasCurrent, nowPlaying } = playlistStable.removeTrack(trackId);
     if (!removedWasCurrent) return;
+    cuedRef.current = false;
     if (nowPlaying) {
       playlistStable.markAsPlayed(nowPlaying.id);
       audioStable.play(nowPlaying);
@@ -759,6 +860,9 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     removeFromQueue,
     playTrackAtIndex,
     playTracks,
+    replaceQueue,
+    queueSource,
+    enterPlayer,
     handleTogglePlay,
     handleNext,
     handlePrev,
@@ -791,7 +895,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     analyser: analyserStable,
   }), [
     audioStable, playlistStable, playbackMode, returnToRadio, hasQueue, removeFromQueue,
-    playTrackAtIndex, playTracks, handleTogglePlay, handleNext, handlePrev,
+    playTrackAtIndex, playTracks, replaceQueue, queueSource, enterPlayer, handleTogglePlay, handleNext, handlePrev,
     activeSoundcloudTrack, listenedSeconds, showVotingDialog, dismissVotingDialog,
     onVoteSubmitted, radioStable, enterRadioModeWithAnalyser, selectedChannel,
     setSelectedChannel, autoSwitch, cancelAutoSwitch, confirmAutoSwitch, analyserStable,
