@@ -4,7 +4,9 @@
  * useKeyboardShortcuts Hook
  *
  * Globale Tastaturkürzel für den Audio-Player.
- * Aktiv auf allen Seiten, solange kein Input/Textarea fokussiert ist.
+ * Aktiv auf allen Seiten, solange kein Input/Textarea fokussiert ist und keine
+ * Klappe mit `data-kbk-shortcuts-off` offen ist (Player-Liste, Runde 2): dort
+ * gehören Buchstaben ins Suchfeld und Pfeile, Leertaste und Enter der Liste.
  *
  * Shortcuts:
  * - Space:       Play/Pause
@@ -72,6 +74,11 @@ export function useKeyboardShortcuts(
         tagName === 'select' ||
         target.isContentEditable
       ) {
+        return;
+      }
+
+      // Offene Klappe (z.B. Player-Liste) bedient die Tastatur selbst.
+      if (document.querySelector('[data-kbk-shortcuts-off]')) {
         return;
       }
 

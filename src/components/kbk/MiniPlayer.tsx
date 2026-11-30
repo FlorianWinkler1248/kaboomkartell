@@ -449,6 +449,68 @@ export default function MiniPlayer() {
     </button>
   );
 
+  /* AURA+: positives Vote. Breit in der Zeile, schmal (Runde 2) in der
+     Klappe „Mehr": dort macht er dem Player-Knopf in Zeile eins Platz.
+     Pulsierender Glow via .kbk-aura-glow, sobald der User eingeloggt ist. */
+  const auraButton = (className: string) => (
+    <button
+      type="button"
+      onClick={() => submitVote('aura')}
+      disabled={!canAura}
+      aria-label={t('vote.markAura')}
+      aria-pressed={auraActive}
+      title={canAura ? (session?.user ? t('vote.auraTitle') : t('vote.auraAnonTitle')) : t('vote.auraTitle')}
+      className={`${className}${session?.user ? ' kbk-aura-glow' : ''}`}
+      style={{
+        flexShrink: 0,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        padding: '6px 10px',
+        minWidth: 44,
+        minHeight: 44,
+        justifyContent: 'center',
+        background: auraActive ? '#3FCF4A' : 'rgba(10,11,12,0.82)',
+        color: auraActive ? '#0A0B0C' : (canAura ? '#3FCF4A' : 'rgba(63,207,74,0.35)'),
+        border: `1px solid ${canAura ? '#3FCF4A' : 'rgba(63,207,74,0.35)'}`,
+        fontFamily: 'var(--font-display)',
+        fontSize: 12,
+        fontWeight: 900,
+        letterSpacing: '0.1em',
+        cursor: canAura ? 'pointer' : 'not-allowed',
+        transition: 'all 0.15s',
+      }}
+    >
+      <PixelIcon name="auraPulse" size={16} alt="" />
+      <span className="kbk-aura-label" style={{ fontSize: 10 }}> AURA+</span>
+    </button>
+  );
+
+  /* Player-Knopf (nur schmal, Runde 2): der Einstieg in den Player steht am
+     Handy in Zeile eins statt hinter „Mehr". Nur Symbol, 44x44. */
+  const playerEntryButton = (
+    <button
+      type="button"
+      onClick={() => { void handleOpenPlayer(); }}
+      aria-label={t('entry.open')}
+      title={t('entry.open')}
+      className="kbk-mini-narrow kbk-mini-btn"
+      style={{
+        flexShrink: 0,
+        width: 44,
+        height: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'rgba(10,11,12,0.82)',
+        border: '1px solid #8B5CF6',
+        cursor: 'pointer',
+        padding: 0,
+      }}
+    >
+      <PixelIcon name="headphones" size={16} alt="" />
+    </button>
+  );
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: PULSE_KEYFRAMES }} />
@@ -476,6 +538,7 @@ export default function MiniPlayer() {
               }}
             >
               {myPlaylistButton('')}
+              {auraButton('kbk-mini-btn')}
               {session?.user && susButton}
               {volumeSlider('kbk-mini-more-volume', '100%')}
             </div>
@@ -870,42 +933,10 @@ export default function MiniPlayer() {
             )}
           </button>
 
-          {/* AURA+ — positives Vote. Mobile: nur Symbol, 44x44 Touch-Target.
-              Pulsierender Glow via .kbk-aura-glow — greift sobald der User
-              eingeloggt ist (auch ohne aktiven Track). Disabled-State bleibt
-              für Click-Logik gleich (kein Vote ohne Track), aber der
-              Button-Glow signalisiert "hier passiert was" als Marken-Element. */}
-          <button
-            type="button"
-            onClick={() => submitVote('aura')}
-            disabled={!canAura}
-            aria-label={t('vote.markAura')}
-            aria-pressed={auraActive}
-            title={canAura ? (session?.user ? t('vote.auraTitle') : t('vote.auraAnonTitle')) : t('vote.auraTitle')}
-            className={session?.user ? 'kbk-mini-btn kbk-aura-glow' : 'kbk-mini-btn'}
-            style={{
-              flexShrink: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '6px 10px',
-              minWidth: 44,
-              minHeight: 44,
-              justifyContent: 'center',
-              background: auraActive ? '#3FCF4A' : 'rgba(10,11,12,0.82)',
-              color: auraActive ? '#0A0B0C' : (canAura ? '#3FCF4A' : 'rgba(63,207,74,0.35)'),
-              border: `1px solid ${canAura ? '#3FCF4A' : 'rgba(63,207,74,0.35)'}`,
-              fontFamily: 'var(--font-display)',
-              fontSize: 12,
-              fontWeight: 900,
-              letterSpacing: '0.1em',
-              cursor: canAura ? 'pointer' : 'not-allowed',
-              transition: 'all 0.15s',
-            }}
-          >
-            <PixelIcon name="auraPulse" size={16} alt="" />
-            <span className="kbk-aura-label" style={{ fontSize: 10 }}> AURA+</span>
-          </button>
+          {/* AURA+ steht breit hier, schmal in der Klappe „Mehr"; an seiner
+              Stelle steht schmal der Player-Knopf. */}
+          <span className="kbk-mini-wide">{auraButton('kbk-mini-btn')}</span>
+          {playerEntryButton}
 
           {/* SUS braucht ein Konto; Gäste sehen den gesperrten Knopf nicht
               (Sichtung Fund 9). */}

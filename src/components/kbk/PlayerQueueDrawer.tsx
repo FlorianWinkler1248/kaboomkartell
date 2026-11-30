@@ -21,6 +21,11 @@
  *    Verschiebe-Knöpfe (Nachbarn im Filter sind keine Nachbarn in der Liste).
  *  - Schließen per Knopf, Escape und Antippen daneben; der Fokus bleibt in der
  *    Klappe, solange sie offen ist.
+ *  - Runde 2: deckender Grund in der Hausfarbe. Am Desktop (feiner Zeiger)
+ *    liegt der Fokus beim Öffnen im Suchfeld, am Handy auf dem laufenden
+ *    Titel (keine aufspringende Tastatur). Solange die Klappe offen ist,
+ *    ruhen die globalen Tastenkürzel des Players (`data-kbk-shortcuts-off`);
+ *    Pfeil hoch/runter wandert durch die Titel, Enter spielt.
  *  - Lange Listen (bis 500 Titel): jede Zeile trägt `content-visibility: auto`,
  *    der Browser zeichnet nur, was zu sehen ist. Die Zeilen selbst entstehen
  *    nur neu, wenn sich Liste, laufender Titel oder Suche ändern, nicht bei
@@ -51,6 +56,7 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   // Tippen bleibt flüssig, auch wenn 500 Zeilen gefiltert werden.
   const deferredQuery = useDeferredValue(query);
@@ -71,9 +77,9 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
   }, [onClose]);
 
-  // Beim Öffnen: laufenden Titel in die Mitte rollen und den Fokus darauf
-  // setzen. Bewusst nicht ins Suchfeld: am Handy klappte sonst sofort die
-  // Tastatur auf und verdeckte die Liste.
+  // Beim Öffnen: laufenden Titel in die Mitte rollen. Fokus am Desktop ins
+  // Suchfeld (wer lostippt, sucht), am Handy auf den laufenden Titel: dort
+  // klappte sonst sofort die Tastatur auf und verdeckte die Liste.
   useLayoutEffect(() => {
     const list = listRef.current;
     const current = list?.querySelector<HTMLElement>('[aria-current="true"]');
@@ -81,7 +87,9 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
       const row = current.closest('li') ?? current;
       list.scrollTop = row.offsetTop - list.clientHeight / 2 + row.offsetHeight / 2;
     }
-    const first = current ?? dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+    const finePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+    const search = finePointer ? searchRef.current : null;
+    const first = search ?? current ?? dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus({ preventScroll: true });
     // Nur beim Öffnen.
   }, []);
@@ -93,6 +101,27 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
         e.preventDefault();
         e.stopPropagation();
         onClose({ restoreFocus: true });
+        return;
+      }
+      // Pfeil hoch/runter: von Titel zu Titel, aus dem Suchfeld in die Liste.
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && listRef.current) {
+        const rowsInList = Array.from(listRef.current.querySelectorAll<HTMLElement>('[data-kbk-row]'));
+        if (rowsInList.length === 0) return;
+        const at = rowsInList.indexOf(document.activeElement as HTMLElement);
+        let next: HTMLElement | undefined;
+        if (at === -1) {
+          if (e.key !== 'ArrowDown' || document.activeElement !== searchRef.current) return;
+          next = rowsInList[0];
+        } else if (e.key === 'ArrowDown') {
+          next = rowsInList[Math.min(at + 1, rowsInList.length - 1)];
+        } else if (at === 0 && searchRef.current) {
+          next = searchRef.current;
+        } else {
+          next = rowsInList[Math.max(at - 1, 0)];
+        }
+        e.preventDefault();
+        next.focus();
+        next.scrollIntoView({ block: 'nearest' });
         return;
       }
       if (e.key !== 'Tab' || !dialogRef.current) return;
@@ -157,6 +186,7 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
             <button
               type="button"
               onClick={() => playTrackAtIndex(index)}
+              data-kbk-row=""
               aria-current={isCurrent ? 'true' : undefined}
               style={{
                 flex: 1,
@@ -282,9 +312,11 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
       aria-modal="true"
       aria-labelledby={titleId}
       onKeyDown={onKeyDown}
+      data-kbk-shortcuts-off=""
       style={{
         position: 'relative',
         zIndex: 10,
+        background: 'var(--kbk-black)',
         maxWidth: 1400,
         margin: '0 auto',
         borderBottom: `1px solid ${accent}33`,
@@ -321,6 +353,7 @@ export default function PlayerQueueDrawer({ accent, onClose }: PlayerQueueDrawer
           <label style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
             <PixelIcon name="search" size={16} alt="" />
             <input
+              ref={searchRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}

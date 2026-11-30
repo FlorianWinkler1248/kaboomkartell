@@ -28,6 +28,26 @@ export function pickAutoSwitchTarget(
   return channels.find((c) => c !== selected && scheduled.includes(c)) ?? null
 }
 
+/** Senderwahl beim Start der Seite (Runde 2).
+ *
+ *  Ein Besucher, der beim Laden auf einem Sender landet, der gerade nicht sendet
+ *  (gespeichert oder Standard PHONK), soll nicht erst OFF AIR und einen Countdown
+ *  sehen: sendet ein anderer, wird sofort und ohne Hinweis dorthin gewechselt.
+ *  Hat der Besucher schon selbst gewählt, entscheidet er; dann ist der Start erledigt.
+ *
+ *  `settled` heißt: die Startwahl ist abgeschlossen (danach gilt der Auto-Switch
+ *  mit Hinweis). Solange der Server `scheduled` nicht geliefert hat, bleibt sie offen. */
+export function pickBootChannel(
+  selected: string,
+  scheduled: readonly string[] | null,
+  userChose: boolean,
+  channels: readonly string[] = AUTO_SWITCH_CHANNELS,
+): { settled: boolean; target: string | null } {
+  if (userChose) return { settled: true, target: null }
+  if (!scheduled) return { settled: false, target: null }
+  return { settled: true, target: pickAutoSwitchTarget(selected, scheduled, channels) }
+}
+
 /** Zeitpunkt des Wechsels (Server-Zeit, ms).
  *
  *  Läuft im eigenen Channel noch der letzte Titel, wird spätestens an dessen Ende

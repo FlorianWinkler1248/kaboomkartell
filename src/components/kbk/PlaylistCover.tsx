@@ -15,9 +15,11 @@ interface Props {
   previewCovers: string[];
   /** Kantenlänge der Anzeige in CSS-Pixeln (für die Bildgröße). */
   px: number;
+  /** Sofort laden statt verzögert: nur für Cover im ersten Bild (Runde 2). */
+  eager?: boolean;
 }
 
-export default function PlaylistCover({ name, coverUrl, previewCovers, px }: Props) {
+export default function PlaylistCover({ name, coverUrl, previewCovers, px, eager = false }: Props) {
   const empty = (
     <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <IcoTrack size={Math.max(24, Math.round(px / 4))} style={{ opacity: 0.3 }} />
@@ -28,6 +30,7 @@ export default function PlaylistCover({ name, coverUrl, previewCovers, px }: Pro
     return (
       <SafeImg
         px={px}
+        eager={eager}
         src={coverUrl}
         alt={name}
         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -46,6 +49,7 @@ export default function PlaylistCover({ name, coverUrl, previewCovers, px }: Pro
         {previewCovers.slice(0, 4).map((cover, i) => (
           <SafeImg
             px={Math.ceil(px / 2)}
+            eager={eager}
             key={i}
             src={cover}
             alt=""
@@ -61,6 +65,7 @@ export default function PlaylistCover({ name, coverUrl, previewCovers, px }: Pro
     return (
       <SafeImg
         px={px}
+        eager={eager}
         src={previewCovers[0]}
         alt={name}
         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}

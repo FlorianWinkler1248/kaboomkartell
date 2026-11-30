@@ -23,7 +23,7 @@ import { useMediaSession } from '@/hooks/useMediaSession';
 import { useRadioSync } from '@/hooks/useRadioSync';
 import { useAudioAnalyser, type UseAudioAnalyserReturn } from '@/hooks/useAudioAnalyser';
 import { VOTING_CONFIG } from '@/lib/constants';
-import { pickAutoSwitchTarget, computeSwitchAtMs } from '@/lib/channel-autoswitch';
+import { pickAutoSwitchTarget, pickBootChannel, computeSwitchAtMs } from '@/lib/channel-autoswitch';
 import type { SyncStatus } from '@/lib/radio-sync-control';
 import { shallowEqualObject } from '@/lib/stable-state';
 import { persistWindow } from '@/lib/player-queue';
@@ -255,6 +255,19 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     }
   }, []);
 
+  // Startwahl (Runde 2): bis der erste Sendeplan da ist, darf ein Sender ohne
+  // laufendes Set still gegen einen sendenden getauscht werden. Wählt der
+  // Besucher vorher selbst, gilt seine Wahl. Erst danach greift der Auto-Switch
+  // mit Hinweis und Countdown.
+  const [bootChannelSettled, setBootChannelSettled] = useState(false);
+  const userChoseChannelRef = useRef(false);
+  // Für den Context: Wahl durch den Besucher (Sender-Reiter).
+  const selectChannelByUser = useCallback((c: string) => {
+    userChoseChannelRef.current = true;
+    setBootChannelSettled(true);
+    setSelectedChannel(c);
+  }, [setSelectedChannel]);
+
   // === Radio-Modus (Radio Sync v2 / „The Conductor") ===
   const radio = useRadioSync(
     audio.play,
@@ -309,7 +322,16 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   const [autoSwitch, setAutoSwitch] = useState<{ target: string; switchAtMs: number } | null>(null);
   // Vom Hörer abgebrochen: gilt, bis der eigene Channel wieder sendet oder er selbst wechselt.
   const autoSwitchDismissedRef = useRef(false);
-  const autoSwitchTarget = radio.radioMode
+  const scheduledChannels = radio.scheduledChannels;
+  useEffect(() => {
+    if (bootChannelSettled || !channelRestored) return;
+    const boot = pickBootChannel(selectedChannel, scheduledChannels, userChoseChannelRef.current);
+    if (!boot.settled) return;
+    if (boot.target) setSelectedChannel(boot.target);
+    setBootChannelSettled(true);
+  }, [bootChannelSettled, channelRestored, selectedChannel, scheduledChannels, setSelectedChannel]);
+
+  const autoSwitchTarget = radio.radioMode && bootChannelSettled
     ? pickAutoSwitchTarget(selectedChannel, radio.scheduledChannels)
     : null;
   const getServerNow = radio.getServerNow;
@@ -886,7 +908,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     exitRadioMode: radioStable.exitRadioMode,
     // Channel-Steuerung
     selectedChannel,
-    setSelectedChannel,
+    setSelectedChannel: selectChannelByUser,
     activeChannels: radioStable.activeChannels,
     autoSwitch,
     cancelAutoSwitch,
@@ -898,7 +920,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
     playTrackAtIndex, playTracks, replaceQueue, queueSource, enterPlayer, handleTogglePlay, handleNext, handlePrev,
     activeSoundcloudTrack, listenedSeconds, showVotingDialog, dismissVotingDialog,
     onVoteSubmitted, radioStable, enterRadioModeWithAnalyser, selectedChannel,
-    setSelectedChannel, autoSwitch, cancelAutoSwitch, confirmAutoSwitch, analyserStable,
+    selectChannelByUser, autoSwitch, cancelAutoSwitch, confirmAutoSwitch, analyserStable,
   ]);
 
   return (

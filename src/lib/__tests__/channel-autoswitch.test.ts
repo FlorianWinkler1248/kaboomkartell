@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   pickAutoSwitchTarget,
+  pickBootChannel,
   computeSwitchAtMs,
   formatCountdown,
   AUTO_SWITCH_SILENT_MS,
@@ -27,6 +28,30 @@ describe('channel-autoswitch — pickAutoSwitchTarget', () => {
   it('bleibt, wenn der Server das Feld nicht liefert oder der Channel fremd ist', () => {
     expect(pickAutoSwitchTarget('phonk', null)).toBeNull()
     expect(pickAutoSwitchTarget('live', ['phonk'])).toBeNull()
+  })
+})
+
+describe('channel-autoswitch — pickBootChannel', () => {
+  it('Erstbesuch: Standard PHONK off air, TEKNO sendet, also sofort TEKNO', () => {
+    expect(pickBootChannel('phonk', ['hardtek'], false)).toEqual({ settled: true, target: 'hardtek' })
+  })
+
+  it('gespeicherter Sender off air, der andere sendet: sofort wechseln', () => {
+    expect(pickBootChannel('hardtek', ['phonk'], false)).toEqual({ settled: true, target: 'phonk' })
+  })
+
+  it('bleibt, wenn der gewählte Sender sendet oder keiner sendet', () => {
+    expect(pickBootChannel('phonk', ['phonk', 'hardtek'], false)).toEqual({ settled: true, target: null })
+    expect(pickBootChannel('phonk', [], false)).toEqual({ settled: true, target: null })
+  })
+
+  it('wartet, solange der Server den Sendeplan nicht geliefert hat', () => {
+    expect(pickBootChannel('phonk', null, false)).toEqual({ settled: false, target: null })
+  })
+
+  it('bewusste Wahl des Besuchers gilt, auch wenn der Sender nicht sendet', () => {
+    expect(pickBootChannel('phonk', ['hardtek'], true)).toEqual({ settled: true, target: null })
+    expect(pickBootChannel('phonk', null, true)).toEqual({ settled: true, target: null })
   })
 })
 

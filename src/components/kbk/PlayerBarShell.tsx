@@ -82,35 +82,44 @@ export default function PlayerBarShell({
         overflow: 'hidden',
       }}
     >
-      {/* Visualizer deckt exakt die zentrierte Content-Box ab — sonst quillt er
-          auf breiten Bildschirmen seitlich aus dem Inhalt heraus. */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '100%',
-          maxWidth: 1400,
-          pointerEvents: 'none',
-        }}
-      >
-        <RadioVisualizer
-          variant="bar"
-          accentColor={accent}
-          secondaryColor={visualizerColor}
-          opacity={BAR_VISUALIZER_OPACITY}
-          isPlaying={isPlaying}
-          isAudible={isAudible}
-          bpm={bpm}
-          getFrequencyData={getFrequencyData}
-        />
+      {/* Klappen über der Bedienzeile (Liste, Mehr, Genre): deckender Grund in
+          der Hausfarbe und außerhalb der Visualizer-Fläche. Vorher lag der
+          Visualizer über die ganze Leiste und schien durch die Liste. */}
+      {above && (
+        <div style={{ position: 'relative', zIndex: 1, background: 'var(--kbk-black)' }}>
+          {above}
+        </div>
+      )}
+      {/* Der Visualizer bleibt auf die Bedienzeile beschränkt. */}
+      <div style={{ position: 'relative' }}>
+        {/* Visualizer deckt exakt die zentrierte Content-Box ab — sonst quillt er
+            auf breiten Bildschirmen seitlich aus dem Inhalt heraus. */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '100%',
+            maxWidth: 1400,
+            pointerEvents: 'none',
+          }}
+        >
+          <RadioVisualizer
+            variant="bar"
+            accentColor={accent}
+            secondaryColor={visualizerColor}
+            opacity={BAR_VISUALIZER_OPACITY}
+            isPlaying={isPlaying}
+            isAudible={isAudible}
+            bpm={bpm}
+            getFrequencyData={getFrequencyData}
+          />
+        </div>
+        {children}
       </div>
-
-      {above}
-      {children}
     </div>
   );
 }

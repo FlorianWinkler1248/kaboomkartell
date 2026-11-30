@@ -188,9 +188,8 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             textTransform: 'uppercase',
           }}
         >
-          <span style={{ color: '#3FCF4A', textShadow: '0 0 24px #3FCF4A' }}>
-            {playlist.name}
-          </span>
+          {/* Weiß wie die Überschriften der übrigen Seiten (Runde 2, vorher grün leuchtend). */}
+          {playlist.name}
         </h1>
 
         {/* Hero-Card: Cover + Info + Play-All */}
@@ -222,6 +221,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
               coverUrl={playlist.coverUrl}
               previewCovers={previewCovers}
               px={192}
+              eager
             />
           </div>
 
@@ -451,8 +451,10 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                       justifyContent: 'center',
                     }}
                   >
+                    {/* Die ersten Zeilen stehen im ersten Bild: sofort laden. */}
                     <SafeImg
                       px={40}
+                      eager={index < 4}
                       src={track.coverUrl || track.soundcloudArtwork}
                       alt=""
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}

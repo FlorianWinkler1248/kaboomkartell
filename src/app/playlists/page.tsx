@@ -92,7 +92,10 @@ function typeColor(type: string): string {
 }
 
 // Einzelne Playlist-Karte — von Showcase-Zone UND regulärem Grid genutzt (DRY).
-function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: PlaylistsT }) {
+/** So viele Karten stehen im ersten Bild; ihre Cover laden sofort. */
+const FIRST_VIEW_CARDS = 4;
+
+function PlaylistCard({ playlist, t, eager = false }: { playlist: PlaylistCardData; t: PlaylistsT; eager?: boolean }) {
   const c = typeColor(playlist.type);
   // Typ-Etikett: Mensch-Tag, ein Wort je Rotation, sonst keins.
   const typeKey = PLAYLIST_TYPE_KEYS[playlist.type];
@@ -131,6 +134,7 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
             coverUrl={playlist.coverUrl}
             previewCovers={playlist.previewCovers}
             px={256}
+            eager={eager}
           />
         </div>
 
@@ -310,8 +314,9 @@ export default async function PlaylistsPage() {
           </div>
           {/* Kartenraster linksbündig wie die übrigen Seiten (Fund 40). */}
           <div className="kbk-karten-raster">
-            {showcasePlaylists.map((playlist) => (
-              <PlaylistCard key={playlist.id} playlist={playlist} t={t} />
+            {/* Die ersten vier Karten stehen im ersten Bild: Cover sofort laden. */}
+            {showcasePlaylists.map((playlist, i) => (
+              <PlaylistCard key={playlist.id} playlist={playlist} t={t} eager={i < FIRST_VIEW_CARDS} />
             ))}
           </div>
         </div>
@@ -343,8 +348,13 @@ export default async function PlaylistsPage() {
       ) : (
         regularPlaylists.length > 0 && (
           <div className="kbk-karten-raster" style={{ marginTop: 28 }}>
-            {regularPlaylists.map((playlist) => (
-              <PlaylistCard key={playlist.id} playlist={playlist} t={t} />
+            {regularPlaylists.map((playlist, i) => (
+              <PlaylistCard
+                key={playlist.id}
+                playlist={playlist}
+                t={t}
+                eager={showcasePlaylists.length + i < FIRST_VIEW_CARDS}
+              />
             ))}
           </div>
         )
