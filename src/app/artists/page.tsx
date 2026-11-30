@@ -7,6 +7,7 @@ import { isBotUser, BOOMY_CONFIG, normalizeGenre, genreAccent } from '@/lib/cons
 import ArtistHoverCard, { type CardTag } from '@/components/artists/ArtistHoverCard';
 import { ArtistsLiveStreamCard } from '@/components/twitch/ArtistsLiveStreamCard';
 import { SafeImg } from '@/components/ui/SafeImg';
+import { NEWEST_TRACK_ORDER } from '@/lib/track-order';
 
 /**
  * /artists — die Seite des Packs (Umbau 29.11.2026).
@@ -87,7 +88,8 @@ async function loadArtists() {
   // Hörprobe: neuester öffentlicher LOCAL-Track je Artist.
   const snippets = await prisma.track.findMany({
     where: { artistId: { in: users.map((u) => u.id) }, isPublic: true, trackType: 'LOCAL' },
-    orderBy: { publishedAt: 'desc' },
+    // Neueste zuerst, Gleichstand und leeres publishedAt über createdAt (lib/track-order.ts).
+    orderBy: NEWEST_TRACK_ORDER,
     distinct: ['artistId'],
     select: { id: true, artistId: true },
   });

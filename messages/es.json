@@ -747,6 +747,22 @@
       "moveDown": "Bajar {title}",
       "remove": "Quitar {title} de la cola"
     },
+    "genres": {
+      "all": "Todo",
+      "label": "Género en el reproductor",
+      "play": "Reproducir {genre} ({count})",
+      "error": "No cargado"
+    },
+    "list": {
+      "open": "Abrir la lista",
+      "close": "Cerrar la lista",
+      "search": "Buscar",
+      "noMatches": "Sin resultados"
+    },
+    "entry": {
+      "label": "REPRODUCTOR",
+      "open": "Abrir el reproductor"
+    },
     "autoSwitch": {
       "message": "{from} hace una pausa. Cambio a {to} en",
       "cancel": "Cancelar",

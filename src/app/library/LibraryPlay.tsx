@@ -10,23 +10,70 @@
  * Pattern: EIN Queue-Context pro Seite (die 25 sichtbaren LOCAL-Tracks,
  * einmal serialisiert), SSR-Zeilen bleiben Server-Markup — nur der Button
  * pro Zeile ist Client. Wiedergabe über playTracks() (kein Stale-Read).
+ *
+ * 30.11.2026: Die Warteschlange ist die ganze gefilterte Auswahl, nicht mehr
+ * nur die sichtbare Seite. Der Klick spielt sofort aus der Seite (noch in der
+ * Klick-Geste, Autoplay-Regeln am Handy); die ganze Auswahl kommt über
+ * /api/player/queue nach und ersetzt die Warteschlange, ohne den laufenden
+ * Titel anzufassen (replaceQueue). Klickt der Hörer inzwischen woanders hin,
+ * bleibt es bei dessen Wahl.
  */
 
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext, useMemo } from 'react';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { PixelIcon } from '@/components/kbk/icons';
+import { fetchPlayerQueue } from '@/lib/player-queue-client';
 import type { PlayerTrack } from '@/types';
 
-const QueueCtx = createContext<PlayerTrack[]>([]);
+interface LibraryQueueValue {
+  /** Abspielbare Tracks der sichtbaren Seite. */
+  tracks: PlayerTrack[];
+  /** Suchparameter der ganzen Auswahl für /api/player/queue. */
+  query: string;
+  /** Anzahl der Tracks, die „Alle abspielen" spielt. */
+  total: number;
+  /** Erster Track der ganzen Auswahl (auf Seite 2 und weiter nicht sichtbar). */
+  first: PlayerTrack | null;
+}
+
+const QueueCtx = createContext<LibraryQueueValue>({ tracks: [], query: '', total: 0, first: null });
 
 export function LibraryQueue({
   tracks,
+  query,
+  total,
+  first,
   children,
-}: {
-  tracks: PlayerTrack[];
-  children: React.ReactNode;
-}) {
-  return <QueueCtx.Provider value={tracks}>{children}</QueueCtx.Provider>;
+}: LibraryQueueValue & { children: React.ReactNode }) {
+  const value = useMemo(() => ({ tracks, query, total, first }), [tracks, query, total, first]);
+  return <QueueCtx.Provider value={value}>{children}</QueueCtx.Provider>;
+}
+
+/**
+ * Spielt sofort aus `immediate` und lädt danach die ganze Auswahl als
+ * Warteschlange nach. Fehlt das Netz, bleibt die Seite die Warteschlange.
+ */
+function usePlayFromSelection() {
+  const { query } = useContext(QueueCtx);
+  const { playTracks, replaceQueue } = usePlayer();
+  return useCallback(
+    (immediate: PlayerTrack[], index: number) => {
+      const track = immediate[index];
+      if (!track) return;
+      playTracks(immediate, index);
+      void (async () => {
+        try {
+          const { tracks } = await fetchPlayerQueue(query);
+          // Einen Takt warten, bis der Player den Klick übernommen hat.
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          replaceQueue(tracks, { expectedCurrentId: track.id });
+        } catch {
+          // Die Seite bleibt die Warteschlange.
+        }
+      })();
+    },
+    [query, playTracks, replaceQueue]
+  );
 }
 
 /** Play-/Pause-Button einer Library-Zeile (Queue = sichtbare Seite). */
@@ -39,8 +86,9 @@ export function LibraryRowPlay({
   playLabel: string;
   pauseLabel: string;
 }) {
-  const queue = useContext(QueueCtx);
-  const { playTracks, audio } = usePlayer();
+  const { tracks: queue } = useContext(QueueCtx);
+  const { audio } = usePlayer();
+  const playFromSelection = usePlayFromSelection();
   const track = queue[index];
   const isCurrent = !!track && audio.currentTrack?.id === track.id;
   const isPlaying = isCurrent && audio.isPlaying;
@@ -52,7 +100,7 @@ export function LibraryRowPlay({
     } else if (isCurrent) {
       audio.resume();
     } else {
-      playTracks(queue, index);
+      playFromSelection(queue, index);
     }
   };
 
@@ -99,16 +147,19 @@ export function LibraryRowPlay({
   );
 }
 
-/** „Alle abspielen" über der Liste: Symbol plus Anzahl, das Wort steht in aria-label und title. */
+/** „Alle abspielen" über der Liste: Symbol plus Anzahl der ganzen Auswahl,
+ *  das Wort steht in aria-label und title. */
 export function LibraryPlayAll({ label }: { label: string }) {
-  const queue = useContext(QueueCtx);
-  const { playTracks } = usePlayer();
-  if (queue.length === 0) return null;
+  const { tracks: queue, total, first } = useContext(QueueCtx);
+  const playFromSelection = usePlayFromSelection();
+  if (!first || total === 0) return null;
+  // Seite 1: die Seite beginnt mit dem ersten Track der Auswahl.
+  const immediate = queue[0]?.id === first.id ? queue : [first];
   return (
     <button
       type="button"
-      onClick={() => playTracks(queue, 0)}
-      aria-label={`${label} (${queue.length})`}
+      onClick={() => playFromSelection(immediate, 0)}
+      aria-label={`${label} (${total})`}
       title={label}
       style={{
         display: 'inline-flex',
@@ -128,7 +179,7 @@ export function LibraryPlayAll({ label }: { label: string }) {
       }}
     >
       <PixelIcon name="play" size={16} alt="" />
-      {queue.length}
+      {total}
     </button>
   );
 }

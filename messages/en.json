@@ -700,7 +700,7 @@
     },
     "mini": {
       "loading": "Loading…",
-      "offAir": "OFF AIR — pick a channel",
+      "offAir": "OFF AIR · pick a channel",
       "regionLabel": "KaboomKartell mini player",
       "tuneIn": "Tune in",
       "chooseChannel": "Choose channel",
@@ -714,9 +714,9 @@
     },
     "vote": {
       "markAura": "Mark AURA+",
-      "auraTitle": "AURA+ — celebrate this track",
+      "auraTitle": "AURA+: celebrate this track",
       "markSus": "Mark SUS",
-      "susTitle": "SUS — flag as suspicious",
+      "susTitle": "SUS: flag as suspicious",
       "auraAnonTitle": "Save to your playlist",
       "loginRequired": "Login required to vote"
     },
@@ -746,6 +746,22 @@
       "moveUp": "Move {title} up",
       "moveDown": "Move {title} down",
       "remove": "Remove {title} from the queue"
+    },
+    "genres": {
+      "all": "All",
+      "label": "Genre in the player",
+      "play": "Play {genre} ({count})",
+      "error": "Not loaded"
+    },
+    "list": {
+      "open": "Open list",
+      "close": "Close list",
+      "search": "Search",
+      "noMatches": "No matches"
+    },
+    "entry": {
+      "label": "PLAYER",
+      "open": "Open the player"
     },
     "autoSwitch": {
       "message": "{from} is taking a break. Switching to {to} in",

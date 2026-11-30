@@ -1,21 +1,28 @@
 import DanceSprite from '@/components/kbk/DanceSprite';
 import MusicTabs from '@/components/kbk/MusicTabs';
 import prisma from '@/lib/db'
-import { genreDbValues, normalizeGenre } from '@/lib/constants'
+import { normalizeGenre } from '@/lib/constants'
 import { formatTime } from '@/lib/utils'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import type { Prisma } from '@/generated/prisma/client'
 import { SectionTitle } from '@/components/kbk/SectionTitle'
 import { IcoTrack, PixelIcon } from '@/components/kbk/icons'
 import LibraryFilters from './LibraryFilters'
 import { SafeImg } from '@/components/ui/SafeImg'
 import { LibraryQueue, LibraryRowPlay, LibraryPlayAll } from './LibraryPlay'
 import { formatArtistDisplay, trackTag } from '@/lib/track-display'
-import { PUBLIC_HUMAN_TRACK_WHERE, humanFilterActive, showHumanContent } from '@/lib/human-tracks'
+import { humanFilterActive, showHumanContent } from '@/lib/human-tracks'
 import { countPublicHumanTracks } from '@/lib/human-tracks-db'
-import type { PlayerTrack } from '@/types'
+import {
+  libraryOrderBy,
+  libraryQueueQuery,
+  libraryWhere,
+  parseLibrarySort,
+  PLAYABLE_TRACK_WHERE,
+  type LibraryFilter,
+} from '@/lib/library-query'
+import { PLAYER_QUEUE_MAX, PLAYER_TRACK_SELECT, toPlayerTrack } from '@/lib/player-queue-data'
 
 // next-intl-Translator-Typ für die Pagination-Sub-Component (library-Namespace).
 type LibraryT = Awaited<ReturnType<typeof getTranslations<'library'>>>;
@@ -59,28 +66,6 @@ function genreColor(genre: string | null): string {
   return '#3FCF4A'
 }
 
-type SortKey = 'newest' | 'oldest' | 'alphabetical' | 'plays';
-
-function parseSort(s: string | undefined): SortKey {
-  if (s === 'oldest' || s === 'alphabetical' || s === 'plays') return s;
-  return 'newest';
-}
-
-function buildOrderBy(sort: SortKey): Prisma.TrackOrderByWithRelationInput {
-  switch (sort) {
-    case 'oldest':
-      // Tracks ohne publishedAt ans Ende, sonst alt nach jung asc
-      return { publishedAt: { sort: 'asc', nulls: 'last' } };
-    case 'alphabetical':
-      return { title: 'asc' };
-    case 'plays':
-      return { playCount: 'desc' };
-    case 'newest':
-    default:
-      return { publishedAt: { sort: 'desc', nulls: 'last' } };
-  }
-}
-
 export default async function LibraryPage({
   searchParams,
 }: {
@@ -95,7 +80,7 @@ export default async function LibraryPage({
   };
 
   const page = Math.max(1, parseInt(pickStr('page') || '1', 10) || 1);
-  const sort = parseSort(pickStr('sort'));
+  const sort = parseLibrarySort(pickStr('sort'));
   // Normalisiert: alte Links mit ?genre=Hardtek landen auf Tekno.
   const genre = normalizeGenre(pickStr('genre'));
   const poolSlug = pickStr('pool');
@@ -103,25 +88,13 @@ export default async function LibraryPage({
   const publicHumanCount = await countPublicHumanTracks();
   const humanOnly = humanFilterActive(pickStr('human'), publicHumanCount);
 
-  // Where-Clause aus Filter-Params bauen
-  const where: Prisma.TrackWhereInput = {
-    isPublic: true,
-    // Neuer Wert und Altwert („Tekno" findet auch noch „Hardtek"-Zeilen).
-    ...(genre && { genre: { in: genreDbValues(genre) } }),
-    ...(artistUsername && {
-      OR: [
-        { artist: { username: artistUsername } },
-        { featuringArtist: { username: artistUsername } },
-      ],
-    }),
-    ...(poolSlug && {
-      poolTracks: { some: { pool: { slug: poolSlug } } },
-    }),
-    ...(humanOnly && PUBLIC_HUMAN_TRACK_WHERE),
-  };
+  // Where-Clause aus Filter-Params bauen (dieselbe wie /api/player/queue)
+  const filter: LibraryFilter = { genre, pool: poolSlug, artist: artistUsername, humanOnly };
+  const where = libraryWhere(filter);
+  const playableWhere = { AND: [where, PLAYABLE_TRACK_WHERE] };
 
   // Filter-Optionen + Tracks parallel laden
-  const [tracks, totalCount, genreGroups, allPools, allArtists] = await Promise.all([
+  const [tracks, totalCount, playableCount, firstPlayable, genreGroups, allPools, allArtists] = await Promise.all([
     prisma.track.findMany({
       where,
       include: {
@@ -130,11 +103,15 @@ export default async function LibraryPage({
         // ADR-041: Profil-Name externer Künstler (Anzeige-Priorität)
         artistProfile: { select: { name: true } },
       },
-      orderBy: buildOrderBy(sort),
+      orderBy: libraryOrderBy(sort),
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
     prisma.track.count({ where }),
+    // „Alle abspielen": wie viele Tracks der ganzen Auswahl der Player spielt,
+    // und mit welchem er beginnt (auch auf Seite 2 und weiter).
+    prisma.track.count({ where: playableWhere }),
+    prisma.track.findFirst({ where: playableWhere, select: PLAYER_TRACK_SELECT, orderBy: libraryOrderBy(sort) }),
     // Genres mit Track-Anzahl (nur öffentliche)
     prisma.track.groupBy({
       by: ['genre'],
@@ -173,20 +150,13 @@ export default async function LibraryPage({
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const hasActiveFilters = !!(genre || poolSlug || artistUsername || humanOnly || sort !== 'newest');
 
-  // Direkte Wiedergabe (ADR-041-Nachschlag): Queue = die sichtbaren LOCAL-
-  // Tracks dieser Seite, EINMAL serialisiert (LibraryQueue-Context). SC-Tracks
-  // spielen weiter über die Detail-Seite (Embed braucht eigene Fläche).
+  // Direkte Wiedergabe (ADR-041-Nachschlag): die sichtbaren LOCAL-Tracks
+  // dieser Seite, EINMAL serialisiert (LibraryQueue-Context). Sie spielen
+  // sofort; die ganze gefilterte Auswahl lädt LibraryPlay dahinter nach
+  // (30.11.2026). SC-Tracks spielen weiter über die Detail-Seite (Embed
+  // braucht eigene Fläche).
   const playableTracks = tracks.filter((t2) => t2.trackType === 'LOCAL' && t2.duration > 0);
-  const queue: PlayerTrack[] = playableTracks.map((t2) => ({
-    id: t2.id,
-    title: t2.title,
-    artist: formatArtistDisplay(t2),
-    duration: t2.duration,
-    url: `/api/tracks/${t2.id}/stream`,
-    coverUrl: t2.coverUrl || undefined,
-    isLocal: false,
-    aiDisclosure: (t2.aiDisclosure as PlayerTrack['aiDisclosure']) ?? null,
-  }));
+  const queue = playableTracks.map(toPlayerTrack);
   const queueIndexById = new Map(queue.map((q, i) => [q.id, i]));
 
   // Filter-Optionen für LibraryFilters formatieren
@@ -232,7 +202,12 @@ export default async function LibraryPage({
     // das Ladegerüst; ohne Reserve springt die Fußzeile dann ins erste Bild.
     <section className="kbk-falz-reserve" style={{ padding: '40px 24px' }}>
       <MusicTabs />
-      <LibraryQueue tracks={queue}>
+      <LibraryQueue
+        tracks={queue}
+        query={libraryQueueQuery(filter, sort)}
+        total={Math.min(playableCount, PLAYER_QUEUE_MAX)}
+        first={firstPlayable ? toPlayerTrack(firstPlayable) : null}
+      >
       <SectionTitle level={1} title={t('sectionTitle')} />
 
       {/* Zähler + Alle abspielen */}
@@ -264,7 +239,7 @@ export default async function LibraryPage({
           <PixelIcon name="vinyl" size={16} alt="" />
           {totalCount}
         </span>
-        {/* Direkte Wiedergabe der sichtbaren (gefilterten) Seite */}
+        {/* Direkte Wiedergabe der ganzen gefilterten Auswahl */}
         <LibraryPlayAll label={t('playAllLabel')} />
         {/* PUP + GLITCH stoebern in der Leerstelle neben dem Zaehler —
             neutral, ohne Rahmen/Linien (Design-Regel 12.07.). */}

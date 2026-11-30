@@ -20,11 +20,12 @@
  *  - AI-Tag-Pill: lila Badge, wenn der laufende Titel eine KI-Kennzeichnung trägt.
  *
  * Layout (links nach rechts):
- *  [Logo] [PHONK | TEKNO] [Track-Info] [MY PLAYLIST] [Vol] [Mute] [AURA+] [SUS]
+ *  [Logo] [PHONK | TEKNO] [Track-Info] [PLAYER] [Vol] [Mute] [AURA+] [SUS]
  *
- * Schmal (≤768px, 29.11.2026): EINE Zeile, höchstens 64px hoch:
- *  [Logo] [Track-Info] [PHONK | TEKNO kompakt] [Mute] [AURA+] [Mehr]
- * Hinter „Mehr" liegen MY PLAYLIST, SUS und der Lautstärkeregler; die Klappe
+ * Schmal (≤768px, 29.11.2026): EINE Zeile, höchstens 64px hoch, ab 30.11.2026
+ * ohne Logo und mit 44x44-Tippflächen:
+ *  [Track-Info] [PHONK | TEKNO kompakt] [Mute] [AURA+] [Mehr]
+ * Hinter „Mehr" liegen PLAYER, SUS (nur mit Konto) und der Lautstärkeregler; die Klappe
  * öffnet sich über der Zeile (Slot `above` der PlayerBarShell). Welche Teile
  * wo stehen, regeln die Klassen `kbk-mini-wide` / `kbk-mini-narrow` in
  * globals.css; die Klick-Handler sind für beide Stellen dieselben.
@@ -48,6 +49,7 @@ import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import PlayerModeBar from './PlayerModeBar';
 import PlayerBarShell from './PlayerBarShell';
 import { PixelIcon } from './icons';
+import { fetchPlayerQueue, genreSource } from '@/lib/player-queue-client';
 
 // Channel-Tabs: GENAU zwei Sender — Phonk + Tekno (Raggatek läuft als
 // Subgenre-Override im Tekno-Channel; dessen interne Kennung bleibt `hardtek`, Brazilian Phonk im Phonk-Channel).
@@ -100,9 +102,7 @@ export default function MiniPlayer() {
     liveStreamUrl,
     radioCurrentSource,
     radioCurrentDecisionSeq,
-    playTracks,
-    playTrackAtIndex,
-    playlist,
+    enterPlayer,
     playbackMode,
     hasQueue,
     returnToRadio,
@@ -242,18 +242,26 @@ export default function MiniPlayer() {
   };
 
   // Einstieg in den Player-Modus aus der Radio-Leiste (05.08.2026).
-  // Liegt schon eine Warteschlange bereit, kehren wir dorthin zurück; sonst
-  // werden die eigenen Aura+-Likes geladen. Das ersetzt den alten MINE-Tab.
-  const handleOpenPlayer = () => {
+  //
+  // 30.11.2026 (Sichtung Fund 6): Der Knopf hieß „ZURÜCK ZUM PLAYER" und
+  // startete sofort einen alten Titel aus der gespeicherten Warteschlange,
+  // auch für einen Gast, der sich an keine Auswahl erinnert. Jetzt ist er der
+  // Einstieg „PLAYER" und spielt NIE ungefragt: er wechselt in den Player und
+  // legt einen Titel bereit, Play startet ihn. Dort warten Genre-Reiter und
+  // Liste. Bereit liegt, in dieser Folge: die vorhandene Warteschlange am
+  // gemerkten Titel, sonst die eigenen Aura+-Likes, sonst alle Tracks.
+  const handleOpenPlayer = async () => {
     if (hasQueue) {
-      playTrackAtIndex(Math.max(0, playlist.currentIndex));
+      enterPlayer();
       return;
     }
     if (mineTracks.length === 0) {
-      toast({
-        type: 'info',
-        message: likes.isAnon ? t('mine.emptyAnonToast') : t('mine.emptyUserToast'),
-      });
+      try {
+        const { tracks } = await fetchPlayerQueue('');
+        if (tracks.length > 0) enterPlayer(tracks, 0, { source: genreSource(null) });
+      } catch {
+        toast({ type: 'error', message: t('genres.error') });
+      }
       return;
     }
     const playerTracks: PlayerTrack[] = mineTracks.map((t2) => ({
@@ -265,10 +273,8 @@ export default function MiniPlayer() {
       coverUrl: t2.coverUrl ?? undefined,
       isLocal: false,
     }));
-    // playTracks statt setTracks+playTrackAtIndex: der alte Zwei-Schritt las
-    // im selben Tick noch die LEERE Playlist → Early-Return, Radio lief
-    // unter dem Wechsel weiter (Abnahme-Fund 24.07.).
-    playTracks(playerTracks, 0);
+    // Tracks als Argument (kein Lesen aus dem State, Abnahme-Fund 24.07.).
+    enterPlayer(playerTracks, 0);
   };
 
   // Vote-Submit. Optimistic-UI: lokal sofort setzen, bei Fehler revert.
@@ -352,16 +358,16 @@ export default function MiniPlayer() {
 
   /* Einstieg in den Player-Modus (05.08.2026) — ersetzt den früheren
      MINE-Tab. Kein Sender, deshalb bewusst NICHT in der Tab-Reihe,
-     sondern als eigener Knopf mit Player-Lila. Liegt eine
-     Warteschlange bereit, führt er dorthin zurück; sonst lädt er die
-     eigenen Aura+-Likes. Transport-Knöpfe gibt es hier keine — die
-     Hausparty ist nicht pausierbar. */
-  const myPlaylistButton = (
+     sondern als eigener Knopf mit Player-Lila. Seit 30.11.2026 der
+     Einstieg „PLAYER" ohne ungefragte Wiedergabe (handleOpenPlayer).
+     Transport-Knöpfe gibt es hier keine, die Hausparty ist nicht
+     pausierbar. Breit steht das Wort ab lg, in der Klappe „Mehr" immer. */
+  const myPlaylistButton = (labelClass: string) => (
     <button
       type="button"
-      onClick={handleOpenPlayer}
-      aria-label={hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
-      title={hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
+      onClick={() => { void handleOpenPlayer(); }}
+      aria-label={t('entry.open')}
+      title={t('entry.open')}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -383,9 +389,7 @@ export default function MiniPlayer() {
       <svg width={16} height={16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
       </svg>
-      <span className="hidden lg:inline">
-        {hasQueue ? t('mode.backToPlayer') : t('mode.myPlaylist')}
-      </span>
+      <span className={labelClass}>{t('entry.label')}</span>
     </button>
   );
 
@@ -439,7 +443,7 @@ export default function MiniPlayer() {
         transition: 'all 0.15s',
       }}
     >
-      <span aria-hidden="true">⊘</span>
+      <PixelIcon name="eyeGlitch" size={16} alt="" />
       <span className="kbk-sus-label" style={{ fontSize: 10 }}> SUS</span>
     </button>
   );
@@ -470,8 +474,8 @@ export default function MiniPlayer() {
                 zIndex: 10,
               }}
             >
-              {myPlaylistButton}
-              {susButton}
+              {myPlaylistButton('')}
+              {session?.user && susButton}
               {volumeSlider('kbk-mini-more-volume', '100%')}
             </div>
           ) : null
@@ -557,12 +561,16 @@ export default function MiniPlayer() {
                 isActive && channelAccent.isSubgenreOverride
                   ? channelAccent.color
                   : c.color;
+              // Sendet der Channel nicht, ist das schon vor dem Antippen zu sehen:
+              // blass und ohne Puls (Sichtung Fund 7).
+              const isQuiet = !isActive && !isLive;
               const frameClass =
-                isActive && channelAccent.isSubgenreOverride
+                (isQuiet ? ' kbk-channel-quiet' : '') +
+                (isActive && channelAccent.isSubgenreOverride
                   ? ' kbk-frame-green'
                   : c.id === 'phonk'
                     ? ' kbk-frame-red'
-                    : ' kbk-frame-yellow';
+                    : ' kbk-frame-yellow');
               return (
                 <button
                   key={c.id}
@@ -608,6 +616,7 @@ export default function MiniPlayer() {
                     justifyContent: 'center',
                     textAlign: 'center',
                     animationDuration: isActive ? '1.0s' : isLive ? '1.5s' : '4s',
+                    opacity: isQuiet ? 0.45 : 1,
                   }}
                 >
                   {c.label}
@@ -668,7 +677,9 @@ export default function MiniPlayer() {
                 Beides Track-/Slot-Status-Signale — sie gehören zusammen statt
                 zwischen die Channel-Tabs (v2.23: AI-Pill aus Channel-Reihe
                 rausgezogen, Flow-Pushback). */}
-            {(!isOffAir || aiTag.tag) && (
+            {/* Off Air zeigt nur „OFF AIR": ein Tag ohne Titel stünde verwaist da
+                (Sichtung Fund 7). */}
+            {!isOffAir && (
               <div
                 className="kbk-miniplayer-status"
                 style={{
@@ -829,7 +840,7 @@ export default function MiniPlayer() {
           {/* MY PLAYLIST + Lautstärke — schmal hinter „Mehr". display:contents
               hält die Desktop-Reihenfolge unverändert. */}
           <span className="kbk-mini-wide">
-            {myPlaylistButton}
+            {myPlaylistButton('hidden lg:inline')}
             {volumeSlider('kbk-miniplayer-volume hidden md:block', 80)}
           </span>
 
@@ -905,11 +916,13 @@ export default function MiniPlayer() {
               transition: 'all 0.15s',
             }}
           >
-            <span aria-hidden="true">✦</span>
+            <PixelIcon name="auraPulse" size={16} alt="" />
             <span className="kbk-aura-label" style={{ fontSize: 10 }}> AURA+</span>
           </button>
 
-          <span className="kbk-mini-wide">{susButton}</span>
+          {/* SUS braucht ein Konto; Gäste sehen den gesperrten Knopf nicht
+              (Sichtung Fund 9). */}
+          {session?.user && <span className="kbk-mini-wide">{susButton}</span>}
 
           {/* Mehr (nur schmal) — öffnet die Klappe über der Zeile. Kein Pixel-
               Symbol „drei Punkte" vorhanden; der Pfeil zeigt, wohin sie aufgeht. */}

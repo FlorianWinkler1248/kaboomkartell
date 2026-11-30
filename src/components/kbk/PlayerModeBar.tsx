@@ -14,23 +14,28 @@
  *
  * Aufbau:
  *  [Fortschritts-Streifen über die volle Breite]
+ *  [ALLE] [PHONK] [TEKNO] … (Genre-Reiter, wischbar)              [Liste n]
  *  [Cover] [Titel/Künstler] [Shuffle] [Zurück] [Play] [Vor] [Repeat]
- *          [Warteschlange] [Zeiten] [Lautstärke] [Mute] [ZURÜCK ZUM RADIO]
+ *          [Zeiten] [Lautstärke] [Mute] [ZURÜCK ZUM RADIO]
  *
- * Schmal (≤768px, 29.11.2026): EINE Zeile unter dem Fortschritts-Streifen:
+ * Schmal (≤768px, 29.11.2026): unter Fortschritt und Genre-Reihe EINE Zeile:
  *  [Cover] [Titel/Künstler] [Play] [Vor] [Radio] [Mehr]
- * Hinter „Mehr" liegen Zurück, Shuffle, Repeat, Warteschlange, Mute und
- * Lautstärke. Steuerung über die Klassen `kbk-mini-wide` / `kbk-mini-narrow`
+ * Hinter „Mehr" liegen Zurück, Shuffle, Repeat, Mute und Lautstärke.
+ *
+ * Genre-Reihe und Knopf „Liste" (30.11.2026, Wunsch des Inhabers): der
+ * Genre-Wechsel lädt alle Tracks eines Genres als Warteschlange, „Liste"
+ * öffnet die Warteschlangen-Klappe zum Aussuchen einzelner Titel. Er ersetzt
+ * den früheren Warteschlangen-Knopf (der als Liste nicht erkannt wurde). Steuerung über die Klassen `kbk-mini-wide` / `kbk-mini-narrow`
  * in globals.css; die Handler sind für beide Stellen dieselben.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { usePlayer, usePlayerCurrentTime } from '@/components/providers/PlayerProvider';
 import PlayerBarShell from './PlayerBarShell';
+import PlayerGenreStrip from './PlayerGenreStrip';
 import { PixelIcon } from './icons';
 
 // Die Warteschlange öffnet sich erst auf Klick: ihr Code kommt dann nach,
@@ -58,6 +63,17 @@ export default function PlayerModeBar() {
   const currentTime = usePlayerCurrentTime();
 
   const [queueOpen, setQueueOpen] = useState(false);
+  const listButtonRef = useRef<HTMLButtonElement>(null);
+  const closeQueue = useCallback(({ restoreFocus }: { restoreFocus: boolean }) => {
+    setQueueOpen(false);
+    if (restoreFocus) listButtonRef.current?.focus();
+  }, []);
+  // Die Genre-Reihe macht die Leiste höher; der Seiten-Abstand unten wächst
+  // über diese Body-Klasse mit (globals.css, --kbk-playerbar-h).
+  useEffect(() => {
+    document.body.classList.add('kbk-playerbar-genres');
+    return () => document.body.classList.remove('kbk-playerbar-genres');
+  }, []);
   // Klappe „Mehr" (nur schmal). ESC schließt sie.
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
@@ -192,43 +208,41 @@ export default function PlayerModeBar() {
     </button>
   );
 
-  const queueButton = (className?: string) => (
+  // „Liste": öffnet die Warteschlangen-Klappe. Symbol plus Anzahl, das Wort
+  // steht in aria-label und title.
+  const listButton = (
     <button
+      ref={listButtonRef}
       type="button"
+      data-kbk-list-toggle=""
       onClick={() => setQueueOpen((v) => !v)}
       aria-expanded={queueOpen}
-      aria-label={queueOpen ? t('queue.close') : t('queue.open')}
-      title={queueOpen ? t('queue.close') : t('queue.open')}
-      className={className}
-      style={{ ...iconButton(queueOpen), position: 'relative' }}
+      aria-controls="kbk-player-list"
+      aria-haspopup="dialog"
+      aria-label={queueOpen ? t('list.close') : t('list.open')}
+      title={queueOpen ? t('list.close') : t('list.open')}
+      style={{
+        flexShrink: 0,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        height: 44,
+        minWidth: 56,
+        padding: '0 10px',
+        // Offen: getönt statt voll gefüllt, sonst verschwände das lila Symbol.
+        background: queueOpen ? `${PLAYER_ACCENT}40` : 'rgba(10,11,12,0.82)',
+        border: `1px solid ${PLAYER_ACCENT}`,
+        color: '#fff',
+        fontFamily: 'var(--font-mono)',
+        fontSize: 11,
+        fontWeight: 700,
+        letterSpacing: '0.06em',
+        cursor: 'pointer',
+      }}
     >
-      <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-        <path d="M3 6h13M3 12h9M3 18h9M17 12v7a2 2 0 1 0 2-2h-2" />
-      </svg>
-      {hasQueue && (
-        <span
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: -4,
-            right: -2,
-            minWidth: 16,
-            height: 16,
-            padding: '0 3px',
-            borderRadius: 999,
-            background: PLAYER_ACCENT,
-            color: '#0B0B0F',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 9,
-            fontWeight: 700,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {playlist.tracks.length}
-        </span>
-      )}
+      <PixelIcon name="menu" size={16} alt="" />
+      {hasQueue && <span>{playlist.tracks.length}</span>}
     </button>
   );
 
@@ -297,13 +311,12 @@ export default function PlayerModeBar() {
                 {prevButton('kbk-mini-btn')}
                 {shuffleButton('kbk-mini-btn')}
                 {repeatButton('kbk-mini-btn')}
-                {queueButton('kbk-mini-btn')}
                 {muteButton('kbk-mini-btn')}
                 {volumeSlider('kbk-mini-more-volume', '100%')}
               </div>
             )}
             {queueOpen && (
-              <PlayerQueueDrawer accent={PLAYER_ACCENT} onClose={() => setQueueOpen(false)} />
+              <PlayerQueueDrawer accent={PLAYER_ACCENT} onClose={closeQueue} />
             )}
           </>
         ) : null
@@ -341,6 +354,9 @@ export default function PlayerModeBar() {
         />
       </div>
 
+      {/* Genre-Wechsel und Liste */}
+      <PlayerGenreStrip accent={PLAYER_ACCENT} trailing={listButton} />
+
       <div
         className="kbk-playerbar-row"
         style={{
@@ -356,13 +372,21 @@ export default function PlayerModeBar() {
           flexWrap: 'wrap',
         }}
       >
-        {/* Cover — führt in die Vollbild-Ansicht */}
-        <Link
-          href="/player"
-          aria-label={t('mode.expand')}
-          title={t('mode.expand')}
+        {/* Cover: öffnet die Liste. Früher ein Link „Vollbild-Player", der auf
+            /library umleitete (Sichtung Fund 11). Schmal ausgeblendet: dort
+            hat die Liste ihren Knopf in der Genre-Reihe. */}
+        <button
+          type="button"
+          data-kbk-list-toggle=""
+          onClick={() => setQueueOpen((v) => !v)}
+          aria-expanded={queueOpen}
+          aria-controls="kbk-player-list"
+          aria-label={queueOpen ? t('list.close') : t('list.open')}
+          title={queueOpen ? t('list.close') : t('list.open')}
           className="kbk-playerbar-cover"
           style={{
+            padding: 0,
+            cursor: 'pointer',
             width: 44,
             height: 44,
             flexShrink: 0,
@@ -382,7 +406,7 @@ export default function PlayerModeBar() {
               <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
             </svg>
           )}
-        </Link>
+        </button>
 
         {/* Titel + Künstler */}
         <div className="kbk-playerbar-title" style={{ flex: '1 1 140px', minWidth: 0 }}>
@@ -476,11 +500,9 @@ export default function PlayerModeBar() {
           {repeatButton('hidden sm:inline-flex kbk-mini-wide')}
         </div>
 
-        {/* Neben-Funktionen: Warteschlange + Ton. Als eigene Gruppe, damit sie
-            sich auf schmalen Geraeten sichtbar vom Transport absetzen. */}
+        {/* Neben-Funktionen: Ton. Als eigene Gruppe, damit sie sich auf
+            schmalen Geraeten sichtbar vom Transport absetzen. */}
         <div className="kbk-playerbar-aside kbk-mini-wide" style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-        {queueButton()}
-
         {/* Lautstärke */}
         {volumeSlider('hidden md:block', 72)}
         {muteButton()}

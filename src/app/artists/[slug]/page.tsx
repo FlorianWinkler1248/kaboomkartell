@@ -19,6 +19,7 @@ import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { SafeImg } from '@/components/ui/SafeImg';
 import ArtistSoundcloudList, { type ScTrackItem } from './ArtistSoundcloudList';
 import { cache } from 'react';
+import { NEWEST_TRACK_ORDER } from '@/lib/track-order';
 
 // Live aus der DB rendern — Profil-Edits im Studio sollen sofort sichtbar sein
 export const dynamic = 'force-dynamic';
@@ -102,7 +103,8 @@ export default async function PublicArtistPage({ params }: PageProps) {
 
   const tracks = await prisma.track.findMany({
     where: { artistProfileId: profile.id, isPublic: true },
-    orderBy: { publishedAt: 'desc' },
+    // Neueste zuerst, Gleichstand und leeres publishedAt über createdAt (lib/track-order.ts).
+    orderBy: NEWEST_TRACK_ORDER,
     select: {
       id: true,
       title: true,
