@@ -24,11 +24,22 @@ export class WaveformRenderer {
   }
 
   /**
+   * Zeichenfläche in CSS-Pixeln. WaveformDisplay legt die Leinwand in
+   * Geräte-Pixeln an und skaliert den Kontext um devicePixelRatio; wer dann
+   * mit canvas.width/height zeichnet, malt doppelt so groß und die Welle
+   * wird oben und unten abgeschnitten (Fund 64).
+   */
+  private size(): { width: number; height: number } {
+    const scale = this.ctx2d.getTransform().a || 1;
+    return { width: this.canvas.width / scale, height: this.canvas.height / scale };
+  }
+
+  /**
    * Hintergrund und Raster zeichnen.
    * Vertikale + horizontale Rasterlinien für Oszilloskop-Look.
    */
   private drawBackground(): void {
-    const { width, height } = this.canvas;
+    const { width, height } = this.size();
     const ctx = this.ctx2d;
 
     /* Dunkler Hintergrund */
@@ -72,7 +83,7 @@ export class WaveformRenderer {
    * Die dataArray-Werte liegen zwischen 0-255, wobei 128 die Nulllinie ist.
    */
   drawWaveform(dataArray: Uint8Array, color: string = DEFAULT_WAVEFORM_COLOR): void {
-    const { width, height } = this.canvas;
+    const { width, height } = this.size();
     const ctx = this.ctx2d;
 
     this.drawBackground();
@@ -93,9 +104,10 @@ export class WaveformRenderer {
     let x = 0;
 
     for (let i = 0; i < dataArray.length; i++) {
-      /* Wert von 0-255 auf Canvas-Höhe normalisieren */
+      /* Wert von 0-255 auf die Höhe normalisieren, mit Rand für Linie und
+         Leuchten (85 % der halben Höhe), damit Spitzen nicht anstoßen. */
       const v = dataArray[i] / 128.0;
-      const y = (v * height) / 2;
+      const y = height / 2 + (v - 1) * (height / 2) * 0.85;
 
       if (i === 0) {
         ctx.moveTo(x, y);
@@ -123,7 +135,7 @@ export class WaveformRenderer {
    * Zeigt Frequenz-Balken von links (tiefe Freq.) nach rechts (hohe Freq.).
    */
   drawSpectrum(dataArray: Uint8Array, color: string = DEFAULT_WAVEFORM_COLOR): void {
-    const { width, height } = this.canvas;
+    const { width, height } = this.size();
     const ctx = this.ctx2d;
 
     this.drawBackground();
@@ -160,7 +172,7 @@ export class WaveformRenderer {
    * Generiert mathematisch die jeweilige Wellenform.
    */
   drawStaticWaveform(type: OscillatorType, color: string = DEFAULT_WAVEFORM_COLOR): void {
-    const { width, height } = this.canvas;
+    const { width, height } = this.size();
     const ctx = this.ctx2d;
 
     this.drawBackground();

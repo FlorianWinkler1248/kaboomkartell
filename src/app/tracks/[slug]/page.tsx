@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import TrackDetailClient from './TrackDetailClient';
+import { formatArtistDisplay } from '@/lib/track-display';
 
 /**
  * Track per Slug laden — EIN Loader fuer Metadaten und Seite.
@@ -118,7 +119,11 @@ export default async function TrackDetailPage({ params }: PageProps) {
       duration: true,
       coverUrl: true,
       soundcloudArtwork: true,
+      aiDisclosure: true,
+      // Künstler-Schreibweise wie in der Bibliothek (formatArtistDisplay, Fund 39)
       artist: { select: { displayName: true, username: true } },
+      featuringArtist: { select: { displayName: true, username: true } },
+      artistProfile: { select: { name: true } },
     },
   });
 
@@ -200,7 +205,8 @@ export default async function TrackDetailPage({ params }: PageProps) {
           genre: t.genre,
           duration: t.duration,
           coverUrl: t.coverUrl || t.soundcloudArtwork || null,
-          artistName: t.artist?.displayName || t.artist?.username || 'KBK',
+          artistName: formatArtistDisplay(t),
+          aiDisclosure: t.aiDisclosure,
         }))}
       />
     </>

@@ -6,10 +6,11 @@ import HelpCenterView from './HelpCenterView';
 /**
  * Öffentliches Hilfe-Center (/help).
  *
- * Zeigt die für End-User freigegebenen Workflows aus der Prozess-Bibliothek als
- * durchsuchbare Liste + Detail-Modal. Datenquelle ist die public API /api/processes
- * (server-seitig auf audience `end-user` gefiltert). Workflow-Inhalte gibt es nur auf
- * EN/DE — bewusst, da die Bibliothek nicht in ES/FR gepflegt wird.
+ * Zeigt die für Gäste freigegebenen Anleitungen aus der Prozess-Bibliothek als
+ * durchsuchbare Liste mit Detailfenster. Quelle ist die öffentliche API
+ * /api/processes; sie liefert nur Anleitungen, deren Frontmatter sie
+ * ausschließlich für Nutzer bestimmt (isPublicProcess, schon beim Bauen des
+ * Bündels geprüft). Text auf Deutsch für de, sonst Englisch.
  */
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,29 +25,12 @@ export default async function HelpPage() {
   const t = await getTranslations('help');
 
   return (
-    <section
-      style={{
-        padding: '40px 24px',
-        maxWidth: 1080,
-        marginLeft: 'auto',
-        marginRight: 'auto',
-      }}
-    >
-      <SectionTitle sub="H" level={1} label={t('kicker')} title={t('title')} accent="green" />
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 13,
-          color: 'rgba(255,255,255,0.65)',
-          lineHeight: 1.7,
-          marginTop: 14,
-          marginBottom: 28,
-          maxWidth: 660,
-        }}
-      >
-        {t('intro')}
-      </p>
-      <HelpCenterView />
+    <section className="kbk-seitenraster">
+      {/* Ohne Kürzel und Werbetext: nur die Überschrift (Funde 1, 51). */}
+      <SectionTitle level={1} title={t('title')} />
+      <div style={{ marginTop: 20 }}>
+        <HelpCenterView />
+      </div>
     </section>
   );
 }

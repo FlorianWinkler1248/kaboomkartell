@@ -28,24 +28,11 @@ export default function VotingStats({
   size = 'sm',
 }: VotingStatsProps) {
   const t = useTranslations('widgetsUi');
-  // Vanity-Gate: unter dem Schwellwert keine kleinen Zahlen zeigen. sm blendet
-  // ganz aus; md zeigt nur die beiden Symbole, gedämpft (Umbau 29.11.2026).
+  // Vanity-Gate: unter dem Schwellwert keine kleinen Zahlen und auch keine
+  // leeren Symbole ohne Zahl (wirkten kaputt, Fund 38). Die AURA+-Geste
+  // daneben bleibt die Einladung zum Abstimmen.
   const hasVotes = showVanity(totalVotes, 'trackVotes');
-  if (!hasVotes && size === 'sm') return null;
-
-  if (!hasVotes && size === 'md') {
-    return (
-      <div className="flex items-center gap-3 text-sm text-muted opacity-50">
-        <span className="inline-flex items-center" title="AURA+">
-          <PixelIcon name="auraPulse" size={16} alt="AURA+" />
-        </span>
-        <span className="text-white/20">|</span>
-        <span className="inline-flex items-center" title="SUS">
-          <PixelIcon name="eyeGlitch" size={16} alt="SUS" />
-        </span>
-      </div>
-    );
-  }
+  if (!hasVotes) return null;
 
   if (size === 'sm') {
     // Kompakte Darstellung für Track-Karten

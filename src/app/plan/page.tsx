@@ -51,14 +51,8 @@ export default async function PlanPage() {
   const groups = toStandGroups(t.raw('stand'));
 
   return (
-    <div
-      style={{
-        padding: '40px 24px',
-        maxWidth: 1080,
-        marginLeft: 'auto',
-        marginRight: 'auto',
-      }}
-    >
+    // Seitenraster wie Bibliothek und Playlists (Fund 57).
+    <div className="kbk-seitenraster">
       <SectionTitle level={1} title={t('title')} />
 
       {/* Stand */}

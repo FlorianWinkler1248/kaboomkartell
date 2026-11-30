@@ -3,13 +3,12 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import { PLAYLIST_TYPE_KEYS, SOUNDCLOUD_ORANGE } from '@/lib/constants';
-import { SectionTitle } from '@/components/kbk/SectionTitle';
-import { IcoTrack, PixelIcon } from '@/components/kbk/icons';
+import { PixelIcon } from '@/components/kbk/icons';
+import PlaylistCover from '@/components/kbk/PlaylistCover';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { HUMAN_ONLY_PLAYLIST, publicPlaylistWhere } from '@/lib/human-tracks';
 import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 import { TRACK_TAGS } from '@/lib/track-display';
-import { SafeImg } from '@/components/ui/SafeImg';
 import DanceSprite from '@/components/kbk/DanceSprite';
 import MusicTabs from '@/components/kbk/MusicTabs';
 
@@ -112,10 +111,11 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        minHeight: 320,
       }}
     >
-      {/* Cover */}
+      {/* Cover: eigenes Bild, sonst Mosaik aus den ersten vier Tracks.
+          Inhalt absolut im quadratischen Rahmen, damit die Höhe auch am
+          Handy feststeht (Fund 42: Mosaik fehlte dort). */}
       <div
         style={{
           aspectRatio: '1 / 1',
@@ -124,71 +124,14 @@ function PlaylistCard({ playlist, t }: { playlist: PlaylistCardData; t: Playlist
           overflow: 'hidden',
         }}
       >
-        {playlist.previewCovers.length >= 4 ? (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              width: '100%',
-              height: '100%',
-            }}
-          >
-            {playlist.previewCovers.slice(0, 4).map((cover, i) => (
-              <SafeImg
-                px={128}
-                key={i}
-                src={cover}
-                alt=""
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
-                fallback={
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      background: 'rgba(0,0,0,0.4)',
-                    }}
-                  />
-                }
-              />
-            ))}
-          </div>
-        ) : playlist.coverUrl ? (
-          <SafeImg
+        <div style={{ position: 'absolute', inset: 0 }}>
+          <PlaylistCover
+            name={playlist.name}
+            coverUrl={playlist.coverUrl}
+            previewCovers={playlist.previewCovers}
             px={256}
-            src={playlist.coverUrl}
-            alt={playlist.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            fallback={
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <IcoTrack size={64} style={{ opacity: 0.3 }} />
-              </div>
-            }
           />
-        ) : (
-          <div
-            style={{
-              width: '100%',
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <IcoTrack size={64} style={{ opacity: 0.3 }} />
-          </div>
-        )}
+        </div>
 
         {/* Featured: nur das Stern-Symbol, das Wort steht in aria-label und title */}
         {playlist.isFeatured && (
@@ -301,9 +244,10 @@ export default async function PlaylistsPage() {
   const regularPlaylists = playlists.filter((p) => p.type !== 'showcase');
 
   return (
-    <section style={{ padding: '40px 24px' }}>
+    <section className="kbk-seitenraster">
       <MusicTabs />
-      <SectionTitle level={1} title={t('sectionTitle')} />
+      {/* Der Reiter nennt die Seite; die Überschrift bleibt für Vorleser. */}
+      <h1 className="sr-only">{t('sectionTitle')}</h1>
 
       {/* Permanenter Einstieg zur persönlichen Playlist (ADR-041): Herz-Symbol */}
       <Link
@@ -367,22 +311,8 @@ export default async function PlaylistsPage() {
               }}
             />
           </div>
-          <div
-            className="kbk-subpage-grid-3"
-            style={{
-              display: 'grid',
-              // (18.08.2026) Die Spalten wachsen mit der Anzahl, statt immer
-              // drei feste zu bilden. Bei einer einzelnen Playlist stand die
-              // Karte sonst links und der Rest der Zeile blieb leer.
-              // Obergrenze 520px, damit eine einzelne Karte nicht zum
-              // bildschirmbreiten Banner wird; `center` ruecht das Raster in
-              // die Mitte, damit wenige Karten platziert wirken statt
-              // abgebrochen. Ab drei Karten ist das Bild wie zuvor.
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 520px))',
-              justifyContent: 'center',
-              gap: 16,
-            }}
-          >
+          {/* Kartenraster linksbündig wie die übrigen Seiten (Fund 40). */}
+          <div className="kbk-karten-raster">
             {showcasePlaylists.map((playlist) => (
               <PlaylistCard key={playlist.id} playlist={playlist} t={t} />
             ))}
@@ -415,17 +345,7 @@ export default async function PlaylistsPage() {
         </div>
       ) : (
         regularPlaylists.length > 0 && (
-          <div
-            className="kbk-subpage-grid-3"
-            style={{
-              display: 'grid',
-              // Siehe Erlaeuterung am Showcase-Raster weiter oben.
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 520px))',
-              justifyContent: 'center',
-              gap: 16,
-              marginTop: 28,
-            }}
-          >
+          <div className="kbk-karten-raster" style={{ marginTop: 28 }}>
             {regularPlaylists.map((playlist) => (
               <PlaylistCard key={playlist.id} playlist={playlist} t={t} />
             ))}

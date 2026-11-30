@@ -31,6 +31,8 @@ import AiBadge from '@/components/tracks/AiBadge';
 import VotingStats from '@/components/tracks/VotingStats';
 import { formatTime } from '@/lib/utils';
 import { SafeImg } from '@/components/ui/SafeImg';
+import { genreAccent } from '@/lib/constants';
+import { trackTag } from '@/lib/track-display';
 import AuraLikeButton from '@/components/kbk/AuraLikeButton';
 
 interface TrackData {
@@ -69,6 +71,7 @@ interface RelatedTrack {
   duration: number;
   coverUrl: string | null;
   artistName: string;
+  aiDisclosure: string | null;
 }
 
 interface TrackDetailClientProps {
@@ -78,6 +81,9 @@ interface TrackDetailClientProps {
 
 export default function TrackDetailClient({ track, relatedTracks }: TrackDetailClientProps) {
   const t = useTranslations('track');
+  const tPlayer = useTranslations('player');
+  // Genre-Farbe aus derselben Quelle wie Bibliothek und Pack-Karten (Fund 38).
+  const genreColor = genreAccent(track.genre) ?? '#3FCF4A';
   const { audio, playlist, playTrackAtIndex, playTracks } = usePlayer();
   const { toast } = useToast();
 
@@ -132,13 +138,8 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
   }, [toast, t]);
 
   return (
-    <section
-      style={{
-        minHeight: '70vh',
-        padding: '40px 24px',
-      }}
-    >
-      <div style={{ width: '100%', maxWidth: 960, margin: '0 auto' }}>
+    <section className="kbk-seitenraster" style={{ minHeight: '70vh' }}>
+      <div style={{ width: '100%' }}>
         {/* Zurück zur Bibliothek: Pfeil-Symbol, das Wort steht in aria-label und title */}
         <Link
           href="/library"
@@ -201,6 +202,10 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
           )}
         </div>
 
+        {/* Links Kasten, Beschreibung und SoundCloud; rechts ÄHNLICH. Der Kasten
+            ist so breit wie sein Inhalt, damit keine leere Hälfte bleibt (Fund 38). */}
+        <div className="kbk-track-raster">
+        <div style={{ minWidth: 0 }}>
         {/* Hero: Artwork + Info als Vulkanglas-Card */}
         <div
           className="kbk-obsidian framed"
@@ -212,16 +217,10 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
             gap: 28,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              gap: 28,
-              flexWrap: 'wrap',
-            }}
-          >
+          {/* Bild und Angaben nebeneinander (globals.css .kbk-track-hero) */}
+          <div className="kbk-track-hero">
             {/* Artwork */}
-            <div style={{ width: '100%', maxWidth: 320, flex: '0 0 auto' }}>
+            <div style={{ width: '100%', maxWidth: 320 }}>
               <div
                 style={{
                   aspectRatio: '1 / 1',
@@ -280,7 +279,7 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
             {/* Track-Info */}
             <div
               style={{
-                flex: '1 1 280px',
+                minWidth: 0,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
@@ -335,9 +334,9 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
                       alignItems: 'center',
                       gap: 6,
                       padding: '6px 12px',
-                      background: 'rgba(245,208,46,0.1)',
-                      border: '1px solid rgba(245,208,46,0.3)',
-                      color: '#F5D02E',
+                      background: `${genreColor}1A`,
+                      border: `1px solid ${genreColor}4D`,
+                      color: genreColor,
                       fontFamily: 'var(--font-mono)',
                       fontSize: 11,
                       letterSpacing: '0.1em',
@@ -509,9 +508,12 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
           </div>
         )}
 
-        {/* Verwandte Tracks */}
+        </div>
+
+        {/* Verwandte Tracks: Zeilen wie in der Bibliothek (Künstler über
+            formatArtistDisplay, Herkunfts-Tag, Genre-Farbe; Fund 39) */}
         {relatedTracks.length > 0 && (
-          <div style={{ marginBottom: 28 }}>
+          <aside style={{ minWidth: 0 }}>
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
@@ -525,118 +527,113 @@ export default function TrackDetailClient({ track, relatedTracks }: TrackDetailC
             >
               {t('relatedHeading')}
             </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-                gap: 14,
-              }}
-            >
-              {relatedTracks.map((related) => (
-                <Link
-                  key={related.id}
-                  href={`/tracks/${related.slug}`}
-                  className="kbk-obsidian framed"
-                  style={{
-                    padding: 14,
-                    textDecoration: 'none',
-                    display: 'block',
-                    color: '#fff',
-                  }}
-                >
-                  <div
+            <div className="kbk-obsidian framed" style={{ padding: 6 }}>
+              {relatedTracks.map((related) => {
+                const tag = trackTag(related.aiDisclosure);
+                const c = genreAccent(related.genre) ?? '#3FCF4A';
+                return (
+                  <Link
+                    key={related.id}
+                    href={`/tracks/${related.slug}`}
                     style={{
-                      aspectRatio: '1 / 1',
-                      position: 'relative',
-                      background: 'rgba(0,0,0,0.5)',
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      marginBottom: 12,
-                      overflow: 'hidden',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {related.trackType === 'SOUNDCLOUD' && (
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: 6,
-                          right: 6,
-                          padding: '2px 6px',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 9,
-                          fontWeight: 700,
-                          letterSpacing: '0.1em',
-                          background: 'rgba(245,124,0,0.85)',
-                          color: '#fff',
-                          zIndex: 10,
-                        }}
-                      >
-                        SC
-                      </span>
-                    )}
-                    <SafeImg
-                      px={256}
-                      src={related.coverUrl}
-                      alt={related.title}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                      }}
-                      fallback={<Music2 size={32} color="rgba(255,255,255,0.2)" />}
-                    />
-                  </div>
-                  <h3
-                    style={{
-                      margin: '0 0 6px',
-                      fontFamily: 'var(--font-display)',
-                      fontSize: 14,
-                      fontWeight: 700,
+                      gap: 12,
+                      padding: '10px 10px',
+                      minHeight: 44,
+                      textDecoration: 'none',
                       color: '#fff',
-                      letterSpacing: '-0.005em',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
+                      borderBottom: '1px solid rgba(255,255,255,0.05)',
                     }}
                   >
-                    {related.title}
-                  </h3>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 11,
-                      color: 'rgba(255,255,255,0.6)',
-                      letterSpacing: '0.05em',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <span
+                    <div
                       style={{
+                        width: 48,
+                        height: 48,
+                        flexShrink: 0,
+                        background: 'rgba(0,0,0,0.5)',
+                        border: `1px solid ${c}40`,
                         overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
-                      {related.artistName}
-                    </span>
+                      <SafeImg
+                        px={48}
+                        src={related.coverUrl}
+                        alt=""
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        fallback={<Music2 size={20} color="rgba(255,255,255,0.2)" />}
+                      />
+                    </div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: 14,
+                          fontWeight: 900,
+                          letterSpacing: '0.02em',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {related.title}
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          minWidth: 0,
+                          marginTop: 2,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 10,
+                          letterSpacing: '0.08em',
+                        }}
+                      >
+                        <span style={{ color: '#3FCF4A', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {related.artistName}
+                        </span>
+                        {tag && (
+                          <span
+                            style={{
+                              flexShrink: 0,
+                              background: tag.color,
+                              color: '#0A0B0C',
+                              padding: '1px 5px',
+                              fontWeight: 900,
+                              fontSize: 9,
+                              letterSpacing: '0.15em',
+                            }}
+                          >
+                            {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                     {related.genre && (
-                      <>
-                        <span style={{ color: 'rgba(255,255,255,0.25)' }}>&bull;</span>
-                        <span style={{ color: 'rgba(245,208,46,0.7)' }}>{related.genre}</span>
-                      </>
+                      <span
+                        style={{
+                          flexShrink: 0,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 10,
+                          letterSpacing: '0.15em',
+                          textTransform: 'uppercase',
+                          color: c,
+                        }}
+                      >
+                        {related.genre}
+                      </span>
                     )}
-                  </p>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
-          </div>
+          </aside>
         )}
+        </div>
 
       </div>
     </section>

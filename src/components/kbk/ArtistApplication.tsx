@@ -5,7 +5,8 @@
  *
  * Herausgelöst aus der früheren HumanArtistsSection, ohne deren Werbetext.
  * Die Regeln sind unverändert (Spec kbk-artist-onboarding):
- *   - Ohne Anmeldung kein Formular, nur der Weg zum Login.
+ *   - Ohne Anmeldung kein Formular, nur der Weg zur Registrierung (und als
+ *     Symbol zum Login mit Rücksprung nach /plan).
  *   - T2-Pflicht (2FA); darunter der Weg zu den Sicherheits-Einstellungen.
  *   - Genau eine Bewerbung je Konto (DB-unique). Deshalb steht die Warnung VOR
  *     dem Senden, und gesendet wird erst nach einem Bestätigungsschritt mit
@@ -137,16 +138,27 @@ export default function ArtistApplication() {
 
   if (sessionStatus === 'loading') return null;
 
-  // Nicht angemeldet: nur der Weg zum Login.
+  // Nicht angemeldet: Bewerben beginnt mit einem Konto (Registrierung);
+  // wer schon eins hat, meldet sich über das Symbol an und kommt zurück.
   if (!isLoggedIn) {
     return (
-      <Link
-        href="/login"
-        style={{ ...ctaBase, color: '#0A0B0C', background: GREEN, boxShadow: `0 0 16px ${GREEN}66` }}
-      >
-        <PixelIcon name="login" size={16} alt="" />
-        {t('login')}
-      </Link>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <Link
+          href="/register"
+          style={{ ...ctaBase, color: '#0A0B0C', background: GREEN, boxShadow: `0 0 16px ${GREEN}66` }}
+        >
+          <PixelIcon name="userPlus" size={16} alt="" />
+          {t('apply')}
+        </Link>
+        <Link
+          href="/login?callbackUrl=%2Fplan"
+          aria-label={t('login')}
+          title={t('login')}
+          style={iconButton}
+        >
+          <PixelIcon name="login" size={16} alt="" />
+        </Link>
+      </div>
     );
   }
 

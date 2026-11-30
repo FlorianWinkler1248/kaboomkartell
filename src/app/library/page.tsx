@@ -1,12 +1,12 @@
 import DanceSprite from '@/components/kbk/DanceSprite';
 import MusicTabs from '@/components/kbk/MusicTabs';
 import prisma from '@/lib/db'
-import { normalizeGenre } from '@/lib/constants'
+import { genreAccent, normalizeGenre, toGenre } from '@/lib/constants'
 import { formatTime } from '@/lib/utils'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { SectionTitle } from '@/components/kbk/SectionTitle'
 import { IcoTrack, PixelIcon } from '@/components/kbk/icons'
 import LibraryFilters from './LibraryFilters'
 import { SafeImg } from '@/components/ui/SafeImg'
@@ -56,14 +56,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const PAGE_SIZE = 25;
 
-// Genre → Akzentfarbe (Hex). Default = Venom-Green.
+// Spalten: Track | Genre | BPM | Dauer | Abspielen. Am Handy bleiben Track
+// und Abspielen (globals.css, .kbk-library-row).
+const LIBRARY_COLUMNS = 'minmax(0, 1fr) 7rem 4rem 4.5rem 5rem';
+
+// Genre → Akzentfarbe aus der einen Quelle (constants.genreAccent), dieselbe
+// wie auf Track-Seite und Pack-Karten. Unbekannt = Venom-Green.
 function genreColor(genre: string | null): string {
-  if (!genre) return '#3FCF4A'
-  const g = genre.toLowerCase()
-  if (g.includes('phonk')) return '#E63B2E'
-  // tekno und Altwert hardtek (vor der Migration genre_tekno) → gelb
-  if (g.includes('tekno') || g.includes('hardtek') || g.includes('frenchcore')) return '#F5D02E'
-  return '#3FCF4A'
+  return genreAccent(genre) ?? '#3FCF4A'
 }
 
 export default async function LibraryPage({
@@ -86,6 +86,24 @@ export default async function LibraryPage({
   const genre = normalizeGenre(pickStr('genre'));
   const poolSlug = pickStr('pool');
   const artistUsername = pickStr('artist');
+
+  // Alte Adressen mit ?pool=<slug>: Die KBK-Pools sind reine Genre-Eimer
+  // (phonk, hardtek, …). Bildet der Pool-Name ein Genre ab, führt die Seite
+  // auf ?genre=<Genre> um; die Filterleiste kennt dann nur noch den einen
+  // Genre-Filter (Fund 30).
+  if (poolSlug) {
+    const poolRow = await prisma.pool.findUnique({ where: { slug: poolSlug }, select: { name: true } });
+    const poolGenre = poolRow ? toGenre(poolRow.name) : null;
+    if (poolGenre) {
+      const sp = new URLSearchParams();
+      for (const [k, v] of Object.entries(params)) {
+        const val = Array.isArray(v) ? v[0] : v;
+        if (val && k !== 'pool' && k !== 'page' && k !== 'genre') sp.set(k, val);
+      }
+      sp.set('genre', poolGenre);
+      redirect(`/library?${sp.toString()}`);
+    }
+  }
   const publicHumanCount = await countPublicHumanTracks();
   const humanOnly = humanFilterActive(pickStr('human'), publicHumanCount);
 
@@ -142,7 +160,13 @@ export default async function LibraryPage({
         id: true,
         username: true,
         displayName: true,
-        _count: { select: { artistTracks: { where: { isPublic: true } } } },
+        // Gezählt wie gefiltert: Hauptkünstler ODER feat. (Fund 34).
+        _count: {
+          select: {
+            artistTracks: { where: { isPublic: true } },
+            featuringTracks: { where: { isPublic: true } },
+          },
+        },
       },
       orderBy: { username: 'asc' },
     }),
@@ -176,14 +200,22 @@ export default async function LibraryPage({
   const poolOptions = allPools
     .filter((p) => p._count.tracks > 0)
     .map((p) => ({ value: p.slug, label: p.name, count: p._count.tracks }));
+  // Pools, die nur Genres abbilden, sind derselbe Filter noch einmal: dann
+  // zeigt die Leiste nur den Genre-Filter.
+  const genreNames = new Set(genreOptions.map((g) => g.value));
+  const poolsAreGenres = poolOptions.every((p) => {
+    const g = toGenre(p.label);
+    return g !== null && genreNames.has(g);
+  });
 
+  // Dieselbe Zählung wie der Filter: ein Track zählt für Hauptkünstler und feat.
   const artistOptions = allArtists
-    .filter((a) => a._count.artistTracks > 0)
     .map((a) => ({
       value: a.username,
       label: a.displayName || a.username,
-      count: a._count.artistTracks,
-    }));
+      count: a._count.artistTracks + a._count.featuringTracks,
+    }))
+    .filter((a) => a.count > 0);
 
   // Helper für Pagination-Links: searchParams ohne page-Override beibehalten
   const buildPageHref = (targetPage: number): string => {
@@ -201,7 +233,7 @@ export default async function LibraryPage({
   return (
     // kbk-falz-reserve: Wenige Treffer machen die Seite am Handy kürzer als
     // das Ladegerüst; ohne Reserve springt die Fußzeile dann ins erste Bild.
-    <section className="kbk-falz-reserve" style={{ padding: '40px 24px' }}>
+    <section className="kbk-falz-reserve kbk-seitenraster">
       <MusicTabs />
       <LibraryQueue
         tracks={queue}
@@ -209,7 +241,9 @@ export default async function LibraryPage({
         total={Math.min(playableCount, PLAYER_QUEUE_MAX)}
         first={firstPlayable ? toPlayerTrack(firstPlayable) : null}
       >
-      <SectionTitle level={1} title={t('sectionTitle')} />
+      {/* Der Reiter oben nennt die Seite schon; die Überschrift bleibt für
+          Vorleser und Suchmaschinen, sichtbar nur einmal (Fund 29). */}
+      <h1 className="sr-only">{t('sectionTitle')}</h1>
 
       {/* Zähler + Alle abspielen */}
       <div
@@ -257,7 +291,7 @@ export default async function LibraryPage({
         pool={poolSlug}
         artist={artistUsername}
         genres={genreOptions}
-        pools={poolOptions}
+        pools={poolsAreGenres ? [] : poolOptions}
         artists={artistOptions}
         showHuman={showHumanContent(publicHumanCount)}
         human={humanOnly}
@@ -300,7 +334,7 @@ export default async function LibraryPage({
               className="kbk-library-row"
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 7rem 5rem 5rem',
+                gridTemplateColumns: LIBRARY_COLUMNS,
                 gap: 14,
                 padding: '12px 14px',
                 borderBottom: '1px solid rgba(255,255,255,0.08)',
@@ -313,11 +347,12 @@ export default async function LibraryPage({
             >
               <span>{t('colTrack')}</span>
               <span className="kbk-hide-on-mobile">{t('colGenre')}</span>
+              <span className="kbk-hide-on-mobile" style={{ textAlign: 'right' }}>BPM</span>
               <span className="kbk-hide-on-mobile" style={{ textAlign: 'right' }}>{t('colTime')}</span>
               <span aria-hidden="true" />
             </div>
 
-            {tracks.map((track) => {
+            {tracks.map((track, rowIndex) => {
               // ADR-041: formatArtistDisplay priorisiert den Profil-Namen externer Künstler.
               const artistName = formatArtistDisplay(track)
               const hasSoundcloud = track.trackType === 'SOUNDCLOUD' && track.soundcloudUrl
@@ -331,7 +366,7 @@ export default async function LibraryPage({
                   className="kbk-library-row"
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '1fr 7rem 5rem 5rem',
+                    gridTemplateColumns: LIBRARY_COLUMNS,
                     gap: 14,
                     padding: '12px 14px',
                     alignItems: 'center',
@@ -353,15 +388,19 @@ export default async function LibraryPage({
                         overflow: 'hidden',
                       }}
                     >
+                      {/* Die ersten Zeilen liegen im ersten Bild: sofort laden statt
+                          verzögert, sonst blieb das Cover der ersten Zeile am Handy
+                          leer (Fund 36). */}
                       <SafeImg
                         px={40}
+                        eager={rowIndex < 4}
                         src={track.coverUrl || (track.trackType === 'SOUNDCLOUD' ? track.soundcloudArtwork : null)}
                         alt={track.title}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         fallback={<IcoTrack size={20} style={{ opacity: 0.6 }} />}
                       />
                     </div>
-                    <div style={{ minWidth: 0 }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
                       <Link
                         prefetch={false}
                         href={`/tracks/${track.slug}`}
@@ -372,32 +411,44 @@ export default async function LibraryPage({
                           color: '#fff',
                           letterSpacing: '0.02em',
                           textDecoration: 'none',
-                          display: 'block',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
+                          // Tippfläche: Zeile auf 32px gestreckt, Text bleibt mittig.
+                          display: 'flex',
+                          alignItems: 'center',
+                          minHeight: 32,
                         }}
                       >
-                        {track.title}
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {track.title}
+                        </span>
                       </Link>
+                      {/* Künstler kürzt sich, das Tag bleibt immer sichtbar (Fund 5).
+                          BPM steht in einer eigenen Spalte (ab Tablet). */}
                       <div
                         style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          minWidth: 0,
                           fontFamily: 'var(--font-mono)',
                           fontSize: 10,
-                          color: 'rgba(255,255,255,0.5)',
-                          marginTop: 2,
                           letterSpacing: '0.08em',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
                         }}
                       >
-                        <span style={{ color: '#3FCF4A' }}>{artistName}</span>
-                        {track.bpm ? ` // ${track.bpm} BPM` : ''}
+                        <span
+                          style={{
+                            color: '#3FCF4A',
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {artistName}
+                        </span>
                         {tag && (
                           <span
                             style={{
-                              marginLeft: 8,
+                              flexShrink: 0,
                               background: tag.color,
                               color: '#0A0B0C',
                               padding: '1px 5px',
@@ -425,7 +476,21 @@ export default async function LibraryPage({
                       textTransform: 'uppercase',
                     }}
                   >
-                    {track.genre || '—'}
+                    {track.genre || ''}
+                  </span>
+
+                  {/* BPM */}
+                  <span
+                    className="kbk-hide-on-mobile"
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: 10,
+                      color: 'rgba(255,255,255,0.5)',
+                      letterSpacing: '0.1em',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {track.bpm ?? ''}
                   </span>
 
                   {/* Dauer */}
@@ -439,7 +504,7 @@ export default async function LibraryPage({
                       textAlign: 'right',
                     }}
                   >
-                    {track.duration > 0 ? formatTime(track.duration) : '—'}
+                    {track.duration > 0 ? formatTime(track.duration) : ''}
                   </span>
 
                   {/* Links */}
@@ -529,33 +594,26 @@ export default async function LibraryPage({
         </>
       )}
 
-      {/* Weitersuchen auf SoundCloud — wir kuratieren drei Genres, der Rest
-          der Kiste liegt drueben. Reiner Aussenlink, keine API, kein Key. */}
-      <DigDeeper genre={genre} t={t} />
+      {/* Weitersuchen auf SoundCloud: äußere Links, je Genre der Bibliothek einer. */}
+      <DigDeeper genres={genre ? [genre] : genreOptions.map((g) => g.value)} t={t} />
       </LibraryQueue>
     </section>
   )
 }
 
 /**
- * „KEEP DIGGING" — Aussenlink in die SoundCloud-Suche.
- *
- * KBK will nicht ersetzen, sondern der erste Anlaufpunkt fuer Tekno,
- * Raggatek und Phonk sein. Wer bei uns nicht faellig wird, soll den Weg
- * weiter finden statt in einer Sackgasse zu stehen.
- *
- * Ist ein Genre-Filter aktiv, zeigt der Block genau diesen einen Begriff —
- * sonst die drei Haus-Genres. Bewusst ohne API: die oeffentliche Suchseite
- * von SoundCloud braucht keinen Client-Key (Stand 07.08.2026). Eine echte
- * In-App-Suche waere ein Artist-Pro-Abo, siehe Budget-Vorbehalt.
+ * Weitersuchen auf SoundCloud: je Genre der Bibliothek ein äußerer Link in die
+ * öffentliche SoundCloud-Suche (keine API, kein Schlüssel). Gekennzeichnet als
+ * äußerer Link: SoundCloud-Symbol mit Namen vorn, Export-Symbol an jedem Link,
+ * neues Fenster. Nur Genres, die es hier gibt (früher stand „Raggatek" fest
+ * drin, obwohl die Bibliothek keins führt; Fund 32).
  */
-const HAUS_GENRES = ['Tekno', 'Raggatek', 'Phonk'] as const;
-
-function DigDeeper({ genre, t }: { genre: string | null; t: LibraryT }) {
-  const terms = genre ? [genre] : [...HAUS_GENRES];
+function DigDeeper({ genres, t }: { genres: string[]; t: LibraryT }) {
+  if (genres.length === 0) return null;
 
   return (
-    <div
+    <nav
+      aria-label="SoundCloud"
       style={{
         marginTop: 28,
         display: 'flex',
@@ -564,21 +622,34 @@ function DigDeeper({ genre, t }: { genre: string | null; t: LibraryT }) {
         gap: 10,
       }}
     >
-      {/* SoundCloud-Symbol statt Beschriftung; die Links tragen den Namen im Tooltip. */}
-      <span className="kbk-dig-label" title="SoundCloud" style={{ display: 'inline-flex' }}>
-        <PixelIcon name="waveform" size={16} alt="SoundCloud" />
+      <span
+        className="kbk-dig-label"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          fontFamily: 'var(--font-mono)',
+          fontSize: 11,
+          letterSpacing: '0.12em',
+          color: 'rgba(255,255,255,0.6)',
+        }}
+      >
+        <PixelIcon name="waveform" size={16} alt="" />
+        SoundCloud
       </span>
-      {terms.map((term) => (
+      {genres.map((term) => (
         <a
           key={term}
           href={`https://soundcloud.com/search/sounds?q=${encodeURIComponent(term)}`}
           target="_blank"
           rel="noopener noreferrer"
           title={t('digDeeperAria', { genre: term })}
+          aria-label={t('digDeeperAria', { genre: term })}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            // 44px = Finger-Ziel, wie bei den uebrigen Aktions-Links der Seite.
+            gap: 8,
+            // 44px = Finger-Ziel, wie bei den übrigen Aktions-Links der Seite.
             minHeight: 44,
             padding: '8px 14px',
             border: '1px solid rgba(255,85,0,0.45)',
@@ -590,10 +661,11 @@ function DigDeeper({ genre, t }: { genre: string | null; t: LibraryT }) {
             textTransform: 'uppercase',
           }}
         >
-          {term} ↗
+          {term}
+          <PixelIcon name="export" size={12} alt="" />
         </a>
       ))}
-    </div>
+    </nav>
   )
 }
 

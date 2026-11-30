@@ -20,13 +20,14 @@ import {
   Headphones,
 } from 'lucide-react';
 import { formatTime } from '@/lib/utils';
-import { formatArtistDisplay } from '@/lib/track-display';
+import { formatArtistDisplay, trackTag } from '@/lib/track-display';
 import { usePlayer } from '@/components/providers/PlayerProvider';
 import { PLAYLIST_TYPE_KEYS, SOUNDCLOUD_ORANGE } from '@/lib/constants';
 import { TRACK_TAGS } from '@/lib/track-display';
 import { PixelIcon } from '@/components/kbk/icons';
 import type { PlayerTrack } from '@/types';
 import { SafeImg } from '@/components/ui/SafeImg';
+import PlaylistCover from '@/components/kbk/PlaylistCover';
 import SoundCloudEmbed from '@/components/player/SoundCloudEmbed';
 import AuraLikeButton from '@/components/kbk/AuraLikeButton';
 
@@ -103,6 +104,7 @@ function typeBadgeColors(type: string): { bg: string; fg: string } {
 export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistData }) {
   const t = useTranslations('pagesUi');
   const tl = useTranslations('playlists');
+  const tPlayer = useTranslations('player');
   const router = useRouter();
   const { playTracks, audio, radioMode, exitRadioMode } = usePlayer();
   const currentTrack = audio.currentTrack;
@@ -145,6 +147,10 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
   };
 
   const badgeColors = typeBadgeColors(playlist.type);
+  const previewCovers = playlist.tracks
+    .map((tr) => tr.coverUrl || tr.soundcloudArtwork)
+    .filter((c): c is string => Boolean(c))
+    .slice(0, 4);
   // Typ-Etikett wie auf der Übersicht: Mensch-Tag, Showcase, ein Wort je Rotation.
   const typeKey = PLAYLIST_TYPE_KEYS[playlist.type];
   const typeLabel =
@@ -157,16 +163,8 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
           : null;
 
   return (
-    <section
-      style={{
-        minHeight: '70vh',
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        padding: '40px 24px',
-      }}
-    >
-      <div style={{ width: '100%', maxWidth: 960 }}>
+    <section className="kbk-seitenraster" style={{ minHeight: '70vh' }}>
+      <div style={{ width: '100%' }}>
         {/* Zurück: Pfeil-Symbol, das Wort steht in aria-label und title */}
         <button
           onClick={() => router.back()}
@@ -217,8 +215,9 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             flexWrap: 'wrap',
           }}
         >
-          {/* Cover */}
+          {/* Cover: wie auf der Übersicht, ohne eigenes Bild das Mosaik (Fund 41) */}
           <div
+            className="kbk-playlist-cover"
             style={{
               width: 192,
               height: 192,
@@ -226,17 +225,13 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
               background: 'rgba(0,0,0,0.4)',
               border: '1px solid rgba(255,255,255,0.08)',
               overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
             }}
           >
-            <SafeImg
+            <PlaylistCover
+              name={playlist.name}
+              coverUrl={playlist.coverUrl}
+              previewCovers={previewCovers}
               px={192}
-              src={playlist.coverUrl}
-              alt={playlist.name}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              fallback={<Music2 size={48} color="rgba(255,255,255,0.25)" />}
             />
           </div>
 
@@ -244,7 +239,8 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
           <div
             style={{
               flex: 1,
-              minWidth: 240,
+              minWidth: 0,
+              flexBasis: 240,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'flex-end',
@@ -316,7 +312,6 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
             {playableTracks.length > 0 && (
               <button
                 onClick={handlePlayAll}
-                aria-label={`${t('playAll')} (${playableTracks.length})`}
                 title={t('playAll')}
                 style={{
                   marginTop: 6,
@@ -339,7 +334,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                 }}
               >
                 <PixelIcon name="play" size={16} alt="" />
-                {playableTracks.length}
+                {t('playAll')}
               </button>
             )}
           </div>
@@ -367,7 +362,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
           </div>
         ) : (
           <div
-            className="kbk-obsidian framed"
+            className="kbk-obsidian framed kbk-playlist-list"
             style={{
               padding: 16,
               display: 'flex',
@@ -379,6 +374,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
               const isCurrentTrack = currentTrack?.id === track.id;
               const isSC = track.trackType === 'SOUNDCLOUD';
               const isExpandedSc = isSC && expandedScId === track.id;
+              const tag = trackTag(track.aiDisclosure);
 
               // Row-Background nach Zustand (Hover-Effekt via onMouseEnter/Leave Inline)
               const rowBg = isExpandedSc
@@ -394,9 +390,13 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
 
               return (
                 <div key={track.id}>
+                {/* Raster-Zeile: Titel und Künstler bekommen den Rest der Breite;
+                    BPM, Dauer und Abrufe fallen am Handy weg (Fund 4). */}
                 <div
+                  className="kbk-playlist-row"
                   style={{
-                    display: 'flex',
+                    display: 'grid',
+                    gridTemplateColumns: '32px 40px minmax(0, 1fr) auto auto auto',
                     alignItems: 'center',
                     gap: 12,
                     padding: '10px 14px',
@@ -480,7 +480,7 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                   </div>
 
                   {/* Track-Info — Title + Artist (formatArtistDisplay) */}
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ minWidth: 0 }}>
                     <Link
                       href={`/tracks/${track.slug}`}
                       style={{
@@ -494,29 +494,48 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
+                        lineHeight: '24px',
                       }}
                     >
                       {track.title}
                     </Link>
-                    <p
+                    {/* Künstler wie in der Bibliothek, Herkunfts-Tag bleibt sichtbar */}
+                    <div
                       style={{
-                        margin: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        minWidth: 0,
                         fontFamily: 'var(--font-mono)',
                         fontSize: 11,
                         color: 'rgba(255,255,255,0.55)',
                         letterSpacing: '0.05em',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
                       }}
                     >
-                      {formatArtistDisplay(track)}
-                      {track.genre ? ` · ${track.genre}` : ''}
-                    </p>
+                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {formatArtistDisplay(track)}
+                      </span>
+                      {tag && (
+                        <span
+                          style={{
+                            flexShrink: 0,
+                            background: tag.color,
+                            color: '#0A0B0C',
+                            padding: '1px 5px',
+                            fontWeight: 900,
+                            fontSize: 9,
+                            letterSpacing: '0.15em',
+                          }}
+                        >
+                          {tag.kind === 'ai' ? tPlayer('tagAi') : tag.label}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  {/* BPM + Dauer */}
+                  {/* BPM + Dauer (ab Tablet) */}
                   <div
+                    className="kbk-playlist-meta"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -608,6 +627,11 @@ export default function PlaylistDetailClient({ playlist }: { playlist: PlaylistD
         <style>{`
           @media (min-width: 640px) {
             .kbk-playlist-playcount { display: flex !important; }
+          }
+          @media (max-width: 639px) {
+            .kbk-playlist-meta { display: none !important; }
+            .kbk-playlist-row { grid-template-columns: 32px 40px minmax(0, 1fr) auto !important; gap: 10px !important; padding: 8px 6px !important; }
+            .kbk-playlist-list { padding: 6px !important; }
           }
           @keyframes pulse {
             0%, 100% { opacity: 1; }

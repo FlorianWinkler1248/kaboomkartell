@@ -35,6 +35,9 @@ export interface PasswordFieldProps {
   withGenerator?: boolean;
   /** Strength-Meter + Hint-Liste anzeigen? Default: true bei withGenerator. */
   withStrengthMeter?: boolean;
+  /** Kurze Zeile unter dem Feld (z. B. die Anforderungen), statt eines
+   *  langen Platzhalters, der im Feld abgeschnitten würde (Fund 59). */
+  hint?: string;
 }
 
 export function PasswordField({
@@ -47,6 +50,7 @@ export function PasswordField({
   autoComplete,
   withGenerator,
   withStrengthMeter,
+  hint,
 }: PasswordFieldProps) {
   const t = useTranslations('passwordField');
   const id = useId();
@@ -102,6 +106,7 @@ export function PasswordField({
           disabled={disabled}
           autoComplete={autoComplete}
           minLength={autoComplete === 'new-password' ? 12 : undefined}
+          aria-describedby={hint && !error ? `${id}-hint` : undefined}
           style={inputStyle(error)}
         />
         <button
@@ -137,6 +142,7 @@ export function PasswordField({
         </div>
       )}
 
+      {hint && !error && <p id={`${id}-hint`} style={hintTextStyle}>{hint}</p>}
       {error && <p style={errorTextStyle}>{error}</p>}
     </div>
   );
@@ -159,7 +165,6 @@ const inputStyle = (error?: string): React.CSSProperties => ({
   fontFamily: 'var(--font-mono)',
   fontSize: 16,
   outline: 'none',
-  letterSpacing: '0.05em',
 });
 
 const toggleButtonStyle: React.CSSProperties = {
@@ -216,4 +221,13 @@ const errorTextStyle: React.CSSProperties = {
   fontSize: 11,
   color: '#E63B2E',
   letterSpacing: '0.05em',
+};
+
+// Wie der Hinweis unter den übrigen Feldern (register/FormField).
+const hintTextStyle: React.CSSProperties = {
+  margin: 0,
+  fontFamily: 'var(--font-mono)',
+  fontSize: 10,
+  color: 'rgba(255,255,255,0.45)',
+  letterSpacing: '0.02em',
 };

@@ -270,10 +270,14 @@ export default function SynthKnob({
         style={{ fontSize: labelFontSize }}
       >
         {label}
+        {/* Einheit mit Abstand („Frequenz Hz", nicht „FrequenzHz"; Fund 64) */}
         {unit && (
-          <span className="text-muted ml-0.5" style={{ fontSize: labelFontSize - 1 }}>
-            {unit}
-          </span>
+          <>
+            {' '}
+            <span className="text-muted" style={{ fontSize: labelFontSize - 1 }}>
+              {unit}
+            </span>
+          </>
         )}
       </span>
     </div>

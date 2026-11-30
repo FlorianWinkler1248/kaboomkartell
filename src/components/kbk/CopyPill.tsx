@@ -17,12 +17,15 @@ export default function CopyPill({
   value,
   display,
   multiline = false,
+  wrap = false,
 }: {
   value: string;
   /** Optional abweichende Anzeige (Default: value). */
   display?: string;
   /** true für mehrzeilige Snippets (pre-wrap statt einzeiliger Pille). */
   multiline?: boolean;
+  /** Einzeiliger Wert darf umbrechen (lange Adresse am Handy ganz sichtbar). */
+  wrap?: boolean;
 }) {
   const t = useTranslations('kbkUi');
   const { toast } = useToast();
@@ -59,8 +62,9 @@ export default function CopyPill({
           fontFamily: 'var(--font-mono)',
           fontSize: 12.5,
           color: 'rgba(255,255,255,0.88)',
-          whiteSpace: multiline ? 'pre-wrap' : 'nowrap',
-          overflowX: 'auto',
+          whiteSpace: multiline ? 'pre-wrap' : wrap ? 'normal' : 'nowrap',
+          overflowWrap: wrap ? 'break-word' : undefined,
+          overflowX: wrap ? 'visible' : 'auto',
           flex: 1,
           minWidth: 0,
           lineHeight: 1.5,

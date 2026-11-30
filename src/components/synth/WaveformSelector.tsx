@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 /**
  * WaveformSelector — Wellenform-Auswahl Buttons
  *
@@ -16,12 +18,12 @@ interface WaveformSelectorProps {
   label?: string;
 }
 
-/** Wellenform-Typen mit Anzeigenamen */
-const WAVEFORMS: { type: OscillatorType; name: string }[] = [
-  { type: 'sine', name: 'Sine' },
-  { type: 'square', name: 'Square' },
-  { type: 'sawtooth', name: 'Saw' },
-  { type: 'triangle', name: 'Triangle' },
+/** Wellenform-Typen; der Name kommt aus dem Katalog synth.waveNames. */
+const WAVEFORMS: { type: OscillatorType; key: 'sine' | 'square' | 'sawtooth' | 'triangle' }[] = [
+  { type: 'sine', key: 'sine' },
+  { type: 'square', key: 'square' },
+  { type: 'sawtooth', key: 'sawtooth' },
+  { type: 'triangle', key: 'triangle' },
 ];
 
 /**
@@ -98,6 +100,7 @@ export default function WaveformSelector({
   onChange,
   label,
 }: WaveformSelectorProps) {
+  const t = useTranslations('synth');
   return (
     <div className="flex flex-col gap-2">
       {label && (
@@ -117,7 +120,8 @@ export default function WaveformSelector({
       {/* Grid-Layout: gleichmaessige Spalten, stretcht auf Container-Breite —
           4 columns auf allen Viewports (auf winzigen Screens werden die Buttons schmaler) */}
       <div className="grid grid-cols-4 gap-2">
-        {WAVEFORMS.map(({ type, name }) => {
+        {WAVEFORMS.map(({ type, key }) => {
+          const name = t(`waveNames.${key}`);
           const isActive = value === type;
           return (
             <button

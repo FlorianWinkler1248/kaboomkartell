@@ -10,8 +10,8 @@
  */
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Search, X, Globe, AlertCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Search, X, AlertCircle } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { ensureMermaid, renderMarkdown } from '@/lib/process-markdown';
 
 type Lang = 'en' | 'de';
@@ -30,10 +30,7 @@ interface ListItem {
 interface DetailItem {
   id: string;
   title: string;
-  titleDe: string;
   summary: string;
-  summaryDe: string;
-  hasEn: boolean;
   requestedLang: Lang;
   actualLang: 'en' | 'de' | 'de-fallback';
   body: string;
@@ -41,7 +38,8 @@ interface DetailItem {
 
 export default function HelpCenterView() {
   const t = useTranslations('help');
-  const [lang, setLang] = useState<Lang>('en');
+  // Sprache folgt der Seite: de liest den deutschen Text, alle anderen den englischen.
+  const lang: Lang = useLocale() === 'de' ? 'de' : 'en';
   const [items, setItems] = useState<ListItem[]>([]);
   const [loadedLang, setLoadedLang] = useState<Lang | null>(null);
   const [error, setError] = useState(false);
@@ -161,7 +159,8 @@ export default function HelpCenterView() {
 
   return (
     <div>
-      {/* Toolbar: Suche + Sprach-Toggle */}
+      {/* Suche, nur wenn es etwas zu suchen gibt */}
+      {items.length > 0 && (
       <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
         <div style={{ position: 'relative', flex: '1 1 220px' }}>
           <Search
@@ -180,6 +179,7 @@ export default function HelpCenterView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
             className="kbk-obsidian polished"
             style={{
               width: '100%',
@@ -192,27 +192,8 @@ export default function HelpCenterView() {
             }}
           />
         </div>
-        <button
-          type="button"
-          onClick={() => setLang(lang === 'en' ? 'de' : 'en')}
-          title={t('langToggleTitle')}
-          className="kbk-obsidian polished"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '10px 14px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.8)',
-            cursor: 'pointer',
-            border: 'none',
-          }}
-        >
-          <Globe size={14} />
-          {lang.toUpperCase()}
-        </button>
       </div>
+      )}
 
       {loading && (
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'rgba(255,255,255,0.5)', padding: '32px 0', textAlign: 'center' }}>
@@ -229,8 +210,7 @@ export default function HelpCenterView() {
 
       {!loading && !error && filtered.length === 0 && items.length === 0 && (
         <div className="kbk-obsidian framed" style={{ padding: 28, textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff', letterSpacing: '0.1em', margin: '0 0 8px' }}>{t('emptyTitle')}</h2>
-          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'rgba(255,255,255,0.6)', margin: 0 }}>{t('emptyBody')}</p>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 15, color: '#fff', letterSpacing: '0.1em', margin: 0 }}>{t('emptyTitle')}</h2>
         </div>
       )}
 
@@ -295,7 +275,9 @@ export default function HelpCenterView() {
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 60,
+            // Über der Kopfzeile (100) und ihren Menüs (120): das Fenster liegt
+            // ganz frei, sein oberer Rand nie unter der Leiste.
+            zIndex: 130,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -306,6 +288,9 @@ export default function HelpCenterView() {
         >
           <div
             className="kbk-obsidian"
+            role="dialog"
+            aria-modal="true"
+            aria-label={detail?.title || t('loading')}
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
@@ -349,7 +334,7 @@ export default function HelpCenterView() {
                     </p>
                   )}
                   <article
-                    className="prose prose-invert max-w-none text-sm"
+                    className="prose prose-invert max-w-none text-sm kbk-hausschrift"
                     dangerouslySetInnerHTML={{ __html: renderedBody.html }}
                   />
                 </>

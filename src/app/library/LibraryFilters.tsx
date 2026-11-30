@@ -3,7 +3,8 @@
 /**
  * LibraryFilters — Filter- und Sortier-Bar für /library.
  *
- * Vier Selects: Sort + Genre + Pool/Set + Artist, ohne sichtbare Beschriftung
+ * Selects: Sort + Genre + Pool/Set (nur wenn die Sets mehr sind als die
+ * Genres) + Artist, ohne sichtbare Beschriftung
  * (Umbau 29.11.2026): das Wort steht in aria-label und title, die erste Option
  * („Alle Genres" usw.) benennt den Filter. Beim Ändern wird die
  * URL via router.push aktualisiert (Server-Component liest searchParams +
@@ -94,7 +95,7 @@ export default function LibraryFilters({
 
   return (
     <div
-      className="kbk-obsidian"
+      className="kbk-obsidian kbk-library-filters"
       style={{
         marginTop: 24,
         padding: '14px 16px',
@@ -105,7 +106,7 @@ export default function LibraryFilters({
         alignItems: 'center',
       }}
     >
-      <PixelIcon name="sort" size={16} alt="" />
+      <PixelIcon name="sort" size={16} alt="" className="kbk-hide-on-mobile" />
       <FilterSelect
         label={t('filterSort')}
         value={sort}
@@ -113,7 +114,7 @@ export default function LibraryFilters({
         onChange={(v) => updateParam('sort', v === 'newest' ? '' : v)}
         showAllOption={false}
       />
-      <PixelIcon name="filter" size={16} alt="" />
+      <PixelIcon name="filter" size={16} alt="" className="kbk-hide-on-mobile" />
       <FilterSelect
         label={t('filterGenre')}
         value={genre}
@@ -121,13 +122,16 @@ export default function LibraryFilters({
         onChange={(v) => updateParam('genre', v)}
         allLabel={t('filterAllGenres')}
       />
-      <FilterSelect
-        label={t('filterSet')}
-        value={pool}
-        options={pools}
-        onChange={(v) => updateParam('pool', v)}
-        allLabel={t('filterAllSets')}
-      />
+      {/* Sets nur, wenn sie mehr sind als die Genres (die Seite reicht sonst []). */}
+      {pools.length > 0 && (
+        <FilterSelect
+          label={t('filterSet')}
+          value={pool}
+          options={pools}
+          onChange={(v) => updateParam('pool', v)}
+          allLabel={t('filterAllSets')}
+        />
+      )}
       <FilterSelect
         label={t('filterArtist')}
         value={artist}
@@ -181,7 +185,7 @@ function FilterSelect({
   showAllOption?: boolean;
 }) {
   return (
-    <label style={{ display: 'inline-flex', minWidth: 0 }}>
+    <label className="kbk-library-filter" style={{ display: 'inline-flex', minWidth: 0 }}>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -195,6 +199,8 @@ function FilterSelect({
           fontSize: 12,
           letterSpacing: '0.06em',
           padding: '8px 28px 8px 12px',
+          minHeight: 44,
+          width: '100%',
           borderRadius: 6,
           cursor: 'pointer',
           appearance: 'none',

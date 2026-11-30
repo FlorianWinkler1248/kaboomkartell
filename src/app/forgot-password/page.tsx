@@ -99,13 +99,28 @@ export default function ForgotPasswordPage() {
 /** Zurück zur Anmeldung: Pfeil-Symbol, das Wort steht in aria-label und title. */
 function BackToSignIn({ label }: { label: string }) {
   return (
+    // Erkennbarer Knopf mit Pfeil und Wort statt eines kleinen Pfeils (Fund 61).
     <Link
       href="/login"
-      aria-label={label}
-      title={label}
-      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44 }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        minHeight: 44,
+        padding: '0 16px',
+        border: '1px solid rgba(255,255,255,0.2)',
+        color: '#fff',
+        fontFamily: 'var(--font-display)',
+        fontWeight: 900,
+        fontSize: 11,
+        letterSpacing: '0.12em',
+        textTransform: 'uppercase',
+        textDecoration: 'none',
+      }}
     >
       <PixelIcon name="arrowLeft" size={16} alt="" />
+      {label}
     </Link>
   );
 }
