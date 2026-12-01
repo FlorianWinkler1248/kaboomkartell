@@ -57,6 +57,17 @@ export function packGenres(genres: Iterable<string>): string[] {
   );
 }
 
+/**
+ * Freie Plätze für menschliche Mitglieder (Entscheidung E-2): je Genre des
+ * Packs einer, solange dort kein öffentlicher menschlicher Track von außerhalb
+ * des Packs läuft (`humanGenres`, Abfrage in app/artists/page.tsx).
+ * Reihenfolge wie packGenres.
+ */
+export function freeHumanSlots(packGenreList: Iterable<string>, humanGenres: Iterable<string>): string[] {
+  const taken = new Set(humanGenres);
+  return packGenres(packGenreList).filter((g) => !taken.has(g));
+}
+
 const GREEN = '#3FCF4A';
 const YELLOW = '#F5D02E';
 const RED = '#E63B2E';

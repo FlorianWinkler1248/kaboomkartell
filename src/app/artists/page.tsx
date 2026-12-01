@@ -5,8 +5,9 @@ import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
 import { BOT_USERNAMES, normalizeGenre } from '@/lib/constants';
 import { getPackMembers } from '@/lib/home-data';
-import { packAccent, packGenres, type PackMember } from '@/lib/pack';
-import { PackGrid, packLabels } from '@/components/kbk/PackCard';
+import { freeHumanSlots, packAccent, packGenres, type PackMember } from '@/lib/pack';
+import { PUBLIC_HUMAN_TRACK_WHERE } from '@/lib/human-tracks';
+import { PackGrid, PackSlotGrid, packLabels } from '@/components/kbk/PackCard';
 import { Raster } from '@/components/kbk/Raster';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
 import { ArtistsLiveStreamCard } from '@/components/twitch/ArtistsLiveStreamCard';
@@ -19,6 +20,11 @@ import { SafeImg } from '@/components/ui/SafeImg';
  * Startseite (PackCard, getPackMembers), dasselbe Seitenraster (Raster) und
  * derselbe weiße Seitenkopf wie die übrigen Seiten. Hörprobe und
  * Profil-Knopf sind entfallen: die ganze Karte ist der Link zum Profil.
+ *
+ * Unter dem Pack stehen die freien Plätze für menschliche Mitglieder
+ * (Entscheidung E-2): je Genre des Packs einer, solange dort kein öffentlicher
+ * menschlicher Track von außerhalb des Packs läuft. Sie führen zur Bewerbung
+ * auf /plan.
  *
  * Darunter, falls vorhanden: weitere Künstler mit öffentlichen Tracks (CREW),
  * die Extended Family (ADR-041) und wer gerade live ist.
@@ -69,6 +75,31 @@ async function loadCrew(pack: PackMember[]): Promise<PackMember[]> {
     const m = { username: u.username, name: u.displayName?.trim() || u.username, avatarUrl: u.avatarUrl, role: u.role, isBot: false };
     return { ...m, genres: packGenres(genres), accent: packAccent(m, i + 1) };
   });
+}
+
+/**
+ * Genres, in denen schon ein öffentlicher menschlicher Track von außerhalb des
+ * Packs läuft: von einem anderen Konto oder unter einem externen
+ * Künstlerprofil (ADR-041, von Flow hochgeladen). Menschliche Tracks der
+ * Pack-Mitglieder selbst besetzen keinen Platz.
+ */
+async function loadHumanGenres(pack: PackMember[]): Promise<string[]> {
+  const tracks = await prisma.track.findMany({
+    where: {
+      ...PUBLIC_HUMAN_TRACK_WHERE,
+      OR: [
+        { artistProfileId: { not: null } },
+        { artist: { username: { notIn: [...pack.map((m) => m.username), ...BOT_USERNAMES] } } },
+      ],
+    },
+    select: { genre: true, poolTracks: { select: { pool: { select: { genre: true } } } } },
+  });
+  const genres = new Set<string>();
+  for (const tr of tracks) {
+    if (tr.genre) genres.add(normalizeGenre(tr.genre));
+    for (const pt of tr.poolTracks) if (pt.pool?.genre) genres.add(normalizeGenre(pt.pool.genre));
+  }
+  return [...genres];
 }
 
 // Extended Family (ADR-041): externe Künstler mit veröffentlichtem
@@ -122,10 +153,13 @@ export default async function PackPage() {
   } catch (err) {
     console.error('/artists: Pack-Abfrage fehlgeschlagen:', err);
   }
-  const [crew, extendedFamily] = await Promise.all([
+  const [crew, extendedFamily, humanGenres] = await Promise.all([
     loadCrew(pack).catch(() => [] as PackMember[]),
     loadExtendedFamily().catch(() => []),
+    // Im Zweifel kein freier Platz: null blendet die Reihe aus.
+    loadHumanGenres(pack).catch(() => null),
   ]);
+  const freeSlots = humanGenres ? freeHumanSlots(pack.flatMap((m) => m.genres), humanGenres) : [];
   const labels = packLabels(tTags as never, tPlayer('tagAi'));
 
   return (
@@ -141,6 +175,8 @@ export default async function PackPage() {
       </div>
 
       {pack.length === 0 ? <p className="kbk-leer">{tTags('packEmpty')}</p> : <PackGrid members={pack} labels={labels} />}
+
+      <PackSlotGrid genres={freeSlots} labelOf={(genre) => t('freeSlot', { genre })} />
 
       {crew.length > 0 && (
         <section style={{ marginTop: 40 }}>

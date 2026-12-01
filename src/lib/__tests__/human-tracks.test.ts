@@ -11,7 +11,6 @@ import {
   isHumanTrack,
   humanFilterActive,
   showHumanContent,
-  isPlaylistTypeVisible,
   publicPlaylistWhere,
   HUMAN_ONLY_PLAYLIST,
 } from '../human-tracks'
@@ -57,12 +56,8 @@ describe('Sichtbarkeit bei 0 und 1 menschlichem Track', () => {
     expect(humanFilterActive(undefined, 1)).toBe(false)
   })
 
-  it('Playlist-Typ', () => {
-    expect(isPlaylistTypeVisible('human-only', 0)).toBe(false)
-    expect(isPlaylistTypeVisible('human-only', 1)).toBe(true)
-    expect(isPlaylistTypeVisible('weekly-rotation', 0)).toBe(true)
-    expect(publicPlaylistWhere(0)).toEqual({ isActive: true, type: { not: 'human-only' } })
-    expect(publicPlaylistWhere(1)).toEqual({ isActive: true })
+  it('Playlists: die Mensch-Playlist gehört immer dazu (E-2)', () => {
+    expect(publicPlaylistWhere()).toEqual({ isActive: true })
   })
 })
 
@@ -86,8 +81,7 @@ async function addTrack(id: string, aiDisclosure: string | null, isPublic: boole
 }
 
 async function visiblePlaylistTypes(): Promise<string[]> {
-  const count = await humanDb.countPublicHumanTracks()
-  const rows = await prisma.playlist.findMany({ where: publicPlaylistWhere(count), select: { type: true } })
+  const rows = await prisma.playlist.findMany({ where: publicPlaylistWhere(), select: { type: true } })
   return rows.map((r) => r.type)
 }
 
@@ -170,10 +164,13 @@ describe('PUBLIC_HUMAN_TRACK_WHERE und countPublicHumanTracks', () => {
 })
 
 describe('syncHumanOnlyPlaylist', () => {
-  it('bei 0 menschlichen Tracks: nichts angelegt, nichts sichtbar', async () => {
-    expect(await humanDb.syncHumanOnlyPlaylist({ force: true })).toBe('hidden')
-    expect(await prisma.playlist.count({ where: { slug: HUMAN_ONLY_PLAYLIST.slug } })).toBe(0)
-    expect(await visiblePlaylistTypes()).toEqual(['weekly-rotation'])
+  it('bei 0 menschlichen Tracks: leer angelegt und sichtbar (E-2)', async () => {
+    expect(await humanDb.syncHumanOnlyPlaylist({ force: true })).toBe('synced')
+    expect(await prisma.playlist.count({ where: { slug: HUMAN_ONLY_PLAYLIST.slug } })).toBe(1)
+    expect(await humanPlaylistTrackIds()).toEqual([])
+    expect((await visiblePlaylistTypes()).sort()).toEqual(['human-only', 'weekly-rotation'])
+    // Zweiter Lauf ohne Änderung schreibt nicht
+    expect(await humanDb.syncHumanOnlyPlaylist({ force: true })).toBe('unchanged')
   })
 
   it('bei 1 menschlichem Track: angelegt mit genau diesem Track und sichtbar', async () => {
@@ -198,18 +195,19 @@ describe('syncHumanOnlyPlaylist', () => {
     expect(await humanPlaylistTrackIds()).toEqual(['h-neu', 'h-alt'])
   })
 
-  it('fällt die Zahl auf 0: nicht gelöscht, nur nicht mehr gezeigt', async () => {
+  it('fällt die Zahl auf 0: nicht gelöscht, leer weiter gezeigt', async () => {
     await addTrack('h1', 'human', true)
     await humanDb.syncHumanOnlyPlaylist({ force: true })
     await prisma.$executeRawUnsafe('UPDATE "tracks" SET "isPublic" = 0 WHERE "id" = ?', 'h1')
-    expect(await humanDb.syncHumanOnlyPlaylist({ force: true })).toBe('hidden')
+    expect(await humanDb.syncHumanOnlyPlaylist({ force: true })).toBe('synced')
     expect(await prisma.playlist.count({ where: { slug: HUMAN_ONLY_PLAYLIST.slug } })).toBe(1)
-    expect(await visiblePlaylistTypes()).toEqual(['weekly-rotation'])
+    expect(await humanPlaylistTrackIds()).toEqual([])
+    expect((await visiblePlaylistTypes()).sort()).toEqual(['human-only', 'weekly-rotation'])
   })
 
   it('ist ohne force gedrosselt', async () => {
     const t0 = 5_000_000
-    expect(await humanDb.syncHumanOnlyPlaylist({ now: t0 })).toBe('hidden')
+    expect(await humanDb.syncHumanOnlyPlaylist({ now: t0 })).toBe('synced')
     await addTrack('h1', 'human', true)
     expect(await humanDb.syncHumanOnlyPlaylist({ now: t0 + 1_000 })).toBe('throttled')
     expect(await humanDb.syncHumanOnlyPlaylist({ now: t0 + 60_000 })).toBe('synced')

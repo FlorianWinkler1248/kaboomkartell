@@ -3,10 +3,9 @@
  *
  * - countPublicHumanTracks(): Zahl der öffentlichen menschlichen Tracks mit
  *   kurzem Speicher-Cache, damit nicht jeder Seitenaufruf zählt.
- * - syncHumanOnlyPlaylist(): legt die Playlist „HUMAN ONLY" an, sobald es
- *   einen öffentlichen menschlichen Track gibt, und hält ihren Inhalt gleich
- *   der Menge dieser Tracks. Fällt die Zahl auf 0, bleibt sie liegen und wird
- *   über publicPlaylistWhere nur nicht mehr gezeigt.
+ * - syncHumanOnlyPlaylist(): legt die Playlist „HUMAN ONLY" an, auch ohne
+ *   Tracks, und hält ihren Inhalt gleich der Menge der öffentlichen
+ *   menschlichen Tracks. Fällt die Zahl auf 0, bleibt sie leer sichtbar.
  *
  * Aufrufer: /playlists und /playlists/[slug] (gedrosselt) sowie der
  * Boomy-Cron /api/boomy/rotate-playlists (erzwungen). Für Flow ist kein
@@ -34,7 +33,7 @@ export function resetHumanTracksCache(): void {
 /**
  * Anzahl öffentlicher menschlicher Tracks, höchstens 60 s alt.
  * Bei einem Datenbankfehler gilt der letzte bekannte Wert, sonst 0
- * (im Zweifel bleibt alles unsichtbar).
+ * (im Zweifel bleibt der Filter der Bibliothek unsichtbar).
  */
 export async function countPublicHumanTracks(now: number = Date.now()): Promise<number> {
   if (countCache && now - countCache.at < HUMAN_TRACKS_CACHE_MS) return countCache.value;
@@ -48,15 +47,15 @@ export async function countPublicHumanTracks(now: number = Date.now()): Promise<
   }
 }
 
-export type HumanPlaylistSyncResult = 'throttled' | 'hidden' | 'foreign' | 'unchanged' | 'synced' | 'error';
+export type HumanPlaylistSyncResult = 'throttled' | 'foreign' | 'unchanged' | 'synced' | 'error';
 
 /**
  * Gleicht die Playlist „HUMAN ONLY" mit den öffentlichen menschlichen Tracks ab.
  * Ohne `force` höchstens einmal je HUMAN_TRACKS_CACHE_MS. Schreibt nur, wenn
  * sich die Menge oder Reihenfolge geändert hat (neueste zuerst). Wirft nie.
  *
- * Ergebnisse: 'hidden' = keine menschlichen Tracks, nichts angelegt oder
- * geändert; 'foreign' = der Slug gehört einer anderen Playlist, nicht angefasst.
+ * Ergebnisse: 'synced' = angelegt oder Inhalt geändert; 'foreign' = der Slug
+ * gehört einer anderen Playlist, nicht angefasst.
  */
 export async function syncHumanOnlyPlaylist(
   opts: { force?: boolean; now?: number } = {}
@@ -73,7 +72,6 @@ export async function syncHumanOnlyPlaylist(
     });
     // Der Abgleich zählt ohnehin: Zähler gleich mit auffrischen.
     countCache = { value: tracks.length, at: now };
-    if (tracks.length === 0) return 'hidden';
 
     const select = {
       id: true,
@@ -87,6 +85,7 @@ export async function syncHumanOnlyPlaylist(
     if (playlist && playlist.type !== HUMAN_ONLY_PLAYLIST.type) return 'foreign';
 
     const maxTracks = Math.max(MIN_MAX_TRACKS, tracks.length);
+    const created = !playlist;
     if (!playlist) {
       playlist = await prisma.playlist.create({
         data: {
@@ -104,7 +103,7 @@ export async function syncHumanOnlyPlaylist(
     const wanted = tracks.map((t) => t.id);
     const same =
       current.length === wanted.length && current.every((id, i) => id === wanted[i]);
-    if (same) return 'unchanged';
+    if (same) return created ? 'synced' : 'unchanged';
 
     const playlistId = playlist.id;
     await prisma.$transaction([

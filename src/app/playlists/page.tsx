@@ -8,7 +8,7 @@ import { PixelIcon } from '@/components/kbk/icons';
 import PlaylistCover from '@/components/kbk/PlaylistCover';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { HUMAN_ONLY_PLAYLIST, publicPlaylistWhere } from '@/lib/human-tracks';
-import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
+import { syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 import { TRACK_TAGS } from '@/lib/track-display';
 import DanceSprite from '@/components/kbk/DanceSprite';
 import MusicTabs from '@/components/kbk/MusicTabs';
@@ -35,11 +35,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function getPlaylists() {
   try {
-    // Mensch-Playlist gedrosselt abgleichen; sichtbar nur ab einem
-    // öffentlichen menschlichen Track (publicPlaylistWhere).
+    // Mensch-Playlist gedrosselt abgleichen; sie ist immer sichtbar, auch leer.
     await syncHumanOnlyPlaylist();
     const playlists = await prisma.playlist.findMany({
-      where: publicPlaylistWhere(await countPublicHumanTracks()),
+      where: publicPlaylistWhere(),
       include: {
         _count: { select: { tracks: true } },
         tracks: {

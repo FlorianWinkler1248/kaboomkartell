@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { SectionTitle } from '@/components/kbk/SectionTitle';
 import { PixelIcon } from '@/components/kbk/icons';
+import { Tag } from '@/components/kbk/Tag';
 import ArtistApplication from '@/components/kbk/ArtistApplication';
 import MissionBoard from '@/components/kbk/MissionBoard';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
@@ -14,7 +15,9 @@ import { toStandGroups, type StandGroupKey } from '@/lib/plan-stand';
  *   1. Stand: was läuft, was im Bau ist, was kommt. Die Zeilen stehen als
  *      nummerierte Schlüssel unter `plan.stand.<gruppe>.items` in messages,
  *      aufbereitet von toStandGroups (src/lib/plan-stand.ts).
- *   2. Gesucht: eine Zeile und die Bewerbung (ArtistApplication).
+ *   2. Gesucht: eine Zeile, drei Tags für das, was ein Mitglied bekommt
+ *      (Pack, Radio, HUMAN; Entscheidung E-2), und die Bewerbung
+ *      (ArtistApplication). Anker #gesucht: Ziel der freien Plätze auf /artists.
  *   3. Missionen: das Brett aus der Datenbank (MissionBoard).
  *
  * /mission leitet dauerhaft hierher (next.config.ts); die Detailseiten
@@ -48,6 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PlanPage() {
   const t = await getTranslations('plan');
+  const tNav = await getTranslations('nav');
   const groups = toStandGroups(t.raw('stand'));
 
   return (
@@ -123,7 +127,7 @@ export default async function PlanPage() {
       </section>
 
       {/* Gesucht */}
-      <section style={block}>
+      <section id="gesucht" style={{ ...block, scrollMarginTop: 80 }}>
         <SectionTitle title={t('wanted.title')} accent="red" />
         <div
           className="kbk-obsidian framed"
@@ -140,6 +144,14 @@ export default async function PlanPage() {
           >
             {t('wanted.line')}
           </p>
+          {/* Was ein Mitglied bekommt, als Tags statt Text: Platz im Pack,
+              Radio, Tag HUMAN. */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 18px' }}>
+            <PixelIcon name="arrowRight" size={14} alt="" />
+            <Tag kind="role" label={tNav('pack')} icon="userGroup" />
+            <Tag kind="role" label={tNav('radio')} icon="broadcastTower" />
+            <Tag kind="origin" origin="human" />
+          </div>
           <ArtistApplication />
         </div>
       </section>

@@ -17,7 +17,8 @@
 import Link from 'next/link';
 import { obsidianFrameVars } from '@/lib/obsidian-frame';
 import { packRoleKeys, type PackMember, type PackRoleKey } from '@/lib/pack';
-import { Tag } from '@/components/kbk/Tag';
+import { Tag, genreColor } from '@/components/kbk/Tag';
+import { PixelIcon } from '@/components/kbk/icons';
 
 export interface PackLabels {
   /** Rollenwörter je Schlüssel aus home.wolfpack. */
@@ -111,6 +112,67 @@ export function PackCard({ member: m, labels }: { member: PackMember; labels: Pa
         </span>
       </span>
     </Link>
+  );
+}
+
+/**
+ * Freier Platz für ein menschliches Mitglied (Entscheidung E-2): gleiche Maße
+ * wie PackCard, gestrichelter Rahmen, Symbol statt Name, Tags HUMAN und Genre.
+ * Die Karte führt zur Bewerbung auf /plan; sie verspricht nichts und trägt
+ * kein Wort außer den Tags. `label` ist das aria-label (artists.freeSlot).
+ */
+export function PackSlotCard({ genre, label }: { genre: string; label: string }) {
+  const c = genreColor(genre);
+  return (
+    <Link
+      href="/plan#gesucht"
+      aria-label={label}
+      title={label}
+      className="kbk-pack-card"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        padding: 16,
+        minHeight: 88,
+        border: `1px dashed ${c}80`,
+        background: 'rgba(255,255,255,0.02)',
+        textDecoration: 'none',
+        color: 'inherit',
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: 48,
+          height: 48,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          border: `1px dashed ${c}80`,
+          opacity: 0.8,
+        }}
+      >
+        <PixelIcon name="userPlus" size={24} alt="" />
+      </span>
+      <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        <Tag kind="origin" origin="human" />
+        <Tag kind="genre" genre={genre} />
+      </span>
+    </Link>
+  );
+}
+
+/** Raster der freien Plätze, gleiche Spalten wie PackGrid. */
+export function PackSlotGrid({ genres, labelOf }: { genres: string[]; labelOf: (genre: string) => string }) {
+  if (genres.length === 0) return null;
+  return (
+    <div className="kbk-pack-grid" style={{ marginTop: 12 }}>
+      {genres.map((g) => (
+        <PackSlotCard key={g} genre={g} label={labelOf(g)} />
+      ))}
+    </div>
   );
 }
 

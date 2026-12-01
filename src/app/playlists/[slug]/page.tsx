@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import prisma from '@/lib/db';
-import { HUMAN_ONLY_PLAYLIST, isHumanTrack, isPlaylistTypeVisible } from '@/lib/human-tracks';
-import { countPublicHumanTracks, syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
+import { HUMAN_ONLY_PLAYLIST, isHumanTrack } from '@/lib/human-tracks';
+import { syncHumanOnlyPlaylist } from '@/lib/human-tracks-db';
 import PlaylistDetailClient from './PlaylistDetailClient';
 
 /**
@@ -70,11 +70,8 @@ const getPlaylistData = cache(async (slug: string) => {
   });
 
   if (!playlist || !playlist.isActive) return null;
-  // Mensch-Playlist ohne öffentliche menschliche Tracks: wie nicht vorhanden.
+  // Die Mensch-Playlist ist auch ohne Tracks sichtbar (E-2).
   const isHumanOnly = playlist.type === HUMAN_ONLY_PLAYLIST.type;
-  if (isHumanOnly && !isPlaylistTypeVisible(playlist.type, await countPublicHumanTracks())) {
-    return null;
-  }
 
   // Nur öffentliche Tracks (in der Mensch-Playlist zusätzlich nur menschliche)
   const tracks = playlist.tracks

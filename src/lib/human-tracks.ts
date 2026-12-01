@@ -1,10 +1,10 @@
 /**
  * Menschliche Tracks — zentrale Quelle der Wahrheit (reine Funktionen).
  *
- * Heute trägt die Seite nur KI-Songs. Alles für menschliche Tracks ist
- * vorbereitet, bleibt aber unsichtbar, bis es mindestens einen öffentlichen
- * menschlichen Track gibt; dann schaltet es sich von selbst sichtbar
- * (Mensch-Filter in der Bibliothek, Playlist „HUMAN ONLY").
+ * Die Playlist „HUMAN ONLY" ist immer sichtbar, auch leer: der freie Platz
+ * zeigt das Ziel (Entscheidung E-2, 01.12.2026; davor versteckt bis zum
+ * ersten Track). Der Mensch-Filter der Bibliothek erscheint weiter erst ab
+ * einem öffentlichen menschlichen Track, weil ein leerer Filter nichts zeigt.
  *
  * Dieses Modul ist bewusst frei von Datenbank-Zugriffen, damit auch
  * Client-Komponenten es nutzen können. Zählen, Zwischenspeicher und der
@@ -44,7 +44,7 @@ export const HUMAN_ONLY_PLAYLIST = {
   type: PLAYLIST_TYPES.HUMAN_ONLY,
 } as const;
 
-/** Mensch-Bereiche (Filter, Playlist) erscheinen erst ab einem öffentlichen
+/** Der Mensch-Filter der Bibliothek erscheint erst ab einem öffentlichen
  *  menschlichen Track. */
 export function showHumanContent(publicHumanCount: number): boolean {
   return publicHumanCount > 0;
@@ -59,15 +59,8 @@ export function humanFilterActive(
   return Boolean(param) && showHumanContent(publicHumanCount);
 }
 
-/** Darf eine Playlist dieses Typs öffentlich erscheinen? */
-export function isPlaylistTypeVisible(type: string, publicHumanCount: number): boolean {
-  return type !== PLAYLIST_TYPES.HUMAN_ONLY || showHumanContent(publicHumanCount);
-}
-
-/** Bedingung für öffentliche Playlist-Listen: aktiv, und die Mensch-Playlist
- *  nur, solange es öffentliche menschliche Tracks gibt (sie wird nie gelöscht). */
-export function publicPlaylistWhere(publicHumanCount: number): Prisma.PlaylistWhereInput {
-  return showHumanContent(publicHumanCount)
-    ? { isActive: true }
-    : { isActive: true, type: { not: PLAYLIST_TYPES.HUMAN_ONLY } };
+/** Bedingung für öffentliche Playlist-Listen: aktiv. Die Mensch-Playlist
+ *  gehört immer dazu, auch ohne Tracks. */
+export function publicPlaylistWhere(): Prisma.PlaylistWhereInput {
+  return { isActive: true };
 }

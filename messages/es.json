@@ -787,6 +787,7 @@
   },
   "artists": {
     "title": "PACK",
+    "freeSlot": "Plaza libre: {genre}",
     "crewLabel": "CREW",
     "liveStreamsLabel": "EN DIRECTO",
     "tracksLive": "{count, plural, one {# track publicado} other {# tracks publicados}}",
