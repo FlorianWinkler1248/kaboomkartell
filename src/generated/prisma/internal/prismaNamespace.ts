@@ -2500,6 +2500,7 @@ export const TrackScalarFieldEnum = {
   susPercentage: 'susPercentage',
   scheduledPublishAt: 'scheduledPublishAt',
   publishedAt: 'publishedAt',
+  releasedAt: 'releasedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   artistId: 'artistId',
@@ -2590,6 +2591,7 @@ export const PoolScalarFieldEnum = {
   description: 'description',
   genre: 'genre',
   ownerArtistId: 'ownerArtistId',
+  year: 'year',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

@@ -58,6 +58,13 @@ export async function POST(request: Request) {
     if (!pool) {
       return NextResponse.json({ success: false, error: 'Pool not found' }, { status: 404 })
     }
+    // E-4: Jahres-Pools ordnen nur ein und bekommen keine Sendeplätze.
+    if (pool.year !== null) {
+      return NextResponse.json(
+        { success: false, error: 'Year pools are for sorting only and cannot be scheduled.' },
+        { status: 400 }
+      )
+    }
 
     // Tage bestimmen: repeatDays oder einzelner dayOfWeek
     const days = repeatDays && repeatDays.length > 0 ? repeatDays : [dayOfWeek]

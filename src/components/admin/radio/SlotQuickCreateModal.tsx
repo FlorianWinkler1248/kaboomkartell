@@ -30,6 +30,8 @@ interface PoolOption {
   name: string
   genre: string | null
   trackCount: number
+  /** E-4: gesetzt = Jahres-Pool; der bekommt keine Sendeplätze. */
+  year?: number | null
 }
 
 interface SlotQuickCreateModalProps {
@@ -153,7 +155,7 @@ export default function SlotQuickCreateModal({
               className={cn(adminSelectClass, 'w-full')}
             >
               <option value="">Select pool...</option>
-              {pools.map((p) => (
+              {pools.filter((p) => p.year == null).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}: {p.trackCount} track{p.trackCount === 1 ? '' : 's'}
                   {p.genre ? ` (${p.genre})` : ''}

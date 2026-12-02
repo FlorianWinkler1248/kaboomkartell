@@ -20,8 +20,18 @@ export type PoolModel = runtime.Types.Result.DefaultSelection<Prisma.$PoolPayloa
 
 export type AggregatePool = {
   _count: PoolCountAggregateOutputType | null
+  _avg: PoolAvgAggregateOutputType | null
+  _sum: PoolSumAggregateOutputType | null
   _min: PoolMinAggregateOutputType | null
   _max: PoolMaxAggregateOutputType | null
+}
+
+export type PoolAvgAggregateOutputType = {
+  year: number | null
+}
+
+export type PoolSumAggregateOutputType = {
+  year: number | null
 }
 
 export type PoolMinAggregateOutputType = {
@@ -31,6 +41,7 @@ export type PoolMinAggregateOutputType = {
   description: string | null
   genre: string | null
   ownerArtistId: string | null
+  year: number | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +54,7 @@ export type PoolMaxAggregateOutputType = {
   description: string | null
   genre: string | null
   ownerArtistId: string | null
+  year: number | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,12 +67,21 @@ export type PoolCountAggregateOutputType = {
   description: number
   genre: number
   ownerArtistId: number
+  year: number
   isActive: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type PoolAvgAggregateInputType = {
+  year?: true
+}
+
+export type PoolSumAggregateInputType = {
+  year?: true
+}
 
 export type PoolMinAggregateInputType = {
   id?: true
@@ -69,6 +90,7 @@ export type PoolMinAggregateInputType = {
   description?: true
   genre?: true
   ownerArtistId?: true
+  year?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -81,6 +103,7 @@ export type PoolMaxAggregateInputType = {
   description?: true
   genre?: true
   ownerArtistId?: true
+  year?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +116,7 @@ export type PoolCountAggregateInputType = {
   description?: true
   genre?: true
   ownerArtistId?: true
+  year?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -137,6 +161,18 @@ export type PoolAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: PoolAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: PoolSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: PoolMinAggregateInputType
@@ -167,6 +203,8 @@ export type PoolGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: PoolCountAggregateInputType | true
+  _avg?: PoolAvgAggregateInputType
+  _sum?: PoolSumAggregateInputType
   _min?: PoolMinAggregateInputType
   _max?: PoolMaxAggregateInputType
 }
@@ -178,10 +216,13 @@ export type PoolGroupByOutputType = {
   description: string | null
   genre: string | null
   ownerArtistId: string | null
+  year: number | null
   isActive: boolean
   createdAt: Date
   updatedAt: Date
   _count: PoolCountAggregateOutputType | null
+  _avg: PoolAvgAggregateOutputType | null
+  _sum: PoolSumAggregateOutputType | null
   _min: PoolMinAggregateOutputType | null
   _max: PoolMaxAggregateOutputType | null
 }
@@ -211,6 +252,7 @@ export type PoolWhereInput = {
   description?: Prisma.StringNullableFilter<"Pool"> | string | null
   genre?: Prisma.StringNullableFilter<"Pool"> | string | null
   ownerArtistId?: Prisma.StringNullableFilter<"Pool"> | string | null
+  year?: Prisma.IntNullableFilter<"Pool"> | number | null
   isActive?: Prisma.BoolFilter<"Pool"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Pool"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pool"> | Date | string
@@ -227,6 +269,7 @@ export type PoolOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerArtistId?: Prisma.SortOrderInput | Prisma.SortOrder
+  year?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -246,6 +289,7 @@ export type PoolWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Pool"> | string | null
   genre?: Prisma.StringNullableFilter<"Pool"> | string | null
   ownerArtistId?: Prisma.StringNullableFilter<"Pool"> | string | null
+  year?: Prisma.IntNullableFilter<"Pool"> | number | null
   isActive?: Prisma.BoolFilter<"Pool"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Pool"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pool"> | Date | string
@@ -262,12 +306,15 @@ export type PoolOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrderInput | Prisma.SortOrder
   ownerArtistId?: Prisma.SortOrderInput | Prisma.SortOrder
+  year?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PoolCountOrderByAggregateInput
+  _avg?: Prisma.PoolAvgOrderByAggregateInput
   _max?: Prisma.PoolMaxOrderByAggregateInput
   _min?: Prisma.PoolMinOrderByAggregateInput
+  _sum?: Prisma.PoolSumOrderByAggregateInput
 }
 
 export type PoolScalarWhereWithAggregatesInput = {
@@ -280,6 +327,7 @@ export type PoolScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Pool"> | string | null
   genre?: Prisma.StringNullableWithAggregatesFilter<"Pool"> | string | null
   ownerArtistId?: Prisma.StringNullableWithAggregatesFilter<"Pool"> | string | null
+  year?: Prisma.IntNullableWithAggregatesFilter<"Pool"> | number | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Pool"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Pool"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Pool"> | Date | string
@@ -291,6 +339,7 @@ export type PoolCreateInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -307,6 +356,7 @@ export type PoolUncheckedCreateInput = {
   description?: string | null
   genre?: string | null
   ownerArtistId?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -321,6 +371,7 @@ export type PoolUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +388,7 @@ export type PoolUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerArtistId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -352,6 +404,7 @@ export type PoolCreateManyInput = {
   description?: string | null
   genre?: string | null
   ownerArtistId?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -363,6 +416,7 @@ export type PoolUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,6 +429,7 @@ export type PoolUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerArtistId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,9 +452,14 @@ export type PoolCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   ownerArtistId?: Prisma.SortOrder
+  year?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PoolAvgOrderByAggregateInput = {
+  year?: Prisma.SortOrder
 }
 
 export type PoolMaxOrderByAggregateInput = {
@@ -409,6 +469,7 @@ export type PoolMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   ownerArtistId?: Prisma.SortOrder
+  year?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -421,9 +482,14 @@ export type PoolMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   ownerArtistId?: Prisma.SortOrder
+  year?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PoolSumOrderByAggregateInput = {
+  year?: Prisma.SortOrder
 }
 
 export type PoolScalarRelationFilter = {
@@ -528,6 +594,7 @@ export type PoolCreateWithoutOwnerArtistInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -542,6 +609,7 @@ export type PoolUncheckedCreateWithoutOwnerArtistInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -585,6 +653,7 @@ export type PoolScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Pool"> | string | null
   genre?: Prisma.StringNullableFilter<"Pool"> | string | null
   ownerArtistId?: Prisma.StringNullableFilter<"Pool"> | string | null
+  year?: Prisma.IntNullableFilter<"Pool"> | number | null
   isActive?: Prisma.BoolFilter<"Pool"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Pool"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pool"> | Date | string
@@ -596,6 +665,7 @@ export type PoolCreateWithoutTracksInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -611,6 +681,7 @@ export type PoolUncheckedCreateWithoutTracksInput = {
   description?: string | null
   genre?: string | null
   ownerArtistId?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -640,6 +711,7 @@ export type PoolUpdateWithoutTracksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -655,6 +727,7 @@ export type PoolUncheckedUpdateWithoutTracksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerArtistId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -668,6 +741,7 @@ export type PoolCreateWithoutSlotsInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -683,6 +757,7 @@ export type PoolUncheckedCreateWithoutSlotsInput = {
   description?: string | null
   genre?: string | null
   ownerArtistId?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -712,6 +787,7 @@ export type PoolUpdateWithoutSlotsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -727,6 +803,7 @@ export type PoolUncheckedUpdateWithoutSlotsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerArtistId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -740,6 +817,7 @@ export type PoolCreateWithoutEventsInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -755,6 +833,7 @@ export type PoolUncheckedCreateWithoutEventsInput = {
   description?: string | null
   genre?: string | null
   ownerArtistId?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -784,6 +863,7 @@ export type PoolUpdateWithoutEventsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -799,6 +879,7 @@ export type PoolUncheckedUpdateWithoutEventsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ownerArtistId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -812,6 +893,7 @@ export type PoolCreateManyOwnerArtistInput = {
   slug: string
   description?: string | null
   genre?: string | null
+  year?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -823,6 +905,7 @@ export type PoolUpdateWithoutOwnerArtistInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -837,6 +920,7 @@ export type PoolUncheckedUpdateWithoutOwnerArtistInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -851,6 +935,7 @@ export type PoolUncheckedUpdateManyWithoutOwnerArtistInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -912,6 +997,7 @@ export type PoolSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   genre?: boolean
   ownerArtistId?: boolean
+  year?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -929,6 +1015,7 @@ export type PoolSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   genre?: boolean
   ownerArtistId?: boolean
+  year?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -942,6 +1029,7 @@ export type PoolSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   genre?: boolean
   ownerArtistId?: boolean
+  year?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -955,12 +1043,13 @@ export type PoolSelectScalar = {
   description?: boolean
   genre?: boolean
   ownerArtistId?: boolean
+  year?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PoolOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "genre" | "ownerArtistId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["pool"]>
+export type PoolOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "genre" | "ownerArtistId" | "year" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["pool"]>
 export type PoolInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ownerArtist?: boolean | Prisma.Pool$ownerArtistArgs<ExtArgs>
   tracks?: boolean | Prisma.Pool$tracksArgs<ExtArgs>
@@ -990,6 +1079,7 @@ export type $PoolPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     description: string | null
     genre: string | null
     ownerArtistId: string | null
+    year: number | null
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -1426,6 +1516,7 @@ export interface PoolFieldRefs {
   readonly description: Prisma.FieldRef<"Pool", 'String'>
   readonly genre: Prisma.FieldRef<"Pool", 'String'>
   readonly ownerArtistId: Prisma.FieldRef<"Pool", 'String'>
+  readonly year: Prisma.FieldRef<"Pool", 'Int'>
   readonly isActive: Prisma.FieldRef<"Pool", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Pool", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Pool", 'DateTime'>

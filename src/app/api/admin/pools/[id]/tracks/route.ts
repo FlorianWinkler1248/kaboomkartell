@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/db'
 import { requireAdmin, adminErrorResponse } from '@/lib/admin-api'
+import { syncTrackYearPool } from '@/lib/boomy'
 import { z } from 'zod'
 
 type Params = { params: Promise<{ id: string }> }
@@ -42,6 +43,14 @@ export async function POST(request: NextRequest, { params }: Params) {
       return NextResponse.json({ success: false, error: 'Pool not found' }, { status: 404 })
     }
 
+    // E-4: Jahres-Pools füllt der Abgleich aus Genre und Erscheinungsjahr.
+    if (pool.year !== null) {
+      return NextResponse.json(
+        { success: false, error: 'Year pools fill themselves from genre and release year.' },
+        { status: 400 }
+      )
+    }
+
     // Bereits vorhandene Tracks im Pool ermitteln (Duplikate überspringen)
     const existing = await prisma.poolTrack.findMany({
       where: { poolId, trackId: { in: parsed.data.trackIds } },
@@ -67,6 +76,8 @@ export async function POST(request: NextRequest, { params }: Params) {
     // Einzeln einfügen (SQLite unterstützt kein skipDuplicates in createMany)
     for (const trackId of validIds) {
       await prisma.poolTrack.create({ data: { poolId, trackId } })
+      // E-4: Jahres-Pools pflegt der Abgleich, nie die Hand.
+      await syncTrackYearPool(trackId)
     }
 
     return NextResponse.json({
@@ -100,6 +111,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     await prisma.poolTrack.deleteMany({
       where: { poolId, trackId: parsed.data.trackId },
     })
+    // E-4: Fliegt ein Track aus dem Genre-Pool, verlässt er auch den Jahres-Pool.
+    await syncTrackYearPool(parsed.data.trackId)
 
     return NextResponse.json({ success: true })
   } catch (error) {

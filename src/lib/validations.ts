@@ -70,6 +70,11 @@ export const genreSchema = z.preprocess(
   z.enum(GENRES),
 );
 
+// Cover aus dem Upload-System: uploads/covers/<datei>.
+const UPLOAD_COVER_PATH_REGEX = /^covers[/\\][A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i;
+// Erscheinungsdatum als Tag, ohne Uhrzeit.
+const releaseDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD');
+
 export const createTrackSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   genre: genreSchema.optional(),
@@ -78,6 +83,11 @@ export const createTrackSchema = z.object({
   artistId: z.string().optional(),
   // isPublic — Airplay-Gate. Default false, der Upload-Flow entscheidet.
   isPublic: z.boolean().optional(),
+  // Track eines externen Künstlers (ADR-041, E-4): Profil, eigenes Cover aus
+  // /api/upload und Erscheinungsdatum "JJJJ-MM-TT" (bestimmt den Jahres-Pool).
+  artistProfileId: z.string().min(10).max(64).optional(),
+  coverPath: z.string().regex(UPLOAD_COVER_PATH_REGEX, 'Invalid cover path').optional(),
+  releasedAt: releaseDateSchema.optional(),
 });
 
 export const updateTrackSchema = z.object({
@@ -90,6 +100,8 @@ export const updateTrackSchema = z.object({
   sortOrder: z.number().int().optional(),
   aiDisclosure: z.enum(['human', 'ai_assisted', 'ai_generated']).optional().nullable(),
   aiSource: z.string().max(100).optional().nullable(),
+  // E-4: Erscheinungsdatum "JJJJ-MM-TT"; null löscht es wieder.
+  releasedAt: releaseDateSchema.optional().nullable(),
 });
 
 // === Voting Schema ===

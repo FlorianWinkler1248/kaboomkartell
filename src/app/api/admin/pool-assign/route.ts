@@ -17,6 +17,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/db';
+import { syncTrackYearPool } from '@/lib/boomy';
 import { requireAdmin, adminErrorResponse } from '@/lib/admin-api';
 
 const schema = z.object({
@@ -47,6 +48,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // E-4: Jahres-Pools füllt der Abgleich aus Genre und Erscheinungsjahr.
+    if (pool.year !== null) {
+      return NextResponse.json(
+        { success: false, error: 'Year pools fill themselves from genre and release year.' },
+        { status: 400 }
+      );
+    }
+
     const track = await prisma.track.findUnique({ where: { id: trackId } });
     if (!track) {
       return NextResponse.json(
@@ -70,6 +79,8 @@ export async function POST(request: NextRequest) {
     const poolTrack = await prisma.poolTrack.create({
       data: { poolId: pool.id, trackId },
     });
+    // E-4: Jahres-Pool des Genres nachziehen.
+    await syncTrackYearPool(trackId);
 
     return NextResponse.json({
       success: true,

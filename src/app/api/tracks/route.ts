@@ -11,10 +11,11 @@ import { auth } from '@/lib/auth';
 import { createTrackSchema, createSoundcloudTrackSchema } from '@/lib/validations';
 import { slugify } from '@/lib/utils';
 import { fetchSoundcloudMetadata } from '@/lib/soundcloud';
-import { attachTrackToPool, boomyOnlyDefaults, hybridFeaturingDefaults } from '@/lib/boomy';
+import { attachTrackToPool, boomyOnlyDefaults, hybridFeaturingDefaults, syncTrackYearPool } from '@/lib/boomy';
+import { parseReleaseDate } from '@/lib/year-pools';
 import { ensureTrackCover } from '@/lib/track-cover';
 import { toGenre, genrePoolSlug } from '@/lib/constants';
-import { getAbsolutePath } from '@/lib/storage';
+import { fileExists, getAbsolutePath } from '@/lib/storage';
 import { tryGetMp3Duration } from '@/lib/mp3-duration';
 import { djCorsHeaders } from '@/lib/dj-cors';
 import { publishedAtOnCreate } from '@/lib/track-publish';
@@ -239,6 +240,7 @@ export async function POST(request: NextRequest) {
       const scPoolSlug = !scProfileId && scGenre && toGenre(scGenre) ? genrePoolSlug(scGenre) : null;
       if (scPoolSlug) {
         await attachTrackToPool(track.id, scPoolSlug);
+        await syncTrackYearPool(track.id);
       }
 
       return NextResponse.json(
@@ -280,6 +282,44 @@ export async function POST(request: NextRequest) {
     const { title, genre, bpm, description, artistId, isPublic } = metaResult.data;
     const { aiDisclosure, aiSource } = body;
 
+    // Track eines externen Künstlers: Profil muss existieren. Sein Name
+    // gewinnt in der Anzeige; die Boomy-Regeln gelten für ihn nicht.
+    const profileId = metaResult.data.artistProfileId || null;
+    if (profileId) {
+      const profileExists = await prisma.artistProfile.findUnique({
+        where: { id: profileId },
+        select: { id: true },
+      });
+      if (!profileExists) {
+        return NextResponse.json(
+          { success: false, error: 'Artist profile not found.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Erscheinungsdatum (E-4): bestimmt den Jahres-Pool.
+    let releasedAt: Date | null = null;
+    if (metaResult.data.releasedAt) {
+      releasedAt = parseReleaseDate(metaResult.data.releasedAt);
+      if (!releasedAt) {
+        return NextResponse.json(
+          { success: false, error: 'Release date is invalid or in the future.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Eigenes Cover des Künstlers aus /api/upload.
+    const coverPath = metaResult.data.coverPath || null;
+    if (coverPath && !fileExists(coverPath)) {
+      return NextResponse.json(
+        { success: false, error: 'Uploaded cover not found.' },
+        { status: 400 }
+      );
+    }
+    const ownCoverUrl = coverPath ? `/api/uploads/${coverPath.replace(/\\/g, '/')}` : null;
+
     // Slug generieren (einzigartig machen)
     let slug = slugify(title);
     const existingSlug = await prisma.track.findUnique({ where: { slug } });
@@ -314,23 +354,33 @@ export async function POST(request: NextRequest) {
         // Öffentlich hochgeladen heißt jetzt veröffentlicht; sonst stand der
         // Track in der Bibliothek unter „Neu" ganz hinten (lib/track-publish.ts).
         publishedAt: publishedAtOnCreate(isPublic === true),
+        releasedAt,
+        coverUrl: ownCoverUrl,
         artistId: artistId || session.user.id,
         uploaderId: session.user.id,
-        // Hybrid-Regel: ai_assisted trägt Boomy als Feature, Hauptkünstler
-        // ist dann der Hochladende statt Boomy. Steht nach artistId, damit
-        // die Korrektur greift.
-        ...(await hybridFeaturingDefaults(
-          aiDisclosure,
-          {
-            featuringArtistId: null,
-            aiSource: aiSource || null,
-            artistId: artistId || session.user.id,
-          },
-          session.user.id
-        )),
-        // Boomy-only gehört Boomy allein, egal welcher Upload-Weg artistId
-        // mitschickt (die Tracks-Seite schickt keinen).
-        ...(await boomyOnlyDefaults(aiDisclosure)),
+        artistProfileId: profileId,
+        // Die Boomy-Regeln gelten nur für KBK-eigene Tracks: Ein externer
+        // Künstler mit KI-Anteil trägt weder Boomy als Feature noch gehört
+        // sein Track Boomy.
+        ...(profileId
+          ? {}
+          : {
+              // Hybrid-Regel: ai_assisted trägt Boomy als Feature, Hauptkünstler
+              // ist dann der Hochladende statt Boomy. Steht nach artistId, damit
+              // die Korrektur greift.
+              ...(await hybridFeaturingDefaults(
+                aiDisclosure,
+                {
+                  featuringArtistId: null,
+                  aiSource: aiSource || null,
+                  artistId: artistId || session.user.id,
+                },
+                session.user.id
+              )),
+              // Boomy-only gehört Boomy allein, egal welcher Upload-Weg artistId
+              // mitschickt (die Tracks-Seite schickt keinen).
+              ...(await boomyOnlyDefaults(aiDisclosure)),
+            }),
       },
       include: {
         artist: {
@@ -344,10 +394,15 @@ export async function POST(request: NextRequest) {
     const cover = await ensureTrackCover(track.id);
     const coverUrl = 'coverUrl' in cover ? cover.coverUrl : track.coverUrl;
 
-    // In den Genre-Pool einhängen, falls das Genre eines der 4 KBK-Genres ist.
+    // In den Genre-Pool einhängen, falls das Genre eines der 4 KBK-Genres ist,
+    // und in den Jahres-Pool dieses Genres (E-4). Das gilt auch für den
+    // hochgeladenen Track eines externen Künstlers; nur seine SoundCloud-
+    // Einbettungen bleiben draußen.
     const poolSlug = genre && toGenre(genre) ? genrePoolSlug(genre) : null;
+    let yearPool: string | null = null;
     if (poolSlug) {
       await attachTrackToPool(track.id, poolSlug);
+      yearPool = await syncTrackYearPool(track.id);
     }
 
     return NextResponse.json(
@@ -361,6 +416,7 @@ export async function POST(request: NextRequest) {
           coverUrl,
           streamUrl: `/api/tracks/${track.id}/stream`,
           pool: poolSlug,
+          yearPool,
         },
       },
       { status: 201 }

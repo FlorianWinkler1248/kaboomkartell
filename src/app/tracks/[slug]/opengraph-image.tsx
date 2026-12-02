@@ -24,6 +24,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
       title: true,
       artist: { select: { username: true, displayName: true } },
       featuringArtist: { select: { username: true, displayName: true } },
+      artistProfile: { select: { name: true } },
     },
   });
 
@@ -33,7 +34,8 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
   const title = track?.title ?? 'KaboomKartell';
   const main = track?.artist?.displayName || track?.artist?.username || '4Flow';
   const feat = track?.featuringArtist?.displayName || track?.featuringArtist?.username;
-  const artist = feat ? `${main} feat. ${feat}` : main;
+  // ADR-041: Bei externen Künstlern gewinnt der Profil-Name.
+  const artist = track?.artistProfile?.name?.trim() || (feat ? `${main} feat. ${feat}` : main);
 
   return new ImageResponse(
     (

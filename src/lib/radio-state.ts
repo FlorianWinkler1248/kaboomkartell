@@ -107,7 +107,8 @@ export async function loadRadioData(now: Date): Promise<{
       },
     }),
     prisma.pool.findMany({
-      where: { isActive: true },
+      // Jahres-Pools (E-4) ordnen nur ein und tragen keine Sendeplätze.
+      where: { isActive: true, year: null },
       include: {
         tracks: {
           include: {
@@ -121,6 +122,7 @@ export async function loadRadioData(now: Date): Promise<{
                 trackType: true,
                 artist: { select: { username: true, displayName: true } },
                 featuringArtist: { select: { username: true, displayName: true } },
+                artistProfile: { select: { name: true } },
                 aiDisclosure: true,
                 bpm: true,
               },

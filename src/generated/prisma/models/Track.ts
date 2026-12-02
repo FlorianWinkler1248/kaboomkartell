@@ -81,6 +81,7 @@ export type TrackMinAggregateOutputType = {
   susPercentage: number | null
   scheduledPublishAt: Date | null
   publishedAt: Date | null
+  releasedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   artistId: string | null
@@ -120,6 +121,7 @@ export type TrackMaxAggregateOutputType = {
   susPercentage: number | null
   scheduledPublishAt: Date | null
   publishedAt: Date | null
+  releasedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   artistId: string | null
@@ -159,6 +161,7 @@ export type TrackCountAggregateOutputType = {
   susPercentage: number
   scheduledPublishAt: number
   publishedAt: number
+  releasedAt: number
   createdAt: number
   updatedAt: number
   artistId: number
@@ -224,6 +227,7 @@ export type TrackMinAggregateInputType = {
   susPercentage?: true
   scheduledPublishAt?: true
   publishedAt?: true
+  releasedAt?: true
   createdAt?: true
   updatedAt?: true
   artistId?: true
@@ -263,6 +267,7 @@ export type TrackMaxAggregateInputType = {
   susPercentage?: true
   scheduledPublishAt?: true
   publishedAt?: true
+  releasedAt?: true
   createdAt?: true
   updatedAt?: true
   artistId?: true
@@ -302,6 +307,7 @@ export type TrackCountAggregateInputType = {
   susPercentage?: true
   scheduledPublishAt?: true
   publishedAt?: true
+  releasedAt?: true
   createdAt?: true
   updatedAt?: true
   artistId?: true
@@ -428,6 +434,7 @@ export type TrackGroupByOutputType = {
   susPercentage: number
   scheduledPublishAt: Date | null
   publishedAt: Date | null
+  releasedAt: Date | null
   createdAt: Date
   updatedAt: Date
   artistId: string
@@ -490,6 +497,7 @@ export type TrackWhereInput = {
   susPercentage?: Prisma.FloatFilter<"Track"> | number
   scheduledPublishAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
   publishedAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
+  releasedAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Track"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Track"> | Date | string
   artistId?: Prisma.StringFilter<"Track"> | string
@@ -538,6 +546,7 @@ export type TrackOrderByWithRelationInput = {
   susPercentage?: Prisma.SortOrder
   scheduledPublishAt?: Prisma.SortOrderInput | Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   artistId?: Prisma.SortOrder
@@ -589,6 +598,7 @@ export type TrackWhereUniqueInput = Prisma.AtLeast<{
   susPercentage?: Prisma.FloatFilter<"Track"> | number
   scheduledPublishAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
   publishedAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
+  releasedAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Track"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Track"> | Date | string
   artistId?: Prisma.StringFilter<"Track"> | string
@@ -637,6 +647,7 @@ export type TrackOrderByWithAggregationInput = {
   susPercentage?: Prisma.SortOrder
   scheduledPublishAt?: Prisma.SortOrderInput | Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   artistId?: Prisma.SortOrder
@@ -684,6 +695,7 @@ export type TrackScalarWhereWithAggregatesInput = {
   susPercentage?: Prisma.FloatWithAggregatesFilter<"Track"> | number
   scheduledPublishAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Track"> | Date | string | null
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Track"> | Date | string | null
+  releasedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Track"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Track"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Track"> | Date | string
   artistId?: Prisma.StringWithAggregatesFilter<"Track"> | string
@@ -723,6 +735,7 @@ export type TrackCreateInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -767,6 +780,7 @@ export type TrackUncheckedCreateInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -811,6 +825,7 @@ export type TrackUpdateInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -855,6 +870,7 @@ export type TrackUncheckedUpdateInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -899,6 +915,7 @@ export type TrackCreateManyInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -938,6 +955,7 @@ export type TrackUpdateManyMutationInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -973,6 +991,7 @@ export type TrackUncheckedUpdateManyInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1022,6 +1041,7 @@ export type TrackCountOrderByAggregateInput = {
   susPercentage?: Prisma.SortOrder
   scheduledPublishAt?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  releasedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   artistId?: Prisma.SortOrder
@@ -1073,6 +1093,7 @@ export type TrackMaxOrderByAggregateInput = {
   susPercentage?: Prisma.SortOrder
   scheduledPublishAt?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  releasedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   artistId?: Prisma.SortOrder
@@ -1112,6 +1133,7 @@ export type TrackMinOrderByAggregateInput = {
   susPercentage?: Prisma.SortOrder
   scheduledPublishAt?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  releasedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   artistId?: Prisma.SortOrder
@@ -1429,6 +1451,7 @@ export type TrackCreateWithoutArtistInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   uploader: Prisma.UserCreateNestedOneWithoutUploadedTracksInput
@@ -1472,6 +1495,7 @@ export type TrackUncheckedCreateWithoutArtistInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   uploaderId: string
@@ -1524,6 +1548,7 @@ export type TrackCreateWithoutUploaderInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -1567,6 +1592,7 @@ export type TrackUncheckedCreateWithoutUploaderInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -1619,6 +1645,7 @@ export type TrackCreateWithoutFeaturingArtistInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -1662,6 +1689,7 @@ export type TrackUncheckedCreateWithoutFeaturingArtistInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -1733,6 +1761,7 @@ export type TrackScalarWhereInput = {
   susPercentage?: Prisma.FloatFilter<"Track"> | number
   scheduledPublishAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
   publishedAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
+  releasedAt?: Prisma.DateTimeNullableFilter<"Track"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Track"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Track"> | Date | string
   artistId?: Prisma.StringFilter<"Track"> | string
@@ -1804,6 +1833,7 @@ export type TrackCreateWithoutVotesInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -1847,6 +1877,7 @@ export type TrackUncheckedCreateWithoutVotesInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -1906,6 +1937,7 @@ export type TrackUpdateWithoutVotesInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -1949,6 +1981,7 @@ export type TrackUncheckedUpdateWithoutVotesInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1992,6 +2025,7 @@ export type TrackCreateWithoutReleaseSlotInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -2035,6 +2069,7 @@ export type TrackUncheckedCreateWithoutReleaseSlotInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2094,6 +2129,7 @@ export type TrackUpdateWithoutReleaseSlotInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -2137,6 +2173,7 @@ export type TrackUncheckedUpdateWithoutReleaseSlotInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2180,6 +2217,7 @@ export type TrackCreateWithoutPlaylistsInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -2223,6 +2261,7 @@ export type TrackUncheckedCreateWithoutPlaylistsInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2282,6 +2321,7 @@ export type TrackUpdateWithoutPlaylistsInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -2325,6 +2365,7 @@ export type TrackUncheckedUpdateWithoutPlaylistsInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2368,6 +2409,7 @@ export type TrackCreateWithoutPoolTracksInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -2411,6 +2453,7 @@ export type TrackUncheckedCreateWithoutPoolTracksInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2470,6 +2513,7 @@ export type TrackUpdateWithoutPoolTracksInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -2513,6 +2557,7 @@ export type TrackUncheckedUpdateWithoutPoolTracksInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2556,6 +2601,7 @@ export type TrackCreateWithoutArtistProfileInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -2599,6 +2645,7 @@ export type TrackUncheckedCreateWithoutArtistProfileInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2667,6 +2714,7 @@ export type TrackCreateWithoutUploadSubmissionInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artist: Prisma.UserCreateNestedOneWithoutArtistTracksInput
@@ -2710,6 +2758,7 @@ export type TrackUncheckedCreateWithoutUploadSubmissionInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2769,6 +2818,7 @@ export type TrackUpdateWithoutUploadSubmissionInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -2812,6 +2862,7 @@ export type TrackUncheckedUpdateWithoutUploadSubmissionInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2855,6 +2906,7 @@ export type TrackCreateManyArtistInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   uploaderId: string
@@ -2893,6 +2945,7 @@ export type TrackCreateManyUploaderInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2931,6 +2984,7 @@ export type TrackCreateManyFeaturingArtistInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -2969,6 +3023,7 @@ export type TrackUpdateWithoutArtistInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploader?: Prisma.UserUpdateOneRequiredWithoutUploadedTracksNestedInput
@@ -3012,6 +3067,7 @@ export type TrackUncheckedUpdateWithoutArtistInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3055,6 +3111,7 @@ export type TrackUncheckedUpdateManyWithoutArtistInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploaderId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3093,6 +3150,7 @@ export type TrackUpdateWithoutUploaderInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -3136,6 +3194,7 @@ export type TrackUncheckedUpdateWithoutUploaderInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3179,6 +3238,7 @@ export type TrackUncheckedUpdateManyWithoutUploaderInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3217,6 +3277,7 @@ export type TrackUpdateWithoutFeaturingArtistInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -3260,6 +3321,7 @@ export type TrackUncheckedUpdateWithoutFeaturingArtistInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3303,6 +3365,7 @@ export type TrackUncheckedUpdateManyWithoutFeaturingArtistInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3341,6 +3404,7 @@ export type TrackCreateManyArtistProfileInput = {
   susPercentage?: number
   scheduledPublishAt?: Date | string | null
   publishedAt?: Date | string | null
+  releasedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   artistId: string
@@ -3379,6 +3443,7 @@ export type TrackUpdateWithoutArtistProfileInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artist?: Prisma.UserUpdateOneRequiredWithoutArtistTracksNestedInput
@@ -3422,6 +3487,7 @@ export type TrackUncheckedUpdateWithoutArtistProfileInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3465,6 +3531,7 @@ export type TrackUncheckedUpdateManyWithoutArtistProfileInput = {
   susPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
   scheduledPublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   artistId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3552,6 +3619,7 @@ export type TrackSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   susPercentage?: boolean
   scheduledPublishAt?: boolean
   publishedAt?: boolean
+  releasedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   artistId?: boolean
@@ -3601,6 +3669,7 @@ export type TrackSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   susPercentage?: boolean
   scheduledPublishAt?: boolean
   publishedAt?: boolean
+  releasedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   artistId?: boolean
@@ -3644,6 +3713,7 @@ export type TrackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   susPercentage?: boolean
   scheduledPublishAt?: boolean
   publishedAt?: boolean
+  releasedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   artistId?: boolean
@@ -3687,6 +3757,7 @@ export type TrackSelectScalar = {
   susPercentage?: boolean
   scheduledPublishAt?: boolean
   publishedAt?: boolean
+  releasedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   artistId?: boolean
@@ -3695,7 +3766,7 @@ export type TrackSelectScalar = {
   artistProfileId?: boolean
 }
 
-export type TrackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "trackType" | "fileName" | "filePath" | "fileSize" | "soundcloudUrl" | "soundcloudEmbedUrl" | "soundcloudArtwork" | "duration" | "coverUrl" | "genre" | "bpm" | "description" | "status" | "isPublic" | "playCount" | "sortOrder" | "aiDisclosure" | "aiSource" | "isrc" | "label" | "contributors" | "auraCount" | "susCount" | "totalVotes" | "susPercentage" | "scheduledPublishAt" | "publishedAt" | "createdAt" | "updatedAt" | "artistId" | "uploaderId" | "featuringArtistId" | "artistProfileId", ExtArgs["result"]["track"]>
+export type TrackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "trackType" | "fileName" | "filePath" | "fileSize" | "soundcloudUrl" | "soundcloudEmbedUrl" | "soundcloudArtwork" | "duration" | "coverUrl" | "genre" | "bpm" | "description" | "status" | "isPublic" | "playCount" | "sortOrder" | "aiDisclosure" | "aiSource" | "isrc" | "label" | "contributors" | "auraCount" | "susCount" | "totalVotes" | "susPercentage" | "scheduledPublishAt" | "publishedAt" | "releasedAt" | "createdAt" | "updatedAt" | "artistId" | "uploaderId" | "featuringArtistId" | "artistProfileId", ExtArgs["result"]["track"]>
 export type TrackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   artist?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   uploader?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3765,6 +3836,7 @@ export type $TrackPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     susPercentage: number
     scheduledPublishAt: Date | null
     publishedAt: Date | null
+    releasedAt: Date | null
     createdAt: Date
     updatedAt: Date
     artistId: string
@@ -4233,6 +4305,7 @@ export interface TrackFieldRefs {
   readonly susPercentage: Prisma.FieldRef<"Track", 'Float'>
   readonly scheduledPublishAt: Prisma.FieldRef<"Track", 'DateTime'>
   readonly publishedAt: Prisma.FieldRef<"Track", 'DateTime'>
+  readonly releasedAt: Prisma.FieldRef<"Track", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Track", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Track", 'DateTime'>
   readonly artistId: Prisma.FieldRef<"Track", 'String'>

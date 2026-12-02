@@ -228,7 +228,8 @@ model Track {
   description String?
   status      String   @default("DRAFT") // Lifecycle: DRAFT | ARCHIVED (POOL/PUBLISHED Legacy)
   // isPublic — Pool-Restrukturierung 16.05.2026: entscheidet allein über Airplay.
-  // Ein Track ist über PoolTrack Mitglied genau eines Genre-Pools. isPublic=true
+  // Ein Track ist über PoolTrack Mitglied genau eines Genre-Pools und seit E-4
+  // zusätzlich des Jahres-Pools dieses Genres. isPublic=true
   // heißt "darf in Sendeplan-Slots laufen", false = nur Pool-Vorrat. Ersetzt das
   // alte status==='PUBLISHED'-Gate.
   isPublic    Boolean  @default(false)
@@ -253,6 +254,10 @@ model Track {
 
   scheduledPublishAt DateTime? // Geplanter Veröffentlichungszeitpunkt (für Release-Kalender)
   publishedAt        DateTime?
+  // Erscheinungsdatum des Tracks draußen in der Welt (E-4). Leer heißt: der
+  // Track erschien bei KBK, dann zählt publishedAt, sonst createdAt
+  // (lib/year-pools.ts). Bestimmt den Jahres-Pool.
+  releasedAt         DateTime?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -400,6 +405,9 @@ model Pool {
   description String?
   genre       String?            // "Phonk" | "Tekno" | "Raggatek" | "Brazilian Phonk" (Altwert "Hardtek" bis Migration genre_tekno)
   ownerArtistId String?          // FK auf User (NULL = KBK-Default-Pool, gesetzt = externer Künstler-Pool)
+  // E-4: gesetzt = Jahres-Pool eines Genres ("Brazilian Phonk 2026"), NULL =
+  // Genre-Pool. Jahres-Pools ordnen nur ein und bekommen keine Sendeplätze.
+  year        Int?
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -412,6 +420,7 @@ model Pool {
   @@index([isActive])
   @@index([genre])
   @@index([ownerArtistId])
+  @@index([year])
   @@map("pools")
 }
 

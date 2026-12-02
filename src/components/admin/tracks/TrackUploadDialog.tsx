@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { FileAudio, Save, Upload, X } from 'lucide-react';
+import { FileAudio, ImageIcon, Save, Upload, X } from 'lucide-react';
 import { cn, formatFileSize, formatTime } from '@/lib/utils';
 import {
   AI_DISCLOSURE,
@@ -35,6 +35,11 @@ interface TrackUploadDialogProps {
   onClose: () => void;
   /** Nach jedem gespeicherten Track, auch bei "Save & add next". */
   onSaved: () => void;
+}
+
+interface ArtistProfileOption {
+  id: string;
+  name: string;
 }
 
 const AI_HINT: Record<string, string> = {
@@ -77,6 +82,36 @@ export default function TrackUploadDialog({
   const [bpm, setBpm] = useState('');
   const [coverPrompt, setCoverPrompt] = useState('');
   const [description, setDescription] = useState('');
+
+  // Track eines externen Künstlers (ADR-041, E-4): Profil, eigenes Cover,
+  // Erscheinungsdatum. Leer heißt: KBK-eigener Track wie bisher.
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const [profiles, setProfiles] = useState<ArtistProfileOption[]>([]);
+  const [profileId, setProfileId] = useState('');
+  const [releasedAt, setReleasedAt] = useState('');
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
+  const profileName = profiles.find((p) => p.id === profileId)?.name ?? '';
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/admin/artist-profiles')
+      .then((r) => r.json())
+      .then((json) => {
+        const list = json?.data?.profiles ?? json?.data ?? [];
+        if (alive && Array.isArray(list)) {
+          setProfiles(
+            list.map((p: ArtistProfileOption) => ({ id: p.id, name: p.name }))
+          );
+        }
+      })
+      .catch(() => {
+        // Ohne Profile bleibt die Auswahl unsichtbar; der Upload geht weiter.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState('');
@@ -149,7 +184,9 @@ export default function TrackUploadDialog({
           ? 'Choose AI content'
           : !bpmValid
             ? 'BPM must be a whole number between 1 and 999'
-            : null;
+            : releasedAt && releasedAt > today
+              ? 'Release date cannot be in the future'
+              : null;
 
   // Schritt 2: erst hier wird hochgeladen und der Track angelegt.
   const save = async (addNext: boolean) => {
@@ -168,6 +205,23 @@ export default function TrackUploadDialog({
       const uploadJson = await uploadRes.json();
       if (!uploadJson.success) {
         throw new Error(uploadJson.error || 'Upload failed');
+      }
+
+      // Eigenes Cover des Künstlers zuerst hochladen.
+      let coverPath: string | undefined;
+      if (profileId && coverFile) {
+        setProgress('Uploading cover...');
+        const coverData = new FormData();
+        coverData.append('file', coverFile);
+        const coverRes = await fetch('/api/upload', {
+          method: 'POST',
+          body: coverData,
+        });
+        const coverJson = await coverRes.json();
+        if (!coverJson.success) {
+          throw new Error(coverJson.error || 'Cover upload failed');
+        }
+        coverPath = coverJson.data.filePath;
       }
 
       setProgress('Creating track and cover...');
@@ -199,6 +253,9 @@ export default function TrackUploadDialog({
           duration,
           bpm: bpmValue ?? undefined,
           description: fullDescription || undefined,
+          artistProfileId: profileId || undefined,
+          coverPath,
+          releasedAt: releasedAt || undefined,
         }),
       });
       const trackJson = await trackRes.json();
@@ -218,6 +275,8 @@ export default function TrackUploadDialog({
         setBpm('');
         setCoverPrompt('');
         setDescription('');
+        setCoverFile(null);
+        setReleasedAt('');
       } else {
         onClose();
       }
@@ -400,10 +459,86 @@ export default function TrackUploadDialog({
                   ))}
                 </div>
                 <p className="text-[10px] text-muted mt-1">
-                  AI = Boomy alone, released by Boomy automatically. Hybrid =
-                  &quot;4Flow feat. Boomy&quot;. Human = no AI.
+                  {profileId
+                    ? 'External artist: the track runs under the profile name, without Boomy.'
+                    : 'AI = Boomy alone, released by Boomy automatically. Hybrid = "4Flow feat. Boomy". Human = no AI.'}
                 </p>
               </div>
+
+              <div className="flex gap-3">
+                {profiles.length > 0 && (
+                  <div className="flex-1 min-w-0">
+                    <label htmlFor="upload-profile" className={labelClass}>
+                      Artist
+                    </label>
+                    <select
+                      id="upload-profile"
+                      value={profileId}
+                      onChange={(e) => setProfileId(e.target.value)}
+                      disabled={saving}
+                      className={cn(adminInputClass, 'w-full')}
+                    >
+                      <option value="">KBK (you / Boomy)</option>
+                      {profiles.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="w-40 shrink-0">
+                  <label htmlFor="upload-released" className={labelClass}>
+                    Released
+                  </label>
+                  <input
+                    id="upload-released"
+                    type="date"
+                    max={today}
+                    value={releasedAt}
+                    onChange={(e) => setReleasedAt(e.target.value)}
+                    disabled={saving}
+                    className={cn(adminInputClass, 'w-full')}
+                  />
+                </div>
+              </div>
+              <p className="text-[10px] text-muted -mt-2">
+                Release date sets the year pool. Empty = released on KBK.
+              </p>
+
+              {profileId && (
+                <div>
+                  <span className={labelClass}>Artist cover</span>
+                  <input
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const next = e.target.files?.[0];
+                      if (next) setCoverFile(next);
+                      e.target.value = '';
+                    }}
+                  />
+                  <div className="flex items-center gap-3">
+                    <AdminButton
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => coverInputRef.current?.click()}
+                      disabled={saving}
+                    >
+                      <ImageIcon size={14} />
+                      {coverFile ? 'Change image' : 'Choose image'}
+                    </AdminButton>
+                    <span className="min-w-0 truncate text-xs text-muted">
+                      {coverFile
+                        ? coverFile.name
+                        : 'None chosen: KBK generates a sprite cover.'}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <div className="flex gap-3">
                 <div className="w-24 shrink-0">
@@ -462,7 +597,9 @@ export default function TrackUploadDialog({
                 ) : (
                   <>
                     Saves as <strong>{title.trim()}</strong> ·{' '}
-                    {AI_HINT[aiDisclosure]} · {genre} pool · not public yet
+                    {profileName || AI_HINT[aiDisclosure]} · {genre} pool
+                    {releasedAt ? ` and ${genre} ${releasedAt.slice(0, 4)}` : ''} ·
+                    not public yet
                   </>
                 )}
               </div>

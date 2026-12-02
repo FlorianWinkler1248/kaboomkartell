@@ -29,6 +29,7 @@ vi.mock('@/lib/boomy', () => ({
   boomyOnlyDefaults: vi.fn(async () => ({})),
   hybridFeaturingDefaults: vi.fn(async () => ({})),
   moveTrackToGenrePool: vi.fn(),
+  syncTrackYearPool: vi.fn(async () => null),
 }));
 vi.mock('@/lib/track-cover', () => ({
   ensureTrackCover: vi.fn(async () => ({ skipped: true })),
@@ -37,7 +38,10 @@ vi.mock('@/lib/track-cover', () => ({
 vi.mock('@/lib/soundcloud', () => ({
   fetchSoundcloudMetadata: vi.fn(async () => ({ title: 'SC', embedUrl: 'e', artworkUrl: null, description: null })),
 }));
-vi.mock('@/lib/storage', () => ({ getAbsolutePath: vi.fn((p: string) => p) }));
+vi.mock('@/lib/storage', () => ({
+  getAbsolutePath: vi.fn((p: string) => p),
+  fileExists: vi.fn(() => true),
+}));
 vi.mock('@/lib/mp3-duration', () => ({ tryGetMp3Duration: vi.fn(() => 180) }));
 
 function req(body: unknown) {

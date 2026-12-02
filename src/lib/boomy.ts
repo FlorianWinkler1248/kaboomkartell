@@ -11,6 +11,7 @@
 
 import prisma from '@/lib/db';
 import { AI_DISCLOSURE, BOOMY_CONFIG, genrePoolSlug, toGenre } from '@/lib/constants';
+import { releaseYear, yearPoolName, yearPoolSlug } from '@/lib/year-pools';
 
 // === Release-Queue ===
 //
@@ -259,5 +260,70 @@ export async function moveTrackToGenrePool(
   if (newG) {
     await attachTrackToPool(trackId, genrePoolSlug(newG));
   }
+}
+
+/**
+ * Hält den Jahres-Pool eines Tracks passend (E-4). Regel: Ein Track liegt
+ * genau dann im Jahres-Pool seines Genres, wenn er im Genre-Pool liegt; das
+ * Jahr ist sein Erscheinungsjahr (lib/year-pools.ts). Der Jahres-Pool
+ * entsteht beim ersten Track; aus anderen Jahres-Pools fliegt der Track
+ * raus. Idempotent, nach jedem Einhängen, Umziehen oder Datumswechsel rufen.
+ */
+export async function syncTrackYearPool(trackId: string): Promise<string | null> {
+  const track = await prisma.track.findUnique({
+    where: { id: trackId },
+    select: { genre: true, releasedAt: true, publishedAt: true, createdAt: true },
+  });
+  if (!track) return null;
+
+  const genre = toGenre(track.genre);
+  let wantedId: string | null = null;
+  let wantedSlug: string | null = null;
+
+  if (genre) {
+    const genrePool = await prisma.pool.findUnique({
+      where: { slug: genrePoolSlug(genre) },
+      select: { id: true },
+    });
+    const inGenrePool = genrePool
+      ? await prisma.poolTrack.findUnique({
+          where: { poolId_trackId: { poolId: genrePool.id, trackId } },
+          select: { id: true },
+        })
+      : null;
+    if (inGenrePool) {
+      const year = releaseYear(track);
+      const slug = yearPoolSlug(genre, year);
+      const pool = await prisma.pool.upsert({
+        where: { slug },
+        create: {
+          name: yearPoolName(genre, year) ?? `${genre} ${year}`,
+          slug,
+          genre,
+          year,
+        },
+        update: {},
+        select: { id: true },
+      });
+      wantedId = pool.id;
+      wantedSlug = slug;
+    }
+  }
+
+  await prisma.poolTrack.deleteMany({
+    where: {
+      trackId,
+      pool: { year: { not: null } },
+      ...(wantedId ? { poolId: { not: wantedId } } : {}),
+    },
+  });
+  if (wantedId) {
+    await prisma.poolTrack.upsert({
+      where: { poolId_trackId: { poolId: wantedId, trackId } },
+      create: { poolId: wantedId, trackId },
+      update: {},
+    });
+  }
+  return wantedSlug;
 }
 

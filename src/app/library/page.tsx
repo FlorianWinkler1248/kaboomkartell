@@ -199,10 +199,13 @@ export default async function LibraryPage({
   // Pools, die nur Genres abbilden, sind derselbe Filter noch einmal: dann
   // zeigt die Leiste nur den Genre-Filter.
   const genreNames = new Set(genreOptions.map((g) => g.value));
-  const poolsAreGenres = poolOptions.every((p) => {
-    const g = toGenre(p.label);
-    return g !== null && genreNames.has(g);
-  });
+  // Übrig bleiben die Jahres-Pools (E-4), neueste zuerst.
+  const extraPoolOptions = poolOptions
+    .filter((p) => {
+      const g = toGenre(p.label);
+      return !(g !== null && genreNames.has(g));
+    })
+    .sort((a, b) => b.label.localeCompare(a.label, 'de', { numeric: true }));
 
   // Dieselbe Zählung wie der Filter: ein Track zählt für Hauptkünstler und feat.
   const artistOptions = allArtists
@@ -317,7 +320,7 @@ export default async function LibraryPage({
         pool={poolSlug}
         artist={artistUsername}
         genres={genreOptions}
-        pools={poolsAreGenres ? [] : poolOptions}
+        pools={extraPoolOptions}
         artists={artistOptions}
         showHuman={showHumanContent(publicHumanCount)}
         human={humanOnly}

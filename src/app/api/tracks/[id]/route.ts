@@ -12,7 +12,9 @@ import {
   boomyOnlyDefaults,
   hybridFeaturingDefaults,
   moveTrackToGenrePool,
+  syncTrackYearPool,
 } from '@/lib/boomy';
+import { parseReleaseDate } from '@/lib/year-pools';
 import { coverFieldsChanged, ensureTrackCover } from '@/lib/track-cover';
 import { auth } from '@/lib/auth';
 import { updateTrackSchema } from '@/lib/validations';
@@ -113,13 +115,30 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     // Slug aktualisieren wenn Titel sich ändert
     const updateData: Record<string, unknown> = { ...result.data };
+    // Erscheinungsdatum (E-4): Tag als Datum speichern, null löscht es.
+    if (result.data.releasedAt !== undefined) {
+      if (result.data.releasedAt === null) {
+        updateData.releasedAt = null;
+      } else {
+        const releasedAt = parseReleaseDate(result.data.releasedAt);
+        if (!releasedAt) {
+          return NextResponse.json(
+            { success: false, error: 'Release date is invalid or in the future.' },
+            { status: 400 }
+          );
+        }
+        updateData.releasedAt = releasedAt;
+      }
+    }
+    // Externer Künstler (ADR-041): die Boomy-Regeln gelten für ihn nicht.
+    const external = Boolean(existing.artistProfileId);
     // Wird der Track öffentlich und hat noch kein publishedAt, bekommt er es
     // jetzt; ein vorhandenes bleibt (lib/track-publish.ts).
     Object.assign(updateData, publishedAtOnUpdate(existing, result.data.isPublic));
     // Hybrid-Regel: Wird der Track auf ai_assisted gestellt, trägt er Boomy
     // als Feature; ein schon gesetztes Featuring bleibt. Stand Boomy als
     // Hauptkünstler drin, übernimmt der Admin diese Rolle.
-    Object.assign(
+    if (!external) Object.assign(
       updateData,
       await hybridFeaturingDefaults(
         result.data.aiDisclosure,
@@ -133,7 +152,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     );
     // Boomy-only-Regel: Wird der Track auf ai_generated gestellt, wird Boomy
     // Hauptkünstler und ein Featuring fällt weg (Black Sky, 15.11.2026).
-    Object.assign(updateData, await boomyOnlyDefaults(result.data.aiDisclosure));
+    if (!external) Object.assign(updateData, await boomyOnlyDefaults(result.data.aiDisclosure));
     if (result.data.title && result.data.title !== existing.title) {
       let newSlug = slugify(result.data.title);
       const existingSlug = await prisma.track.findFirst({
@@ -155,11 +174,16 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       },
     });
 
-    // Genre korrigiert: Track in den passenden Genre-Pool umziehen.
-    // Showcase-Tracks externer Künstler stehen in keinem Genre-Pool.
-    if (!existing.artistProfileId && track.genre !== existing.genre) {
+    // Genre korrigiert: Track in den passenden Genre-Pool umziehen. Nur die
+    // SoundCloud-Einbettungen externer Künstler stehen in keinem Genre-Pool;
+    // ihre hochgeladenen Tracks schon (E-4).
+    const showcaseOnly = Boolean(existing.artistProfileId) && existing.trackType !== 'LOCAL';
+    if (!showcaseOnly && track.genre !== existing.genre) {
       await moveTrackToGenrePool(id, existing.genre, track.genre);
     }
+    // Jahres-Pool nachziehen: Genre, Erscheinungsdatum oder die
+    // Veröffentlichung können das Jahr verschieben.
+    await syncTrackYearPool(id);
 
     // Steht auf dem Sprite etwas anderes als vorher (Titel, Künstler, Genre,
     // KI-Farbe), oder fehlt es, wird es neu erzeugt. Fremd-Artwork bleibt.

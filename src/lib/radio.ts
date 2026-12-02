@@ -80,6 +80,8 @@ export interface PoolTrackRow {
     trackType: string
     artist: { username: string; displayName?: string | null }
     featuringArtist?: { username: string; displayName?: string | null } | null
+    /** ADR-041: Profil eines externen Künstlers; sein Name gewinnt in der Anzeige. */
+    artistProfile?: { name: string } | null
     // Prisma liefert das Enum als string; die Verengung auf die RadioTrack-Union
     // passiert in mapPoolTracks (die DB-Werte sind auf genau diese Werte beschränkt).
     aiDisclosure?: string | null
@@ -97,11 +99,13 @@ export function mapPoolTracks(poolTracks: PoolTrackRow[]): RadioTrack[] {
     .map((pt) => {
       const main = pt.track.artist.displayName || pt.track.artist.username
       const feat = pt.track.featuringArtist?.displayName || pt.track.featuringArtist?.username
+      const profile = pt.track.artistProfile?.name?.trim()
       return {
         id: pt.track.id,
         title: pt.track.title,
         // v2.8: "4Flow feat. Boomy" wenn Featuring-Artist vorhanden.
-        artist: feat ? `${main} feat. ${feat}` : main,
+        // Externer Künstler: der Profil-Name gewinnt (wie lib/track-display.ts).
+        artist: profile || (feat ? `${main} feat. ${feat}` : main),
         duration: pt.track.duration,
         streamUrl: `/api/tracks/${pt.track.id}/stream`,
         coverUrl: pt.track.coverUrl ?? null,

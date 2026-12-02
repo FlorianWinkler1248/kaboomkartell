@@ -12,7 +12,7 @@ import prisma from '@/lib/db';
 import { requireAdmin, adminErrorResponse } from '@/lib/admin-api';
 import { submissionReviewSchema } from '@/lib/validations';
 import { reviewTransition } from '@/lib/submission';
-import { attachTrackToPool } from '@/lib/boomy';
+import { attachTrackToPool, syncTrackYearPool } from '@/lib/boomy';
 import { toGenre, genrePoolSlug } from '@/lib/constants';
 
 interface RouteParams {
@@ -85,6 +85,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       toGenre(submission.track.genre)
     ) {
       await attachTrackToPool(submission.trackId, genrePoolSlug(submission.track.genre as string));
+      // E-4: dazu der Jahres-Pool des Genres.
+      await syncTrackYearPool(submission.trackId);
     }
 
     return NextResponse.json({ success: true, data: updated });

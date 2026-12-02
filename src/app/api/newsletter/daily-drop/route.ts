@@ -77,6 +77,7 @@ export async function POST(request: NextRequest) {
       slug: true,
       artist: { select: { username: true, displayName: true } },
       featuringArtist: { select: { username: true, displayName: true } },
+      artistProfile: { select: { name: true } },
     },
   });
 
@@ -88,7 +89,9 @@ export async function POST(request: NextRequest) {
   const tracks = newTracks.map((t) => {
     const main = t.artist?.displayName || t.artist?.username || 'KBK';
     const feat = t.featuringArtist?.displayName || t.featuringArtist?.username;
-    return { title: t.title, slug: t.slug, artist: feat ? `${main} feat. ${feat}` : main };
+    // ADR-041: Bei externen Künstlern gewinnt der Profil-Name.
+    const profile = t.artistProfile?.name?.trim();
+    return { title: t.title, slug: t.slug, artist: profile || (feat ? `${main} feat. ${feat}` : main) };
   });
 
   // Empfänger: opt-in UND verifizierte Adresse (keine Mails an unbestätigte Adressen).

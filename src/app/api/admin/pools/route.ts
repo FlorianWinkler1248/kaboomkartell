@@ -40,6 +40,7 @@ export async function GET() {
         slug: pool.slug,
         description: pool.description,
         genre: pool.genre,
+        year: pool.year,
         ownerArtistId: pool.ownerArtistId,
         ownerArtist: pool.ownerArtist,
         isActive: pool.isActive,

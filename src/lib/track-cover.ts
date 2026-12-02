@@ -49,14 +49,20 @@ export async function ensureTrackCover(
       genre: true,
       aiDisclosure: true,
       coverUrl: true,
+      artistProfileId: true,
+      artistProfile: { select: { name: true } },
       artist: { select: { displayName: true, username: true } },
     },
   });
   if (!track) return { error: 'Track not found.' };
   if (!isOwnCover(track.coverUrl)) return { skipped: 'Foreign cover kept.' };
+  // Das Cover eines externen Künstlers ist seines und wird nie überschrieben,
+  // auch wenn es im eigenen Upload-Ordner liegt (ADR-041).
+  if (track.artistProfileId && track.coverUrl) return { skipped: 'Artist cover kept.' };
   if (track.coverUrl && !opts.force) return { skipped: 'Cover exists.' };
 
-  const artistName = track.artist.displayName || track.artist.username || 'UNKNOWN';
+  const artistName =
+    track.artistProfile?.name?.trim() || track.artist.displayName || track.artist.username || 'UNKNOWN';
   try {
     const result = await generateCoverForTrack(track, artistName);
     if ('error' in result) {

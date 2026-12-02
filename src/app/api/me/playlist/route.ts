@@ -34,6 +34,7 @@ export async function GET() {
           include: {
             artist: { select: { id: true, username: true, displayName: true } },
             featuringArtist: { select: { id: true, username: true, displayName: true } },
+            artistProfile: { select: { name: true } },
           },
         },
       },

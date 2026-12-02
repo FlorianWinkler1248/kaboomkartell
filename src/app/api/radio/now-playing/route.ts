@@ -86,7 +86,8 @@ async function loadRadioBaseData(now: Date): Promise<RadioBaseData> {
       },
     }),
     prisma.pool.findMany({
-      where: { isActive: true },
+      // Jahres-Pools (E-4) ordnen nur ein und tragen keine Sendeplätze.
+      where: { isActive: true, year: null },
       include: {
         tracks: {
           include: {
@@ -101,6 +102,7 @@ async function loadRadioBaseData(now: Date): Promise<RadioBaseData> {
                 artist: { select: { username: true, displayName: true } },
                 // v2.8: Featuring-Artist mitladen für "4Flow feat. Boomy"-Display.
                 featuringArtist: { select: { username: true, displayName: true } },
+                artistProfile: { select: { name: true } },
                 // v2.10 02.05.: aiDisclosure für AI-Pill im MiniPlayer.
                 aiDisclosure: true,
                 // Tempo für den Radio-Visualizer.
