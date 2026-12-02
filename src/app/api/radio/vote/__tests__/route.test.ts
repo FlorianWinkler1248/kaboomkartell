@@ -19,6 +19,13 @@ vi.mock('@/lib/rate-limit', () => ({
   applyRateLimit: vi.fn().mockReturnValue(null),
   radioVoteLimit: { check: vi.fn().mockReturnValue({ success: true }) },
 }));
+// Der Gast-Weg hängt an der Umgebung (Schalter und Schlüssel, im CI gesetzt, lokal
+// nicht). Diese Datei prüft den Actor-Weg, also ist er hier fest aus; den Gast-Weg
+// decken guest-votes.test.ts und guest-vote-route.test.ts.
+vi.mock('@/lib/guest-votes', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/guest-votes')>()),
+  isGuestVotingEnabled: vi.fn().mockReturnValue(false),
+}));
 vi.mock('@/lib/radio-state', () => ({
   isCrowdControlEnabled: vi.fn().mockReturnValue(true),
   castVote: vi.fn(),
