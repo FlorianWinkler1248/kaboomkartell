@@ -51,6 +51,7 @@ import { audioStartOffset, findFrameStart, readFrameHeader } from './mp3-frames'
 import { loadRadioData, readNowPlayingState, readGrace, isCrowdControlEnabled } from './radio-state'
 import { getActiveContext, getNowPlaying, type NowPlayingResult } from './radio'
 import { sendAheadSeconds, decideNextTrack, seamlessNextRun, type TrackRun } from './radio-broadcast-clock'
+import { ensureListenerLog } from './radio-listener-log'
 
 /** Sende-Takt. 250 ms hält die Timer-Last niedrig und den Rückstau klein. */
 const TICK_MS = 250
@@ -395,7 +396,13 @@ const globalForBroadcast = globalThis as unknown as {
 const broadcasters = globalForBroadcast.kbkBroadcasters ?? new Map<string, ChannelBroadcaster>()
 globalForBroadcast.kbkBroadcasters = broadcasters
 
+/** Hörerzahl je Channel, Quelle der Hörer-Messung (`radio-listener-log.ts`). */
+export function listenerCounts(): [channel: string, count: number][] {
+  return [...broadcasters].map(([channel, b]) => [channel, b.listenerCount])
+}
+
 export function getBroadcaster(channel: string): ChannelBroadcaster {
+  ensureListenerLog(listenerCounts)
   let b = broadcasters.get(channel)
   if (!b) {
     b = new ChannelBroadcaster(channel)

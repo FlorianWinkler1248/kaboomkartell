@@ -399,6 +399,7 @@ export const ModelName = {
   TimetableSlot: 'TimetableSlot',
   TimetableEvent: 'TimetableEvent',
   RadioPlay: 'RadioPlay',
+  RadioListenerHour: 'RadioListenerHour',
   RadioHead: 'RadioHead',
   RadioVote: 'RadioVote',
   SiteSettings: 'SiteSettings',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "badge" | "linkedAccount" | "securityEvent" | "track" | "vote" | "wallPost" | "releaseSlot" | "playlist" | "playlistTrack" | "pool" | "poolTrack" | "timetableSlot" | "timetableEvent" | "radioPlay" | "radioHead" | "radioVote" | "siteSettings" | "apiToken" | "mission" | "missionAcceptance" | "socialAccount" | "artistApplication" | "artistProfile" | "uploadSubmission"
+    modelProps: "user" | "badge" | "linkedAccount" | "securityEvent" | "track" | "vote" | "wallPost" | "releaseSlot" | "playlist" | "playlistTrack" | "pool" | "poolTrack" | "timetableSlot" | "timetableEvent" | "radioPlay" | "radioListenerHour" | "radioHead" | "radioVote" | "siteSettings" | "apiToken" | "mission" | "missionAcceptance" | "socialAccount" | "artistApplication" | "artistProfile" | "uploadSubmission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1538,6 +1539,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RadioListenerHour: {
+      payload: Prisma.$RadioListenerHourPayload<ExtArgs>
+      fields: Prisma.RadioListenerHourFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RadioListenerHourFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RadioListenerHourFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>
+        }
+        findFirst: {
+          args: Prisma.RadioListenerHourFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RadioListenerHourFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>
+        }
+        findMany: {
+          args: Prisma.RadioListenerHourFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>[]
+        }
+        create: {
+          args: Prisma.RadioListenerHourCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>
+        }
+        createMany: {
+          args: Prisma.RadioListenerHourCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RadioListenerHourCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>[]
+        }
+        delete: {
+          args: Prisma.RadioListenerHourDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>
+        }
+        update: {
+          args: Prisma.RadioListenerHourUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>
+        }
+        deleteMany: {
+          args: Prisma.RadioListenerHourDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RadioListenerHourUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RadioListenerHourUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>[]
+        }
+        upsert: {
+          args: Prisma.RadioListenerHourUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RadioListenerHourPayload>
+        }
+        aggregate: {
+          args: Prisma.RadioListenerHourAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRadioListenerHour>
+        }
+        groupBy: {
+          args: Prisma.RadioListenerHourGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RadioListenerHourGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RadioListenerHourCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RadioListenerHourCountAggregateOutputType> | number
+        }
+      }
+    }
     RadioHead: {
       payload: Prisma.$RadioHeadPayload<ExtArgs>
       fields: Prisma.RadioHeadFieldRefs
@@ -2587,6 +2662,18 @@ export const RadioPlayScalarFieldEnum = {
 export type RadioPlayScalarFieldEnum = (typeof RadioPlayScalarFieldEnum)[keyof typeof RadioPlayScalarFieldEnum]
 
 
+export const RadioListenerHourScalarFieldEnum = {
+  id: 'id',
+  channel: 'channel',
+  hour: 'hour',
+  peak: 'peak',
+  listenerSeconds: 'listenerSeconds',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RadioListenerHourScalarFieldEnum = (typeof RadioListenerHourScalarFieldEnum)[keyof typeof RadioListenerHourScalarFieldEnum]
+
+
 export const RadioHeadScalarFieldEnum = {
   channel: 'channel',
   decisionSeq: 'decisionSeq',
@@ -2919,6 +3006,7 @@ export type GlobalOmitConfig = {
   timetableSlot?: Prisma.TimetableSlotOmit
   timetableEvent?: Prisma.TimetableEventOmit
   radioPlay?: Prisma.RadioPlayOmit
+  radioListenerHour?: Prisma.RadioListenerHourOmit
   radioHead?: Prisma.RadioHeadOmit
   radioVote?: Prisma.RadioVoteOmit
   siteSettings?: Prisma.SiteSettingsOmit

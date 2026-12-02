@@ -39,6 +39,7 @@ import TimetableGrid, {
 import SlotQuickCreateModal, {
   type SlotFormState,
 } from '@/components/admin/radio/SlotQuickCreateModal'
+import ListenerCard from '@/components/admin/radio/ListenerCard'
 
 interface SlotData {
   id: string
@@ -404,6 +405,9 @@ export default function AdminRadioPage() {
           </>
         }
       />
+
+      {/* Hörer-Messung */}
+      <ListenerCard />
 
       {/* Lücken-Warnung */}
       {gaps.length > 0 && (

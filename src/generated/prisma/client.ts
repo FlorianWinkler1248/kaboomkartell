@@ -117,6 +117,11 @@ export type TimetableEvent = Prisma.TimetableEventModel
  */
 export type RadioPlay = Prisma.RadioPlayModel
 /**
+ * Model RadioListenerHour
+ * 
+ */
+export type RadioListenerHour = Prisma.RadioListenerHourModel
+/**
  * Model RadioHead
  * 
  */

@@ -535,6 +535,22 @@ model RadioPlay {
   @@map("radio_plays")
 }
 
+// RadioListenerHour — Hoerer-Messung des Dauerstroms, ein Eimer je Channel und Stunde.
+// Gezaehlt werden offene Verbindungen zum Sender, keine Menschen; nichts ueber den
+// Hoerer wird gespeichert. Regeln: src/lib/radio-listeners.ts. Leere Stunden haben keine Zeile.
+model RadioListenerHour {
+  id              String   @id @default(cuid())
+  channel         String              // "phonk" | "hardtek"
+  hour            DateTime            // Beginn der Stunde (UTC)
+  peak            Int      @default(0) // groesste gleichzeitige Hoererzahl
+  listenerSeconds Int      @default(0) // gehoerte Zeit aller Hoerer zusammen
+  updatedAt       DateTime @updatedAt
+
+  @@unique([channel, hour])
+  @@index([hour])
+  @@map("radio_listener_hours")
+}
+
 // RadioHead — genau eine Zeile pro Channel: aktueller Stand + fixes N+1 + eingefrorenes N+2-Vote-Fenster.
 //
 // ADR-033 (18.06.2026): Voting wandert aufs UEBERNAECHSTE Lied (N+2). Das naechste Lied

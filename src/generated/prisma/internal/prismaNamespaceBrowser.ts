@@ -66,6 +66,7 @@ export const ModelName = {
   TimetableSlot: 'TimetableSlot',
   TimetableEvent: 'TimetableEvent',
   RadioPlay: 'RadioPlay',
+  RadioListenerHour: 'RadioListenerHour',
   RadioHead: 'RadioHead',
   RadioVote: 'RadioVote',
   SiteSettings: 'SiteSettings',
@@ -362,6 +363,18 @@ export const RadioPlayScalarFieldEnum = {
 } as const
 
 export type RadioPlayScalarFieldEnum = (typeof RadioPlayScalarFieldEnum)[keyof typeof RadioPlayScalarFieldEnum]
+
+
+export const RadioListenerHourScalarFieldEnum = {
+  id: 'id',
+  channel: 'channel',
+  hour: 'hour',
+  peak: 'peak',
+  listenerSeconds: 'listenerSeconds',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RadioListenerHourScalarFieldEnum = (typeof RadioListenerHourScalarFieldEnum)[keyof typeof RadioListenerHourScalarFieldEnum]
 
 
 export const RadioHeadScalarFieldEnum = {
